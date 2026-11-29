@@ -16,8 +16,7 @@ async function setupDebugger(session) {
   const commands = [
     { 'method': 'Runtime.enable' },
     { 'method': 'Debugger.enable' },
-    { 'method': 'Debugger.setAsyncCallStackDepth',
-      'params': { 'maxDepth': 0 } },
+    { 'method': 'Debugger.setAsyncCallStackDepth', 'params': { 'maxDepth': 0 } },
     { 'method': 'Runtime.runIfWaitingForDebugger' },
   ];
   await session.send({ method: 'NodeRuntime.enable' });
@@ -38,21 +37,24 @@ async function setupDebugger(session) {
 async function breakOnLine(session) {
   console.log('[test]', 'Breaking in the code');
   const commands = [
-    { 'method': 'Debugger.setBreakpointByUrl',
-      'params': { 'lineNumber': 9,
-                  'url': pathToFileURL(script).toString(),
-                  'columnNumber': 0,
-                  'condition': '' } },
-    { 'method': 'Runtime.evaluate',
-      'params': { 'expression': 'sum()',
-                  'objectGroup': 'console',
-                  'includeCommandLineAPI': true,
-                  'silent': false,
-                  'contextId': 1,
-                  'returnByValue': false,
-                  'generatePreview': true,
-                  'userGesture': true,
-                  'awaitPromise': false } },
+    {
+      'method': 'Debugger.setBreakpointByUrl',
+      'params': { 'lineNumber': 9, 'url': pathToFileURL(script).toString(), 'columnNumber': 0, 'condition': '' }
+    },
+    {
+      'method': 'Runtime.evaluate',
+      'params': {
+        'expression': 'sum()',
+        'objectGroup': 'console',
+        'includeCommandLineAPI': true,
+        'silent': false,
+        'contextId': 1,
+        'returnByValue': false,
+        'generatePreview': true,
+        'userGesture': true,
+        'awaitPromise': false
+      }
+    },
   ];
   session.send(commands);
   await session.waitForBreakOnLine(9, pathToFileURL(script).toString());

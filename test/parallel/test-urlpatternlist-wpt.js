@@ -42,9 +42,12 @@ for (const entry of entries) {
   const pattern = new URLPattern(...entry.pattern);
   patterns.push(pattern);
   if (entry.inputs !== undefined) {
-    cases.push({ pattern, inputs: entry.inputs,
-                 constructorArgs: entry.pattern,
-                 throws: entry.expected_match === 'error' });
+    cases.push({
+      pattern,
+      inputs: entry.inputs,
+      constructorArgs: entry.pattern,
+      throws: entry.expected_match === 'error'
+    });
   }
 }
 assert.ok(cases.length > 250);

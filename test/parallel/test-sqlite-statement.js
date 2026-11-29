@@ -52,7 +52,10 @@ suite('Statement.prototype.get()', () => {
     const stmt = db.prepare('SELECT * FROM storage ORDER BY key');
     db.exec("ALTER TABLE storage ADD COLUMN extra TEXT DEFAULT 'def'");
     t.assert.deepStrictEqual(stmt.get(), {
-      __proto__: null, key: 'key1', val: 'val1', extra: 'def',
+      __proto__: null,
+      key: 'key1',
+      val: 'val1',
+      extra: 'def',
     });
   });
 
@@ -64,7 +67,9 @@ suite('Statement.prototype.get()', () => {
     const stmt = db.prepare('SELECT * FROM storage ORDER BY key');
     db.exec('ALTER TABLE storage DROP COLUMN extra');
     t.assert.deepStrictEqual(stmt.get(), {
-      __proto__: null, key: 'key1', val: 'val1',
+      __proto__: null,
+      key: 'key1',
+      val: 'val1',
     });
   });
 
@@ -368,7 +373,9 @@ suite('Statement.prototype.iterate()', () => {
     `);
     const it = db.prepare('SELECT * FROM test').iterate();
     t.assert.deepStrictEqual(it.next(), {
-      __proto__: null, done: false, value: { __proto__: null, key: 'key1' },
+      __proto__: null,
+      done: false,
+      value: { __proto__: null, key: 'key1' },
     });
     t.assert.deepStrictEqual(
       it.next(), { __proto__: null, done: true, value: null });

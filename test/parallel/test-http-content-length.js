@@ -4,17 +4,19 @@ const assert = require('assert');
 const http = require('http');
 const Countdown = require('../common/countdown');
 
-const expectedHeadersMultipleWrites = { '__proto__': null,
-                                        'connection': 'keep-alive',
-                                        'transfer-encoding': 'chunked' };
+const expectedHeadersMultipleWrites = {
+  '__proto__': null,
+  'connection': 'keep-alive',
+  'transfer-encoding': 'chunked'
+};
 
-const expectedHeadersEndWithData = { '__proto__': null,
-                                     'connection': 'keep-alive',
-                                     'content-length': String('hello world'.length) };
+const expectedHeadersEndWithData = {
+  '__proto__': null,
+  'connection': 'keep-alive',
+  'content-length': String('hello world'.length)
+};
 
-const expectedHeadersEndNoData = { '__proto__': null,
-                                   'connection': 'keep-alive',
-                                   'content-length': '0' };
+const expectedHeadersEndNoData = { '__proto__': null, 'connection': 'keep-alive', 'content-length': '0' };
 
 
 const countdown = new Countdown(3, () => server.close());
@@ -60,7 +62,9 @@ server.listen(0, common.mustCall(function() {
   req.end('world');
   req.on('response', common.mustCall((res) => {
     assert.deepStrictEqual(res.headers, {
-      '__proto__': null, ...expectedHeadersMultipleWrites, 'keep-alive': 'timeout=1',
+      '__proto__': null,
+      ...expectedHeadersMultipleWrites,
+      'keep-alive': 'timeout=1',
     });
     res.resume();
   }));
@@ -74,7 +78,9 @@ server.listen(0, common.mustCall(function() {
   req.end('hello world');
   req.on('response', common.mustCall((res) => {
     assert.deepStrictEqual(res.headers, {
-      '__proto__': null, ...expectedHeadersEndWithData, 'keep-alive': 'timeout=1',
+      '__proto__': null,
+      ...expectedHeadersEndWithData,
+      'keep-alive': 'timeout=1',
     });
     res.resume();
   }));

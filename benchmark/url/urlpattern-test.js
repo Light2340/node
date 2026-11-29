@@ -6,8 +6,7 @@ const { notStrictEqual } = require('assert');
 const tests = [
   'https://(sub.)?example(.com/)foo',
   { 'hostname': 'xn--caf-dma.com' },
-  { 'pathname': '/foo', 'search': 'bar', 'hash': 'baz',
-    'baseURL': 'https://example.com:8080' },
+  { 'pathname': '/foo', 'search': 'bar', 'hash': 'baz', 'baseURL': 'https://example.com:8080' },
   { 'pathname': '/([[a-z]--a])' },
 ];
 

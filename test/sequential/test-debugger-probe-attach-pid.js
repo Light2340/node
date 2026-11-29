@@ -21,7 +21,10 @@ async function main() {
       target: { pid, host: '127.0.0.1', port: common.PORT },
       probes: [{ expr: 'typeof count', target: { suffix: 'probe-attach-loop.js', line: 6 }, maxHit: 1 }],
       results: [{
-        probe: 0, event: 'hit', hit: 1, result: { type: 'string', value: 'number' },
+        probe: 0,
+        event: 'hit',
+        hit: 1,
+        result: { type: 'string', value: 'number' },
         location: { url: fixtures.fileURL('debugger', 'probe-attach-loop.js').href, line: 6, column: 3 },
       }, { event: 'completed' }],
     },

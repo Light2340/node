@@ -5,16 +5,39 @@ const common = require('../common');
 const assert = require('assert');
 const { Writable } = require('stream');
 const {
-  from, fromSync, pull, pullSync, pipeTo, fromReadable, fromWritable,
-  push, duplex, broadcast, Broadcast, share, shareSync,
-  Share, SyncShare,
-  bytes, bytesSync, text, textSync,
-  arrayBuffer, arrayBufferSync, array, arraySync,
-  tap, tapSync,
+  from,
+  fromSync,
+  pull,
+  pullSync,
+  pipeTo,
+  fromReadable,
+  fromWritable,
+  push,
+  duplex,
+  broadcast,
+  Broadcast,
+  share,
+  shareSync,
+  Share,
+  SyncShare,
+  bytes,
+  bytesSync,
+  text,
+  textSync,
+  arrayBuffer,
+  arrayBufferSync,
+  array,
+  arraySync,
+  tap,
+  tapSync,
 } = require('stream/iter');
 const {
-  compressGzip, compressBrotli, compressZstd,
-  decompressGzip, decompressBrotli, decompressZstd,
+  compressGzip,
+  compressBrotli,
+  compressZstd,
+  decompressGzip,
+  decompressBrotli,
+  decompressZstd,
 } = require('zlib/iter');
 
 // =============================================================================

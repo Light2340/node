@@ -118,7 +118,10 @@ const data = Buffer.from('hello store');
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
   const file = tmpdir.resolve('enc.pem');
   fs.writeFileSync(file, privateKey.export({
-    format: 'pem', type: 'pkcs8', cipher: 'aes-256-cbc', passphrase,
+    format: 'pem',
+    type: 'pkcs8',
+    cipher: 'aes-256-cbc',
+    passphrase,
   }));
   const url = pathToFileURL(file);
 

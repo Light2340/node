@@ -41,14 +41,12 @@ if (supported.length === 0) {
   // Unknown algorithm names are rejected.
   await assert.rejects(
     connect('127.0.0.1:4433', { certificateCompression: ['invalid'] }),
-    { code: 'ERR_INVALID_ARG_VALUE',
-      message: /must be 'zlib', 'brotli', or 'zstd'/ });
+    { code: 'ERR_INVALID_ARG_VALUE', message: /must be 'zlib', 'brotli', or 'zstd'/ });
 
   // Non-string entries are rejected.
   await assert.rejects(
     connect('127.0.0.1:4433', { certificateCompression: [1] }),
-    { code: 'ERR_INVALID_ARG_VALUE',
-      message: /must be 'zlib', 'brotli', or 'zstd'/ });
+    { code: 'ERR_INVALID_ARG_VALUE', message: /must be 'zlib', 'brotli', or 'zstd'/ });
 
   // At most three algorithms may be specified.
   await assert.rejects(

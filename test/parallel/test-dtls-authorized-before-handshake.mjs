@@ -57,7 +57,10 @@ const ca = key('ca1-cert.pem');
 // Client side: readable between connect() and the handshake completing.
 {
   const endpoint = listen(() => {}, {
-    cert, key: privateKey, host: HOST, port: 0,
+    cert,
+    key: privateKey,
+    host: HOST,
+    port: 0,
   });
 
   const client = connect(HOST, endpoint.address.port, {
@@ -77,12 +80,16 @@ const ca = key('ca1-cert.pem');
 // not simply pinned them to a constant.
 {
   const endpoint = listen(() => {}, {
-    cert, key: privateKey, host: HOST, port: 0,
+    cert,
+    key: privateKey,
+    host: HOST,
+    port: 0,
   });
 
   // Trusting the issuer: authorized, with no error.
   const trusting = connect(HOST, endpoint.address.port, {
-    ca: [ca], servername: 'agent1',
+    ca: [ca],
+    servername: 'agent1',
   });
   await trusting.opened;
   assert.strictEqual(trusting.authorized, true);
@@ -105,7 +112,10 @@ const ca = key('ca1-cert.pem');
 // And after close, when the handle is gone.
 {
   const endpoint = listen(() => {}, {
-    cert, key: privateKey, host: HOST, port: 0,
+    cert,
+    key: privateKey,
+    host: HOST,
+    port: 0,
   });
 
   const client = connect(HOST, endpoint.address.port, {

@@ -15,7 +15,10 @@ const { subtle } = globalThis.crypto;
     for (const exponent of exponents) {
       const publicExponent = new Uint8Array([0, 0, 0, 0, ...exponent]);
       const pair = await subtle.generateKey({
-        name, modulusLength: 2048, publicExponent, hash: 'SHA-256',
+        name,
+        modulusLength: 2048,
+        publicExponent,
+        hash: 'SHA-256',
       }, true, usages);
       for (const key of [pair.publicKey, pair.privateKey]) {
         assert.deepStrictEqual(key.algorithm.publicExponent, new Uint8Array(exponent));

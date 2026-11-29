@@ -61,7 +61,9 @@ for (const initialMessage of [undefined, null, false, 0, '']) {
 // listener, while the outer call still rejects flushing from inside the hook.
 {
   const res = new http.ServerResponse({
-    method: 'GET', httpVersionMajor: 1, httpVersionMinor: 1,
+    method: 'GET',
+    httpVersionMajor: 1,
+    httpVersionMinor: 1,
   });
   res.once('sendingHeaders', common.mustCall(function() {
     this.statusMessage = '';

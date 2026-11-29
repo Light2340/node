@@ -37,7 +37,8 @@ try {
   if (callback !== undefined) {
     try {
       const invoke = lib.getFunction('call_int_callback', {
-        arguments: ['function', 'i32'], return: 'i32',
+        arguments: ['function', 'i32'],
+        return: 'i32',
       });
       // SAFETY: The callback is live, runs on this thread, and matches the ABI.
       assert.strictEqual(invoke(callback, 21), 42);

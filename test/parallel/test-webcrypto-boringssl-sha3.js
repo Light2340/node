@@ -38,7 +38,9 @@ async function test() {
 
     for (const name of ['RSASSA-PKCS1-v1_5', 'RSA-PSS', 'RSA-OAEP']) {
       const algorithm = {
-        name, hash, modulusLength: 2048,
+        name,
+        hash,
+        modulusLength: 2048,
         publicExponent: new Uint8Array([1, 0, 1]),
       };
       const usages = name === 'RSA-OAEP' ? ['encrypt', 'decrypt'] : ['sign', 'verify'];

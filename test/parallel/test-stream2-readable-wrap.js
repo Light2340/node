@@ -70,8 +70,7 @@ function runTest(highWaterMark, objectMode, produce) {
     }
   }
 
-  const w = new Writable({ highWaterMark: highWaterMark * 2,
-                           objectMode });
+  const w = new Writable({ highWaterMark: highWaterMark * 2, objectMode });
   const written = [];
   w._write = function(chunk, encoding, cb) {
     written.push(chunk);

@@ -9,7 +9,9 @@ if (!common.hasCrypto)
 const fixtures = require('../common/fixtures');
 const tls = require('tls');
 const {
-  assert, connect, keys
+  assert,
+  connect,
+  keys
 } = require(fixtures.path('tls-connect'));
 
 const crl = fixtures.readKey('ca2-crl.pem') +

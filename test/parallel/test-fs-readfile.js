@@ -13,16 +13,11 @@ const prefix = `.removeme-fs-readfile-${process.pid}`;
 tmpdir.refresh();
 
 const fileInfo = [
-  { name: tmpdir.resolve(`${prefix}-1K.txt`),
-    len: 1024 },
-  { name: tmpdir.resolve(`${prefix}-64K.txt`),
-    len: 64 * 1024 },
-  { name: tmpdir.resolve(`${prefix}-64KLessOne.txt`),
-    len: (64 * 1024) - 1 },
-  { name: tmpdir.resolve(`${prefix}-1M.txt`),
-    len: 1 * 1024 * 1024 },
-  { name: tmpdir.resolve(`${prefix}-1MPlusOne.txt`),
-    len: (1 * 1024 * 1024) + 1 },
+  { name: tmpdir.resolve(`${prefix}-1K.txt`), len: 1024 },
+  { name: tmpdir.resolve(`${prefix}-64K.txt`), len: 64 * 1024 },
+  { name: tmpdir.resolve(`${prefix}-64KLessOne.txt`), len: (64 * 1024) - 1 },
+  { name: tmpdir.resolve(`${prefix}-1M.txt`), len: 1 * 1024 * 1024 },
+  { name: tmpdir.resolve(`${prefix}-1MPlusOne.txt`), len: (1 * 1024 * 1024) + 1 },
 ];
 
 // Populate each fileInfo (and file) with unique fill.

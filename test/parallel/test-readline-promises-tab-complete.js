@@ -105,7 +105,7 @@ if (process.env.TERM === 'dumb') {
     output: fi,
     terminal: true,
     completer:
-        common.mustCallAtLeast(() => Promise.reject(new Error('message'))),
+      common.mustCallAtLeast(() => Promise.reject(new Error('message'))),
   });
 
   rli.on('line', common.mustNotCall());

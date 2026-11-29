@@ -11,7 +11,8 @@ const bench = common.createBenchmark(main, {
 
 async function main({ namedCurve, type, n }) {
   const pair = await crypto.subtle.generateKey({
-    name: 'ECDSA', namedCurve,
+    name: 'ECDSA',
+    namedCurve,
   }, true, ['sign', 'verify']);
   const cryptoKey = pair[`${type}Key`];
   bench.start();

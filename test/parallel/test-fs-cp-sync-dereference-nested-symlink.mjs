@@ -99,7 +99,9 @@ function withDestLink() {
 {
   const { outside, from, to } = withDestLink();
   cpSync(from, to, mustNotMutateObjectDeep({
-    dereference: true, recursive: true, force: false,
+    dereference: true,
+    recursive: true,
+    force: false,
   }));
   assert(lstatSync(join(to, 'entry')).isSymbolicLink());
   assert.strictEqual(readFileSync(join(outside, 'untouched.txt'), 'utf8'), 'untouched');
@@ -109,7 +111,10 @@ function withDestLink() {
   const { outside, from, to } = withDestLink();
   assert.throws(
     () => cpSync(from, to, mustNotMutateObjectDeep({
-      dereference: true, recursive: true, force: false, errorOnExist: true,
+      dereference: true,
+      recursive: true,
+      force: false,
+      errorOnExist: true,
     })),
     { code: 'ERR_FS_CP_EEXIST' },
   );
@@ -175,7 +180,9 @@ function withDestDir() {
 {
   const { from, to } = withDestDir();
   cpSync(from, to, mustNotMutateObjectDeep({
-    dereference: true, recursive: true, force: false,
+    dereference: true,
+    recursive: true,
+    force: false,
   }));
   assert(lstatSync(join(to, 'entry')).isDirectory());
 }
@@ -184,7 +191,10 @@ function withDestDir() {
   const { from, to } = withDestDir();
   assert.throws(
     () => cpSync(from, to, mustNotMutateObjectDeep({
-      dereference: true, recursive: true, force: false, errorOnExist: true,
+      dereference: true,
+      recursive: true,
+      force: false,
+      errorOnExist: true,
     })),
     { code: 'ERR_FS_CP_EEXIST' },
   );

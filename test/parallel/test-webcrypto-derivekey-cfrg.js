@@ -60,7 +60,8 @@ async function prepareKeys() {
       ];
       if (rejectsXCurves) {
         await Promise.all(imported.map((promise) => assert.rejects(promise, {
-          name: 'NotSupportedError', message: 'Unrecognized algorithm name',
+          name: 'NotSupportedError',
+          message: 'Unrecognized algorithm name',
         })));
         return;
       }

@@ -59,8 +59,7 @@ const runAb = (opts, callback) => {
     args.push('Connection: close');
   }
 
-  args.push(url.format({ hostname: '127.0.0.1',
-                         port: opts.port, protocol: 'http' }));
+  args.push(url.format({ hostname: '127.0.0.1', port: opts.port, protocol: 'http' }));
 
   const child = child_process.spawn('wrk', args);
   child.stderr.pipe(process.stderr);

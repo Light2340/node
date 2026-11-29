@@ -324,12 +324,16 @@ await withPoisoned(
 
   await withPoisoned([
     {
-      target: Object.prototype, key: 'modulusLength',
-      get: () => 8192, set() {},
+      target: Object.prototype,
+      key: 'modulusLength',
+      get: () => 8192,
+      set() {},
     },
     {
-      target: Object.prototype, key: 'publicExponent',
-      get: () => new Uint8Array([9, 9, 9]), set() {},
+      target: Object.prototype,
+      key: 'publicExponent',
+      get: () => new Uint8Array([9, 9, 9]),
+      set() {},
     },
   ], common.mustCall(async () => {
     const imported = await subtle.importKey(
@@ -347,8 +351,10 @@ await withPoisoned(
 
   await withPoisoned(
     [{
-      target: Object.prototype, key: 'namedCurve',
-      get: () => 'prime256v1', set() {},
+      target: Object.prototype,
+      key: 'namedCurve',
+      get: () => 'prime256v1',
+      set() {},
     }],
     common.mustCall(() => assert.rejects(
       subtle.importKey(

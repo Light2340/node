@@ -630,7 +630,10 @@ console.log(values.random);
     const watchedFile = createTmpFile('', '.js', dir);
     const args = [`--watch-path=${dir}`, '--require', './some.js', file];
     const { stdout, stderr } = await runWriteSucceed({
-      file, watchedFile, args, options: {
+      file,
+      watchedFile,
+      args,
+      options: {
         cwd: projectDir,
       },
     });
@@ -663,7 +666,10 @@ console.log(values.random);
     const watchedFile = createTmpFile('', '.js', dir);
     const args = [`--watch-path=${dir}`, '--require=./some.js', file];
     const { stdout, stderr } = await runWriteSucceed({
-      file, watchedFile, args, options: {
+      file,
+      watchedFile,
+      args,
+      options: {
         cwd: projectDir,
       },
     });
@@ -696,7 +702,10 @@ console.log(values.random);
     const watchedFile = createTmpFile('', '.js', dir);
     const args = ['--watch-path', `${dir}`, '--require', './some.js', file];
     const { stdout, stderr } = await runWriteSucceed({
-      file, watchedFile, args, options: {
+      file,
+      watchedFile,
+      args,
+      options: {
         cwd: projectDir,
       },
     });
@@ -729,7 +738,10 @@ console.log(values.random);
     const watchedFile = createTmpFile('', '.js', dir);
     const args = ['--watch-path', `${dir}`, '--require=./some.js', file];
     const { stdout, stderr } = await runWriteSucceed({
-      file, watchedFile, args, options: {
+      file,
+      watchedFile,
+      args,
+      options: {
         cwd: projectDir,
       },
     });
@@ -774,7 +786,11 @@ console.log(values.random);
     const file = createTmpFile("console.log('running');", '.js', projectDir);
     const args = ['--watch', '-r', './some.js', file];
     const { stdout, stderr } = await runWriteSucceed({
-      file, watchedFile: file, watchFlag: null, args, options: { cwd: projectDir },
+      file,
+      watchedFile: file,
+      watchFlag: null,
+      args,
+      options: { cwd: projectDir },
     });
 
     assert.strictEqual(stderr, '');
@@ -875,7 +891,10 @@ process.on('message', (message) => {
     const file = createTmpFile();
     const configFile = createTmpFile(JSON.stringify({ watch: { 'watch': true } }), '.json');
     const { stderr, stdout } = await runWriteSucceed({
-      file, watchedFile: file, args: [`--config-file=${configFile}`, file], options: {
+      file,
+      watchedFile: file,
+      args: [`--config-file=${configFile}`, file],
+      options: {
         timeout: 10000,
       },
     });

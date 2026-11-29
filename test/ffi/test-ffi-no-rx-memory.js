@@ -37,7 +37,8 @@ try {
     });
   }
   assert.throws(() => lib.getFunction('identity_pointer', {
-    arguments: ['pointer'], return: 'pointer',
+    arguments: ['pointer'],
+    return: 'pointer',
   }), { code: 'ERR_RX_MEMORY_NOT_SUPPORTED' });
 
   const fallback = lib.getFunction('identity_i64_fallback', {

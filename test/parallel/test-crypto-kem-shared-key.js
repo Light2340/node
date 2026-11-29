@@ -118,7 +118,10 @@ async function runMain() {
     const privateKey = createPrivateKey(fixtures.readKey(
       `${prefix}_private${privateSuffix}.pem`));
     const keys = {
-      publicKey, privateKey, sharedSecretLength, ciphertextLength,
+      publicKey,
+      privateKey,
+      sharedSecretLength,
+      ciphertextLength,
     };
     if (type === 'ml-kem-768') {
       keys.publicCryptoKey = publicKey.toCryptoKey(

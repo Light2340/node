@@ -6,7 +6,11 @@
 const common = require('../common');
 const assert = require('assert');
 const {
-  pipeTo, pipeToSync, fromSync, push, text,
+  pipeTo,
+  pipeToSync,
+  fromSync,
+  push,
+  text,
 } = require('stream/iter');
 
 // pipeToSync cannot complete when endSync() requires async fallback.

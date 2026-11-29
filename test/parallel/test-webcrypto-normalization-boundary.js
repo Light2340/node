@@ -49,8 +49,10 @@ const { subtle } = globalThis.crypto;
   await assert.rejects(subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-999' }, false, []),
                        { name: 'NotSupportedError' });
   await assert.rejects(subtle.generateKey({
-    name: 'RSA-PSS', modulusLength: 0,
-    publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256',
+    name: 'RSA-PSS',
+    modulusLength: 0,
+    publicExponent: new Uint8Array([1, 0, 1]),
+    hash: 'SHA-256',
   }, false, []), { name: 'OperationError' });
   await assert.rejects(subtle.encrypt({ name: 'AES-CTR', counter: new Uint8Array(8), length: NaN },
                                       key, data), TypeError);

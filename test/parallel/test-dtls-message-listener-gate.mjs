@@ -37,7 +37,8 @@ const endpoint = listen((session) => gotSession.resolve(session),
                         { cert, key, host: '127.0.0.1', port: 0 });
 
 const client = connect('127.0.0.1', endpoint.address.port, {
-  servername: 'agent1', ca: [ca],
+  servername: 'agent1',
+  ca: [ca],
 });
 
 await client.opened;

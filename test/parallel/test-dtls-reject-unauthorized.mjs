@@ -28,7 +28,10 @@ const key = fixtures.readKey('agent1-key.pem').toString();
 // this test's CA).
 {
   const server = listen(mustCall(), {
-    cert, key, port: 0, host: '127.0.0.1',
+    cert,
+    key,
+    port: 0,
+    host: '127.0.0.1',
   });
 
   const client = connect('127.0.0.1', server.address.port, {
@@ -45,7 +48,10 @@ const key = fixtures.readKey('agent1-key.pem').toString();
 // Case 2: the same untrusted certificate is accepted when verification is off.
 {
   const server = listen(mustCall(), {
-    cert, key, port: 0, host: '127.0.0.1',
+    cert,
+    key,
+    port: 0,
+    host: '127.0.0.1',
   });
 
   const client = connect('127.0.0.1', server.address.port, {

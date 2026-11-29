@@ -48,10 +48,14 @@ async function test(vector) {
       'ERR_OSSL_RSA_UNKNOWN_ALGORITHM_TYPE',
   };
   const privateKey = createPrivateKey({
-    key: privateKeyBuffer, format: 'der', type: 'pkcs8',
+    key: privateKeyBuffer,
+    format: 'der',
+    type: 'pkcs8',
   });
   const publicKey = createPublicKey({
-    key: publicKeyBuffer, format: 'der', type: 'spki',
+    key: publicKeyBuffer,
+    format: 'der',
+    type: 'spki',
   });
   const options = isECDSA ? { dsaEncoding: 'ieee-p1363' } :
     { padding: constants.RSA_PKCS1_PADDING };

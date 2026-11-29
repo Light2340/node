@@ -312,7 +312,8 @@ function runTest() {
           } catch (e) {
             console.error(`Failed test # ${numtests - tests.length}`);
             console.error('Last outputs: ' + inspect(lastChunks, {
-              breakLength: 5, colors: true
+              breakLength: 5,
+              colors: true
             }));
             throw e;
           }

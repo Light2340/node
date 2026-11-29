@@ -21,7 +21,8 @@ runAttachedProbe('probe-attach-loop.js', [
   report: {
     v: 2,
     probes: [{
-      expr: '1', target: { suffix: 'probe-attach-loop.js', line: 10 },
+      expr: '1',
+      target: { suffix: 'probe-attach-loop.js', line: 10 },
       locations: [{ url: fixtures.fileURL('debugger', 'probe-attach-loop.js').href, line: 10, column: 1 }],
     }, { expr: '1', target: { suffix: 'no-such-file.js', line: 14 }, locations: [] }],
     results: [{

@@ -36,11 +36,7 @@ http.createServer(common.mustCall(function(req, res) {
     'Connection',
     'keep-alive',
   ];
-  const expectHeaders = { '__proto__': null,
-                          'host': `localhost:${this.address().port}`,
-                          'transfer-encoding': 'CHUNKED',
-                          'x-bar': 'yoyoyo',
-                          'connection': 'keep-alive' };
+  const expectHeaders = { '__proto__': null, 'host': `localhost:${this.address().port}`, 'transfer-encoding': 'CHUNKED', 'x-bar': 'yoyoyo', 'connection': 'keep-alive' };
   const expectRawTrailers = [
     'x-bAr',
     'yOyOyOy',
@@ -97,12 +93,14 @@ http.createServer(common.mustCall(function(req, res) {
       'Transfer-Encoding',
       'chunked',
     ];
-    const expectHeaders = { '__proto__': null,
-                            'keep-alive': 'timeout=1',
-                            'trailer': 'x-foo',
-                            'date': null,
-                            'connection': 'keep-alive',
-                            'transfer-encoding': 'chunked' };
+    const expectHeaders = {
+      '__proto__': null,
+      'keep-alive': 'timeout=1',
+      'trailer': 'x-foo',
+      'date': null,
+      'connection': 'keep-alive',
+      'transfer-encoding': 'chunked'
+    };
     res.rawHeaders[5] = null;
     res.headers.date = null;
     assert.deepStrictEqual(res.rawHeaders, expectRawHeaders);

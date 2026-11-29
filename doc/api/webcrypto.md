@@ -340,7 +340,8 @@ async function generateAndWrapHmacKey(format = 'jwk', hash = 'SHA-512') {
     wrappingKey,
   ] = await Promise.all([
     subtle.generateKey({
-      name: 'HMAC', hash,
+      name: 'HMAC',
+      hash,
     }, true, ['sign', 'verify']),
     subtle.generateKey({
       name: 'AES-KW',

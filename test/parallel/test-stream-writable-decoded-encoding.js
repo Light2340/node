@@ -98,8 +98,7 @@ class MyWritable extends stream.Writable {
   const m = new MyWritable(common.mustCall((isBuffer, type, enc) => {
     assert.strictEqual(type, 'object');
     assert.strictEqual(enc, 'utf8');
-  }), { defaultEncoding: 'hex',
-        objectMode: true });
+  }), { defaultEncoding: 'hex', objectMode: true });
   m.write({ foo: 'bar' }, 'utf8');
   m.end();
 }

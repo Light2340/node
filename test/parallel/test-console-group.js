@@ -23,10 +23,12 @@ function setup(groupIndentation) {
     stderr += data;
   });
 
-  c = new Console({ stdout: process.stdout,
-                    stderr: process.stderr,
-                    colorMode: false,
-                    groupIndentation: groupIndentation });
+  c = new Console({
+    stdout: process.stdout,
+    stderr: process.stderr,
+    colorMode: false,
+    groupIndentation: groupIndentation
+  });
 }
 
 function teardown() {
@@ -137,11 +139,7 @@ function teardown() {
   c.log('not indented');
   c.group();
   c.log('indented\nalso indented');
-  c.log({ also: 'a',
-          multiline: 'object',
-          should: 'be',
-          indented: 'properly',
-          kthx: 'bai' });
+  c.log({ also: 'a', multiline: 'object', should: 'be', indented: 'properly', kthx: 'bai' });
 
   assert.strictEqual(stdout, expectedOut);
   assert.strictEqual(stderr, expectedErr);
@@ -196,9 +194,7 @@ function teardown() {
   [null, 'str', [], false, true, {}].forEach((e) => {
     assert.throws(
       () => {
-        new Console({ stdout: process.stdout,
-                      stderr: process.stderr,
-                      groupIndentation: e });
+        new Console({ stdout: process.stdout, stderr: process.stderr, groupIndentation: e });
       },
       {
         code: 'ERR_INVALID_ARG_TYPE',
@@ -211,9 +207,7 @@ function teardown() {
   [NaN, 1.01].forEach((e) => {
     assert.throws(
       () => {
-        new Console({ stdout: process.stdout,
-                      stderr: process.stderr,
-                      groupIndentation: e });
+        new Console({ stdout: process.stdout, stderr: process.stderr, groupIndentation: e });
       },
       {
         code: 'ERR_OUT_OF_RANGE',
@@ -227,9 +221,7 @@ function teardown() {
   [-1, 1001].forEach((e) => {
     assert.throws(
       () => {
-        new Console({ stdout: process.stdout,
-                      stderr: process.stderr,
-                      groupIndentation: e });
+        new Console({ stdout: process.stdout, stderr: process.stderr, groupIndentation: e });
       },
       {
         code: 'ERR_OUT_OF_RANGE',

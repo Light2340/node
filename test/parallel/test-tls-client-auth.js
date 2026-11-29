@@ -9,7 +9,10 @@ if (!common.hasCrypto) {
 const { hasOpenSSL, isBoringSSL } = require('../common/crypto');
 
 const {
-  assert, connect, keys, tls
+  assert,
+  connect,
+  keys,
+  tls
 } = require(fixtures.path('tls-connect'));
 const { untrustedLeafErrorCode } = require('../common/tls');
 

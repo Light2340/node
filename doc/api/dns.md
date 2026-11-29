@@ -563,14 +563,16 @@ Here is an example of the `ret` object passed to the callback:
   { type: 'MX', exchange: 'alt4.aspmx.l.example.com', priority: 50 },
   { type: 'NS', value: 'ns1.example.com' },
   { type: 'TXT', entries: [ 'v=spf1 include:_spf.example.com ~all' ] },
-  { type: 'SOA',
+  {
+    type: 'SOA',
     nsname: 'ns1.example.com',
     hostmaster: 'admin.example.com',
     serial: 156696742,
     refresh: 900,
     retry: 900,
     expire: 1800,
-    minttl: 60 } ];
+    minttl: 60,
+  } ];
 ```
 
 DNS server operators may choose not to respond to `ANY`
@@ -1324,14 +1326,16 @@ Here is an example of the result object:
   { type: 'MX', exchange: 'alt4.aspmx.l.example.com', priority: 50 },
   { type: 'NS', value: 'ns1.example.com' },
   { type: 'TXT', entries: [ 'v=spf1 include:_spf.example.com ~all' ] },
-  { type: 'SOA',
+  {
+    type: 'SOA',
     nsname: 'ns1.example.com',
     hostmaster: 'admin.example.com',
     serial: 156696742,
     refresh: 900,
     retry: 900,
     expire: 1800,
-    minttl: 60 } ];
+    minttl: 60,
+  } ];
 ```
 
 ### `dnsPromises.resolveCaa(hostname)`

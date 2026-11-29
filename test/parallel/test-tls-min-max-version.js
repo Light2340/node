@@ -17,7 +17,10 @@ const { inspect } = require('util');
 // Check min/max protocol versions.
 
 const {
-  assert, connect, keys, tls
+  assert,
+  connect,
+  keys,
+  tls
 } = require(fixtures.path('tls-connect'));
 const DEFAULT_MIN_VERSION = tls.DEFAULT_MIN_VERSION;
 const DEFAULT_MAX_VERSION = tls.DEFAULT_MAX_VERSION;

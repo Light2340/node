@@ -52,7 +52,9 @@ async function buildTree(random, count) {
   const entries = [];
   for (const spec of specs) {
     entries.push(await zlib.ZipEntry.create(spec.name, spec.data, {
-      method: spec.method, mode: spec.mode, modified: spec.modified,
+      method: spec.method,
+      mode: spec.mode,
+      modified: spec.modified,
     }));
   }
   const chunks = [];

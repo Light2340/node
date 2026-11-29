@@ -21,12 +21,18 @@ const { hasOpenSSL, isBoringSSL } = require('../common/crypto');
 
   for (const namedCurve of ['P-256', 'prime256v1']) {
     const importedPub = crypto.createPublicKey({
-      key: rawPub, format: 'raw-public', asymmetricKeyType: 'ec', namedCurve,
+      key: rawPub,
+      format: 'raw-public',
+      asymmetricKeyType: 'ec',
+      namedCurve,
     });
     assert.strictEqual(importedPub.equals(pubKeyObj), true);
 
     const importedPriv = crypto.createPrivateKey({
-      key: rawPriv, format: 'raw-private', asymmetricKeyType: 'ec', namedCurve,
+      key: rawPriv,
+      format: 'raw-private',
+      asymmetricKeyType: 'ec',
+      namedCurve,
     });
     assert.strictEqual(importedPriv.equals(privKeyObj), true);
   }
@@ -138,7 +144,9 @@ if (hasOpenSSL(3, 5)) {
 
     for (const format of ['raw-public', 'raw-private', 'raw-seed']) {
       assert.throws(() => crypto.createPublicKey({
-        key: Buffer.alloc(32), format, asymmetricKeyType: type,
+        key: Buffer.alloc(32),
+        format,
+        asymmetricKeyType: type,
       }), { code: 'ERR_CRYPTO_INCOMPATIBLE_KEY_OPTIONS' });
     }
   }
@@ -151,12 +159,16 @@ if (hasOpenSSL(3, 5)) {
                   { code: 'ERR_CRYPTO_INCOMPATIBLE_KEY_OPTIONS' });
 
     assert.throws(() => crypto.createPrivateKey({
-      key: Buffer.alloc(32), format: 'raw-public', asymmetricKeyType: 'dh',
+      key: Buffer.alloc(32),
+      format: 'raw-public',
+      asymmetricKeyType: 'dh',
     }), { code: 'ERR_INVALID_ARG_VALUE' });
 
     for (const format of ['raw-private', 'raw-seed']) {
       assert.throws(() => crypto.createPrivateKey({
-        key: Buffer.alloc(32), format, asymmetricKeyType: 'dh',
+        key: Buffer.alloc(32),
+        format,
+        asymmetricKeyType: 'dh',
       }), { code: 'ERR_CRYPTO_INCOMPATIBLE_KEY_OPTIONS' });
     }
   } else {
@@ -177,7 +189,9 @@ if (!hasOpenSSL(3, 5)) {
   for (const asymmetricKeyType of unsupported) {
     for (const format of ['raw-public', 'raw-private', 'raw-seed']) {
       assert.throws(() => crypto.createPublicKey({
-        key: Buffer.alloc(32), format, asymmetricKeyType,
+        key: Buffer.alloc(32),
+        format,
+        asymmetricKeyType,
       }), {
         code: 'ERR_INVALID_ARG_VALUE',
         message: /Invalid asymmetricKeyType|Unsupported key type/
@@ -204,26 +218,34 @@ if (!hasOpenSSL(3, 5)) {
 
   // P-256 public imported as P-384
   assert.throws(() => crypto.createPublicKey({
-    key: p256RawPub, format: 'raw-public',
-    asymmetricKeyType: 'ec', namedCurve: 'P-384',
+    key: p256RawPub,
+    format: 'raw-public',
+    asymmetricKeyType: 'ec',
+    namedCurve: 'P-384',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 
   // P-384 public imported as P-256
   assert.throws(() => crypto.createPublicKey({
-    key: p384RawPub, format: 'raw-public',
-    asymmetricKeyType: 'ec', namedCurve: 'P-256',
+    key: p384RawPub,
+    format: 'raw-public',
+    asymmetricKeyType: 'ec',
+    namedCurve: 'P-256',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 
   // P-256 private imported as P-384
   assert.throws(() => crypto.createPrivateKey({
-    key: p256RawPriv, format: 'raw-private',
-    asymmetricKeyType: 'ec', namedCurve: 'P-384',
+    key: p256RawPriv,
+    format: 'raw-private',
+    asymmetricKeyType: 'ec',
+    namedCurve: 'P-384',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 
   // P-384 private imported as P-256
   assert.throws(() => crypto.createPrivateKey({
-    key: p384RawPriv, format: 'raw-private',
-    asymmetricKeyType: 'ec', namedCurve: 'P-256',
+    key: p384RawPriv,
+    format: 'raw-private',
+    asymmetricKeyType: 'ec',
+    namedCurve: 'P-256',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 }
 
@@ -238,11 +260,15 @@ if (hasOpenSSL(3, 5) || isBoringSSL) {
   const mlKem1024RawPub = mlKem1024Pub.export({ format: 'raw-public' });
 
   assert.throws(() => crypto.createPublicKey({
-    key: mlKem768RawPub, format: 'raw-public', asymmetricKeyType: 'ml-kem-1024',
+    key: mlKem768RawPub,
+    format: 'raw-public',
+    asymmetricKeyType: 'ml-kem-1024',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 
   assert.throws(() => crypto.createPublicKey({
-    key: mlKem1024RawPub, format: 'raw-public', asymmetricKeyType: 'ml-kem-768',
+    key: mlKem1024RawPub,
+    format: 'raw-public',
+    asymmetricKeyType: 'ml-kem-768',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 }
 
@@ -257,11 +283,15 @@ if (hasOpenSSL(3, 5) || isBoringSSL) {
   const mlDsa65RawPub = mlDsa65Pub.export({ format: 'raw-public' });
 
   assert.throws(() => crypto.createPublicKey({
-    key: mlDsa44RawPub, format: 'raw-public', asymmetricKeyType: 'ml-dsa-65',
+    key: mlDsa44RawPub,
+    format: 'raw-public',
+    asymmetricKeyType: 'ml-dsa-65',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 
   assert.throws(() => crypto.createPublicKey({
-    key: mlDsa65RawPub, format: 'raw-public', asymmetricKeyType: 'ml-dsa-44',
+    key: mlDsa65RawPub,
+    format: 'raw-public',
+    asymmetricKeyType: 'ml-dsa-44',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 }
 
@@ -282,22 +312,26 @@ if (hasOpenSSL(3, 5)) {
   const rawPriv192f = slh192fPriv.export({ format: 'raw-private' });
 
   assert.throws(() => crypto.createPublicKey({
-    key: rawPub128f, format: 'raw-public',
+    key: rawPub128f,
+    format: 'raw-public',
     asymmetricKeyType: 'slh-dsa-sha2-192f',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 
   assert.throws(() => crypto.createPublicKey({
-    key: rawPub192f, format: 'raw-public',
+    key: rawPub192f,
+    format: 'raw-public',
     asymmetricKeyType: 'slh-dsa-sha2-128f',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 
   assert.throws(() => crypto.createPrivateKey({
-    key: rawPriv128f, format: 'raw-private',
+    key: rawPriv128f,
+    format: 'raw-private',
     asymmetricKeyType: 'slh-dsa-sha2-192f',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 
   assert.throws(() => crypto.createPrivateKey({
-    key: rawPriv192f, format: 'raw-private',
+    key: rawPriv192f,
+    format: 'raw-private',
     asymmetricKeyType: 'slh-dsa-sha2-128f',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 }
@@ -308,11 +342,13 @@ if (hasOpenSSL(3, 5)) {
     fixtures.readKey('ed25519_private.pem', 'ascii'));
 
   assert.throws(() => privKeyObj.export({
-    format: 'raw-private', passphrase: 'test',
+    format: 'raw-private',
+    passphrase: 'test',
   }), { code: 'ERR_CRYPTO_INCOMPATIBLE_KEY_OPTIONS' });
 
   assert.throws(() => privKeyObj.export({
-    format: 'raw-seed', passphrase: 'test',
+    format: 'raw-seed',
+    passphrase: 'test',
   }), { code: 'ERR_CRYPTO_INCOMPATIBLE_KEY_OPTIONS' });
 }
 
@@ -396,14 +432,18 @@ if (hasOpenSSL(3, 5) || isBoringSSL) {
 
   // Both can be imported
   const fromCompressed = crypto.createPublicKey({
-    key: compressed, format: 'raw-public',
-    asymmetricKeyType: 'ec', namedCurve: 'P-256',
+    key: compressed,
+    format: 'raw-public',
+    asymmetricKeyType: 'ec',
+    namedCurve: 'P-256',
   });
   assert.strictEqual(fromCompressed.equals(pubKeyObj), true);
 
   const fromUncompressed = crypto.createPublicKey({
-    key: uncompressed, format: 'raw-public',
-    asymmetricKeyType: 'ec', namedCurve: 'P-256',
+    key: uncompressed,
+    format: 'raw-public',
+    asymmetricKeyType: 'ec',
+    namedCurve: 'P-256',
   });
   assert.strictEqual(fromUncompressed.equals(pubKeyObj), true);
 }
@@ -439,7 +479,9 @@ if (hasOpenSSL(3, 5) || isBoringSSL) {
     fixtures.readKey('ed25519_public.pem', 'ascii'));
   const rawPriv = edPriv.export({ format: 'raw-private' });
   const importedPriv = crypto.createPrivateKey({
-    key: rawPriv, format: 'raw-private', asymmetricKeyType: 'ed25519',
+    key: rawPriv,
+    format: 'raw-private',
+    asymmetricKeyType: 'ed25519',
   });
   const derivedPub = crypto.createPublicKey(importedPriv);
   assert.strictEqual(derivedPub.equals(edPub), true);
@@ -456,8 +498,10 @@ if (hasOpenSSL(3, 5) || isBoringSSL) {
     fixtures.readKey('ec_p256_public.pem', 'ascii'));
   const ecRawPriv = ecPriv.export({ format: 'raw-private' });
   const ecImportedPriv = crypto.createPrivateKey({
-    key: ecRawPriv, format: 'raw-private',
-    asymmetricKeyType: 'ec', namedCurve: 'P-256',
+    key: ecRawPriv,
+    format: 'raw-private',
+    asymmetricKeyType: 'ec',
+    namedCurve: 'P-256',
   });
   const ecDerivedPub = crypto.createPublicKey(ecImportedPriv);
   assert.strictEqual(ecDerivedPub.equals(ecPub), true);
@@ -475,7 +519,9 @@ if (hasOpenSSL(3, 5) || isBoringSSL) {
       fixtures.readKey('ml_dsa_44_public.pem', 'ascii'));
     const mlDsaRawSeed = mlDsaPriv.export({ format: 'raw-seed' });
     const mlDsaImportedPriv = crypto.createPrivateKey({
-      key: mlDsaRawSeed, format: 'raw-seed', asymmetricKeyType: 'ml-dsa-44',
+      key: mlDsaRawSeed,
+      format: 'raw-seed',
+      asymmetricKeyType: 'ml-dsa-44',
     });
     const mlDsaDerivedPub = crypto.createPublicKey(mlDsaImportedPriv);
     assert.strictEqual(mlDsaDerivedPub.equals(mlDsaPub), true);
@@ -491,27 +537,35 @@ if (hasOpenSSL(3, 5) || isBoringSSL) {
   garbage[0] = 0x02; // Valid compressed prefix but invalid point
 
   assert.throws(() => crypto.createPublicKey({
-    key: garbage, format: 'raw-public',
-    asymmetricKeyType: 'ec', namedCurve: 'P-256',
+    key: garbage,
+    format: 'raw-public',
+    asymmetricKeyType: 'ec',
+    namedCurve: 'P-256',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 
   // Totally random garbage
   assert.throws(() => crypto.createPublicKey({
-    key: Buffer.alloc(10, 0xab), format: 'raw-public',
-    asymmetricKeyType: 'ec', namedCurve: 'P-256',
+    key: Buffer.alloc(10, 0xab),
+    format: 'raw-public',
+    asymmetricKeyType: 'ec',
+    namedCurve: 'P-256',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 }
 
 // Unrecognized namedCurve values are rejected
 {
   assert.throws(() => crypto.createPublicKey({
-    key: Buffer.alloc(33), format: 'raw-public',
-    asymmetricKeyType: 'ec', namedCurve: 'not-a-curve',
+    key: Buffer.alloc(33),
+    format: 'raw-public',
+    asymmetricKeyType: 'ec',
+    namedCurve: 'not-a-curve',
   }), { code: 'ERR_CRYPTO_INVALID_CURVE' });
 
   assert.throws(() => crypto.createPrivateKey({
-    key: Buffer.alloc(32), format: 'raw-private',
-    asymmetricKeyType: 'ec', namedCurve: 'not-a-curve',
+    key: Buffer.alloc(32),
+    format: 'raw-private',
+    asymmetricKeyType: 'ec',
+    namedCurve: 'not-a-curve',
   }), { code: 'ERR_CRYPTO_INVALID_CURVE' });
 }
 
@@ -533,13 +587,17 @@ if (hasOpenSSL(3, 5) || isBoringSSL) {
 
     // Try to import as EC - must fail
     assert.throws(() => crypto.createPublicKey({
-      key: rawPub, format: 'raw-public',
-      asymmetricKeyType: 'ec', namedCurve: type,
+      key: rawPub,
+      format: 'raw-public',
+      asymmetricKeyType: 'ec',
+      namedCurve: type,
     }), { code: 'ERR_CRYPTO_INVALID_CURVE' });
 
     assert.throws(() => crypto.createPrivateKey({
-      key: rawPriv, format: 'raw-private',
-      asymmetricKeyType: 'ec', namedCurve: type,
+      key: rawPriv,
+      format: 'raw-private',
+      asymmetricKeyType: 'ec',
+      namedCurve: type,
     }), { code: 'ERR_CRYPTO_INVALID_CURVE' });
   }
 }
@@ -547,14 +605,16 @@ if (hasOpenSSL(3, 5) || isBoringSSL) {
 // Missing asymmetricKeyType option
 {
   assert.throws(() => crypto.createPublicKey({
-    key: Buffer.alloc(32), format: 'raw-public',
+    key: Buffer.alloc(32),
+    format: 'raw-public',
   }), { code: 'ERR_INVALID_ARG_TYPE' });
 }
 
 // Unknown asymmetricKeyType value
 {
   assert.throws(() => crypto.createPublicKey({
-    key: Buffer.alloc(32), format: 'raw-public',
+    key: Buffer.alloc(32),
+    format: 'raw-public',
     asymmetricKeyType: 'unknown',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 }
@@ -562,15 +622,18 @@ if (hasOpenSSL(3, 5) || isBoringSSL) {
 // Non-buffer key data
 {
   assert.throws(() => crypto.createPublicKey({
-    key: 12345, format: 'raw-public',
-    asymmetricKeyType: 'ec', namedCurve: 'P-256',
+    key: 12345,
+    format: 'raw-public',
+    asymmetricKeyType: 'ec',
+    namedCurve: 'P-256',
   }), { code: 'ERR_INVALID_ARG_TYPE' });
 }
 
 // Missing namedCurve for EC
 {
   assert.throws(() => crypto.createPublicKey({
-    key: Buffer.alloc(33), format: 'raw-public',
+    key: Buffer.alloc(33),
+    format: 'raw-public',
     asymmetricKeyType: 'ec',
   }), { code: 'ERR_INVALID_ARG_TYPE' });
 }

@@ -52,12 +52,16 @@ convert(new Proxy({}, { get(target, key) { trace.push(key); } }));
 assert.deepStrictEqual(trace, ['b', 'z', 'a', 'c']);
 
 const defaults = createDictionaryConverter('Defaults', [[{
-  key: 'z', converter: common.mustNotCall(), defaultValue: common.mustCall(() => [], 2),
+  key: 'z',
+  converter: common.mustNotCall(),
+  defaultValue: common.mustCall(() => [], 2),
 }]]);
 assert.notStrictEqual(defaults(null).z, defaults(undefined).z);
 
 const required = createDictionaryConverter('Required', [[{
-  key: 'z', converter: common.mustNotCall(), defaultValue: common.mustCall(() => 'default', 2),
+  key: 'z',
+  converter: common.mustNotCall(),
+  defaultValue: common.mustCall(() => 'default', 2),
 }], [
   { key: 'a', converter: common.mustNotCall(), required: true },
   { key: 'b', converter: common.mustNotCall(), defaultValue: common.mustNotCall() },

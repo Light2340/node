@@ -38,7 +38,9 @@ for (const invalid of [
   publicKey.export({ format: 'der', type: 'spki' }),
 ]) {
   assert.throws(() => createPublicKey({
-    key: invalid, format: 'der', type: 'pkcs1',
+    key: invalid,
+    format: 'der',
+    type: 'pkcs1',
   }), { name: 'Error' });
   assert.throws(() => createPublicKey(
     `-----BEGIN RSA PUBLIC KEY-----\n${invalid.toString('base64')}\n` +
@@ -49,7 +51,9 @@ for (const invalid of [
 // Public-key creation continues to recognize PKCS#1 private keys separately.
 const privateDer = privateKey.export({ format: 'der', type: 'pkcs1' });
 assert.deepStrictEqual(createPublicKey({
-  key: privateDer, format: 'der', type: 'pkcs1',
+  key: privateDer,
+  format: 'der',
+  type: 'pkcs1',
 }).export({ format: 'der', type: 'pkcs1' }), der);
 
 // Preserve the ASN.1 forms accepted by the legacy RSA BIGNUM decoder. These
@@ -62,7 +66,9 @@ if (!isBoringSSL) {
     '30800201110201030000ffff',  // BER with trailing data.
   ]) {
     const imported = createPublicKey({
-      key: Buffer.from(hex, 'hex'), format: 'der', type: 'pkcs1',
+      key: Buffer.from(hex, 'hex'),
+      format: 'der',
+      type: 'pkcs1',
     });
     assert.strictEqual(imported.type, 'public');
     assert.strictEqual(imported.asymmetricKeyType, 'rsa');
@@ -70,7 +76,9 @@ if (!isBoringSSL) {
 
   // OpenSSL 4 rejects empty INTEGERs in both legacy and provider decoders.
   const emptyExponent = {
-    key: Buffer.from('30050201110200', 'hex'), format: 'der', type: 'pkcs1',
+    key: Buffer.from('30050201110200', 'hex'),
+    format: 'der',
+    type: 'pkcs1',
   };
   if (hasOpenSSL(4)) {
     assert.throws(() => createPublicKey(emptyExponent), { name: 'Error' });
@@ -89,6 +97,8 @@ for (const hex of [
   '3009020111020103020101',  // Third INTEGER inside DER SEQUENCE.
 ]) {
   assert.throws(() => createPublicKey({
-    key: Buffer.from(hex, 'hex'), format: 'der', type: 'pkcs1',
+    key: Buffer.from(hex, 'hex'),
+    format: 'der',
+    type: 'pkcs1',
   }), { name: 'Error' });
 }

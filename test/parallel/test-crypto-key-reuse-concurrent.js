@@ -32,7 +32,8 @@ async function exercise({ keys, peer, expected }) {
   // Check generated signatures and exports with independent imports that do
   // not warm the shared key's provider caches before its first operation.
   const referencePrivate = createPrivateKey({
-    key: expected.originalPrivate, ...pkcs8,
+    key: expected.originalPrivate,
+    ...pkcs8,
   });
   const referencePublic = createPublicKey({ key: expected.public, ...spki });
   const referencePem = referencePrivate.export(pkcs8Pem);
@@ -103,7 +104,8 @@ async function exercise({ keys, peer, expected }) {
     assert.deepStrictEqual(
       publicKey.export({ format: 'raw-public' }), Buffer.from(expected.rawPublic));
     assert.deepStrictEqual(publicKey.export({
-      format: 'raw-public', type: 'compressed',
+      format: 'raw-public',
+      type: 'compressed',
     }), Buffer.from(expected.compressedPublic));
     assert.deepStrictEqual(
       publicKey.export(spki), Buffer.from(expected.public));
@@ -114,7 +116,8 @@ async function exercise({ keys, peer, expected }) {
 
     if (keys.ecdsaPrivate === undefined) {
       assert.deepStrictEqual(diffieHellman({
-        privateKey, publicKey: peer,
+        privateKey,
+        publicKey: peer,
       }), Buffer.from(expected.bits));
       await Promise.all(pending);
       continue;
@@ -137,7 +140,9 @@ async function exercise({ keys, peer, expected }) {
       }),
       subtle.exportKey('jwk', keys.ecdsaPrivate).then((jwk) => {
         assert.deepStrictEqual(jwk, {
-          ...expected.privateJwk, key_ops: ['sign'], ext: true,
+          ...expected.privateJwk,
+          key_ops: ['sign'],
+          ext: true,
         });
       }),
     );
@@ -165,13 +170,16 @@ if (workerData?.sharedKeyTest) {
     const keys = { privateKey, publicKey };
     if (webcrypto) {
       keys.ecdsaPrivate = privateKey.toCryptoKey({
-        name: 'ECDSA', namedCurve: 'P-256',
+        name: 'ECDSA',
+        namedCurve: 'P-256',
       }, true, ['sign']);
       keys.ecdsaPublic = publicKey.toCryptoKey({
-        name: 'ECDSA', namedCurve: 'P-256',
+        name: 'ECDSA',
+        namedCurve: 'P-256',
       }, true, ['verify']);
       keys.ecdhPrivate = privateKey.toCryptoKey({
-        name: 'ECDH', namedCurve: 'P-256',
+        name: 'ECDH',
+        namedCurve: 'P-256',
       }, true, ['deriveBits']);
     }
     const barrier = new Int32Array(new SharedArrayBuffer(4));
@@ -215,7 +223,8 @@ if (workerData?.sharedKeyTest) {
       rawPrivate: reference.export({ format: 'raw-private' }),
       rawPublic: publicKey.export({ format: 'raw-public' }),
       compressedPublic: publicKey.export({
-        format: 'raw-public', type: 'compressed',
+        format: 'raw-public',
+        type: 'compressed',
       }),
       bits: diffieHellman({ privateKey: reference, publicKey: peer }),
       signatures: Array.from({ length: iterations }, (_, i) => {
@@ -226,13 +235,16 @@ if (workerData?.sharedKeyTest) {
       }),
     };
     const cryptoPeer = peer.toCryptoKey({
-      name: 'ECDH', namedCurve: 'P-256',
+      name: 'ECDH',
+      namedCurve: 'P-256',
     }, true, []);
     await run(expected.private, peer, {
-      ...expected, originalPrivate: expected.private,
+      ...expected,
+      originalPrivate: expected.private,
     }, false);
     await run(expected.private, cryptoPeer, {
-      ...expected, originalPrivate: expected.private,
+      ...expected,
+      originalPrivate: expected.private,
     });
 
     const algorithmIdentifier = der(0x30, Buffer.from(

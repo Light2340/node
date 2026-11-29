@@ -19,16 +19,22 @@ try {
   for (const fips of [false, true, false]) {
     setFips(fips);
     assert.strictEqual(SubtleCrypto.supports('digest', {
-      name: 'TurboSHAKE128', outputLength: 128,
+      name: 'TurboSHAKE128',
+      outputLength: 128,
     }), !fips);
     assert.strictEqual(SubtleCrypto.supports('digest', {
-      name: 'KT128', outputLength: 128,
+      name: 'KT128',
+      outputLength: 128,
     }), !fips);
     assert.strictEqual(SubtleCrypto.supports('digest', {
-      name: 'cSHAKE128', outputLength: 128, customization: new Uint8Array([1]),
+      name: 'cSHAKE128',
+      outputLength: 128,
+      customization: new Uint8Array([1]),
     }), getHashes().includes('cshake128'));
     assert.strictEqual(SubtleCrypto.supports('generateKey', {
-      name: 'RSA-PSS', hash: 'SHA-256', modulusLength: 1024,
+      name: 'RSA-PSS',
+      hash: 'SHA-256',
+      modulusLength: 1024,
       publicExponent: new Uint8Array([1, 0, 1]),
     }), !fips);
   }

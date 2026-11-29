@@ -35,10 +35,8 @@ async function runTests() {
   await session.send([
     { 'method': 'Runtime.enable' },
     { 'method': 'Debugger.enable' },
-    { 'method': 'Debugger.setAsyncCallStackDepth',
-      'params': { 'maxDepth': 10 } },
-    { 'method': 'Debugger.setBlackboxPatterns',
-      'params': { 'patterns': [] } },
+    { 'method': 'Debugger.setAsyncCallStackDepth', 'params': { 'maxDepth': 10 } },
+    { 'method': 'Debugger.setBlackboxPatterns', 'params': { 'patterns': [] } },
     { 'method': 'Runtime.runIfWaitingForDebugger' },
   ]);
   await session.send({ method: 'NodeRuntime.disable' });

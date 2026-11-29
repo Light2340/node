@@ -76,9 +76,7 @@ server.listen(0, '127.0.0.1', common.mustCall(function() {
       assert.strictEqual(recvData.toString(), 'nurtzo');
     }));
 
-    const expectedHeaders = { '__proto__': null, 'hello': 'world',
-                              'connection': 'upgrade',
-                              'upgrade': 'websocket' };
+    const expectedHeaders = { '__proto__': null, 'hello': 'world', 'connection': 'upgrade', 'upgrade': 'websocket' };
     assert.deepStrictEqual(expectedHeaders, res.headers);
 
     // Make sure this request got removed from the pool.

@@ -41,7 +41,8 @@ child.on('close', common.mustCall((code, signal) => {
 
 function test() {
   const {
-    connect, keys
+    connect,
+    keys
   } = require(fixtures.path('tls-connect'));
 
   connect({

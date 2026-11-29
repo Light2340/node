@@ -26,16 +26,13 @@ function validateNodePrintHelp() {
   const HAVE_INSPECTOR = process.features.inspector;
 
   const cliHelpOptions = [
-    { compileConstant: HAVE_OPENSSL,
-      flags: [ '--openssl-config=...', '--tls-cipher-list=...',
-               '--use-bundled-ca', '--use-openssl-ca', '--use-system-ca',
-               '--enable-fips', '--enable-fips-indicator-events',
-               '--force-fips' ] },
-    { compileConstant: NODE_HAVE_I18N_SUPPORT,
-      flags: [ '--icu-data-dir=...', 'NODE_ICU_DATA' ] },
-    { compileConstant: HAVE_INSPECTOR,
-      flags: [ '--inspect-brk[=[host:]port]', '--inspect-port=[host:]port',
-               '--inspect[=[host:]port]' ] },
+    { compileConstant: HAVE_OPENSSL, flags: [ '--openssl-config=...', '--tls-cipher-list=...',
+                                              '--use-bundled-ca', '--use-openssl-ca', '--use-system-ca',
+                                              '--enable-fips', '--enable-fips-indicator-events',
+                                              '--force-fips' ] },
+    { compileConstant: NODE_HAVE_I18N_SUPPORT, flags: [ '--icu-data-dir=...', 'NODE_ICU_DATA' ] },
+    { compileConstant: HAVE_INSPECTOR, flags: [ '--inspect-brk[=[host:]port]', '--inspect-port=[host:]port',
+                                                '--inspect[=[host:]port]' ] },
   ];
 
   cliHelpOptions.forEach(testForSubstring);
@@ -47,8 +44,7 @@ function validateNodePrintHelp() {
     stdOut.slice(stdOut.indexOf('Environment variables:')));
   const { hasNodeOptions } = internalBinding('config');
   const envVars = [
-    { compileConstant: HAVE_OPENSSL,
-      names: [ 'OPENSSL_CONF', 'SSL_CERT_DIR', 'SSL_CERT_FILE' ] },
+    { compileConstant: HAVE_OPENSSL, names: [ 'OPENSSL_CONF', 'SSL_CERT_DIR', 'SSL_CERT_FILE' ] },
     { compileConstant: NODE_HAVE_I18N_SUPPORT, names: [ 'NODE_ICU_DATA' ] },
     { compileConstant: hasNodeOptions, names: [ 'NODE_OPTIONS' ] },
   ];

@@ -63,15 +63,11 @@ async function testBreakpointOnStart(session) {
   const commands = [
     { 'method': 'Runtime.enable' },
     { 'method': 'Debugger.enable' },
-    { 'method': 'Debugger.setPauseOnExceptions',
-      'params': { 'state': 'none' } },
-    { 'method': 'Debugger.setAsyncCallStackDepth',
-      'params': { 'maxDepth': 0 } },
+    { 'method': 'Debugger.setPauseOnExceptions', 'params': { 'state': 'none' } },
+    { 'method': 'Debugger.setAsyncCallStackDepth', 'params': { 'maxDepth': 0 } },
     { 'method': 'Profiler.enable' },
-    { 'method': 'Profiler.setSamplingInterval',
-      'params': { 'interval': 100 } },
-    { 'method': 'Debugger.setBlackboxPatterns',
-      'params': { 'patterns': [] } },
+    { 'method': 'Profiler.setSamplingInterval', 'params': { 'interval': 100 } },
+    { 'method': 'Debugger.setBlackboxPatterns', 'params': { 'patterns': [] } },
     { 'method': 'Runtime.runIfWaitingForDebugger' },
   ];
 
@@ -85,11 +81,10 @@ async function testBreakpointOnStart(session) {
 async function testBreakpoint(session) {
   console.log('[test]', 'Setting a breakpoint and verifying it is hit');
   const commands = [
-    { 'method': 'Debugger.setBreakpointByUrl',
-      'params': { 'lineNumber': 5,
-                  'url': session.scriptURL(),
-                  'columnNumber': 0,
-                  'condition': '' } },
+    {
+      'method': 'Debugger.setBreakpointByUrl',
+      'params': { 'lineNumber': 5, 'url': session.scriptURL(), 'columnNumber': 0, 'condition': '' }
+    },
     { 'method': 'Debugger.resume' },
   ];
   await session.send(commands);
@@ -117,7 +112,8 @@ async function testBreakpoint(session) {
   assertScopeValues(response, { t: 1001, k: 1 });
 
   let { result } = await session.send({
-    'method': 'Debugger.evaluateOnCallFrame', 'params': {
+    'method': 'Debugger.evaluateOnCallFrame',
+    'params': {
       'callFrameId': session.pausedDetails().callFrames[0].callFrameId,
       'expression': 'k + t',
       'objectGroup': 'console',
@@ -135,7 +131,8 @@ async function testBreakpoint(session) {
   );
 
   result = (await session.send({
-    'method': 'Runtime.evaluate', 'params': {
+    'method': 'Runtime.evaluate',
+    'params': {
       'expression': '5 * 5'
     }
   })).result;
@@ -151,7 +148,8 @@ async function testI18NCharacters(session) {
   console.log('[test]', 'Verify sending and receiving UTF8 characters');
   const chars = 'טֶ字и';
   session.send({
-    'method': 'Debugger.evaluateOnCallFrame', 'params': {
+    'method': 'Debugger.evaluateOnCallFrame',
+    'params': {
       'callFrameId': session.pausedDetails().callFrames[0].callFrameId,
       'expression': `console.log("${chars}")`,
       'objectGroup': 'console',
@@ -175,7 +173,8 @@ async function testCommandLineAPI(session) {
   // We can use `require` outside of a callframe with require in scope
   let result = await session.send(
     {
-      'method': 'Runtime.evaluate', 'params': {
+      'method': 'Runtime.evaluate',
+      'params': {
         'expression': 'typeof require("fs").readFile === "function"',
         'includeCommandLineAPI': true
       }
@@ -186,7 +185,8 @@ async function testCommandLineAPI(session) {
   // The global require has the same properties as a normal `require`
   result = await session.send(
     {
-      'method': 'Runtime.evaluate', 'params': {
+      'method': 'Runtime.evaluate',
+      'params': {
         'expression': [
           'typeof require.resolve === "function"',
           'typeof require.extensions === "object"',
@@ -200,7 +200,8 @@ async function testCommandLineAPI(session) {
   // `require` twice returns the same value
   result = await session.send(
     {
-      'method': 'Runtime.evaluate', 'params': {
+      'method': 'Runtime.evaluate',
+      'params': {
         // 1. We require the same module twice
         // 2. We mutate the exports so we can compare it later on
         'expression': `
@@ -216,7 +217,8 @@ async function testCommandLineAPI(session) {
   // After require the module appears in require.cache
   result = await session.send(
     {
-      'method': 'Runtime.evaluate', 'params': {
+      'method': 'Runtime.evaluate',
+      'params': {
         'expression': `JSON.stringify(
           require.cache[${testModuleStr}].exports
         )`,
@@ -229,7 +231,8 @@ async function testCommandLineAPI(session) {
   // Remove module from require.cache
   result = await session.send(
     {
-      'method': 'Runtime.evaluate', 'params': {
+      'method': 'Runtime.evaluate',
+      'params': {
         'expression': `delete require.cache[${testModuleStr}]`,
         'includeCommandLineAPI': true
       }
@@ -239,7 +242,8 @@ async function testCommandLineAPI(session) {
   // Require again, should get fresh (empty) exports
   result = await session.send(
     {
-      'method': 'Runtime.evaluate', 'params': {
+      'method': 'Runtime.evaluate',
+      'params': {
         'expression': `JSON.stringify(require(${testModuleStr}))`,
         'includeCommandLineAPI': true
       }
@@ -249,7 +253,8 @@ async function testCommandLineAPI(session) {
   // require 2nd module, exports an empty object
   result = await session.send(
     {
-      'method': 'Runtime.evaluate', 'params': {
+      'method': 'Runtime.evaluate',
+      'params': {
         'expression': `JSON.stringify(require(${printAModuleStr}))`,
         'includeCommandLineAPI': true
       }
@@ -259,7 +264,8 @@ async function testCommandLineAPI(session) {
   // Both modules end up with the same module.parent
   result = await session.send(
     {
-      'method': 'Runtime.evaluate', 'params': {
+      'method': 'Runtime.evaluate',
+      'params': {
         'expression': `JSON.stringify({
           parentsEqual:
             require.cache[${testModuleStr}].parent ===
@@ -277,7 +283,8 @@ async function testCommandLineAPI(session) {
   // The `require` in the module shadows the command line API's `require`
   result = await session.send(
     {
-      'method': 'Debugger.evaluateOnCallFrame', 'params': {
+      'method': 'Debugger.evaluateOnCallFrame',
+      'params': {
         'callFrameId': session.pausedDetails().callFrames[0].callFrameId,
         'expression': `(
           require(${printBModuleStr}),

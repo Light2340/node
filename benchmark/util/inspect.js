@@ -57,15 +57,9 @@ function main({ method, n, option }) {
       if (options)
         options.depth = Infinity;
       obj = { first:
-              { second:
-                { third:
-                  { a: 'first',
-                    b: 'second',
-                    c: 'third',
-                    d: 'fourth',
-                    e: 'fifth',
-                    f: 'sixth',
-                    g: 'seventh' } } } };
+        { second:
+          { third:
+            { a: 'first', b: 'second', c: 'third', d: 'fourth', e: 'fifth', f: 'sixth', g: 'seventh' } } } };
       benchmark(n, obj, options || { depth: Infinity });
       break;
     case 'Object_large':

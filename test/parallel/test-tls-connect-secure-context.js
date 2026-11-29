@@ -5,7 +5,9 @@ const common = require('../common');
 
 const fixtures = require('../common/fixtures');
 const {
-  connect, keys, tls
+  connect,
+  keys,
+  tls
 } = require(fixtures.path('tls-connect'));
 
 connect({

@@ -104,7 +104,11 @@ for (const passphrase of [`${PASSPHRASE}-wrong`, undefined]) {
 
   for (const passphrase of ['not needed', undefined, null]) {
     const endpoint = listen(mustNotCall(), {
-      cert, key, passphrase, host: '127.0.0.1', port: 0,
+      cert,
+      key,
+      passphrase,
+      host: '127.0.0.1',
+      port: 0,
     });
     await endpoint.close();
   }

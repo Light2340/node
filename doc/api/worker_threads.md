@@ -1511,7 +1511,11 @@ the thread barrier.
 ```mjs
 import assert from 'node:assert';
 import {
-  Worker, MessageChannel, MessagePort, isMainThread, parentPort,
+  Worker,
+  MessageChannel,
+  MessagePort,
+  isMainThread,
+  parentPort,
 } from 'node:worker_threads';
 if (isMainThread) {
   const worker = new Worker(new URL(import.meta.url));
@@ -1532,7 +1536,11 @@ if (isMainThread) {
 ```cjs
 const assert = require('node:assert');
 const {
-  Worker, MessageChannel, MessagePort, isMainThread, parentPort,
+  Worker,
+  MessageChannel,
+  MessagePort,
+  isMainThread,
+  parentPort,
 } = require('node:worker_threads');
 if (isMainThread) {
   const worker = new Worker(__filename);

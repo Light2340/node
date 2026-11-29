@@ -17,8 +17,7 @@ async function runTests() {
   await session.send({ method: 'NodeRuntime.enable' });
   await session.waitForNotification('NodeRuntime.waitingForDebugger');
   await session.send([
-    { method: 'Profiler.setSamplingInterval',
-      params: { interval: common.platformTimeout(300) } },
+    { method: 'Profiler.setSamplingInterval', params: { interval: common.platformTimeout(300) } },
     { method: 'Profiler.enable' }]);
   await session.send({ method: 'Runtime.runIfWaitingForDebugger' });
   await session.send({ method: 'NodeRuntime.disable' });

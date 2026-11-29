@@ -14,12 +14,9 @@ async function testBreakpointOnStart(session) {
   const commands = [
     { 'method': 'Runtime.enable' },
     { 'method': 'Debugger.enable' },
-    { 'method': 'Debugger.setPauseOnExceptions',
-      'params': { 'state': 'none' } },
-    { 'method': 'Debugger.setAsyncCallStackDepth',
-      'params': { 'maxDepth': 0 } },
-    { 'method': 'Debugger.setBlackboxPatterns',
-      'params': { 'patterns': [] } },
+    { 'method': 'Debugger.setPauseOnExceptions', 'params': { 'state': 'none' } },
+    { 'method': 'Debugger.setAsyncCallStackDepth', 'params': { 'maxDepth': 0 } },
+    { 'method': 'Debugger.setBlackboxPatterns', 'params': { 'patterns': [] } },
     { 'method': 'Runtime.runIfWaitingForDebugger' },
   ];
 

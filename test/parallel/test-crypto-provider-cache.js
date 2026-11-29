@@ -102,7 +102,8 @@ function checkNamedKeygen() {
       assert.strictEqual(privateKey.asymmetricKeyType, type);
     } else {
       const error = {
-        name: 'TypeError', code: 'ERR_INVALID_ARG_VALUE',
+        name: 'TypeError',
+        code: 'ERR_INVALID_ARG_VALUE',
         message: `The argument 'type' must be a supported key type. Received '${type}'`,
       };
       assert.throws(() => crypto.generateKeyPairSync(type), error);

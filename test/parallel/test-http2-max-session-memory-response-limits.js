@@ -23,8 +23,7 @@ async function test(kind, bodySize = 4 * 1024 * 1024) {
     switch (kind) {
       case 'repeated-informational':
         for (let i = 0; i < 80; i++) {
-          stream.additionalHeaders({ ':status': 103,
-                                     'x-hint': 'x'.repeat(16 * 1024) });
+          stream.additionalHeaders({ ':status': 103, 'x-hint': 'x'.repeat(16 * 1024) });
         }
         break;
       case 'pairs':

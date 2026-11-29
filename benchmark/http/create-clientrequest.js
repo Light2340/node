@@ -25,7 +25,8 @@ function main({ url: type, arg, e }) {
   switch (arg) {
     case 'options': {
       const options = data.map((i) => ({
-        path: new URL(i).path, createConnection: noop,
+        path: new URL(i).path,
+        createConnection: noop,
       }));
       bench.start();
       for (let i = 0; i < len; i++) {

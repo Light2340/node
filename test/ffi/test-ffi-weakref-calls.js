@@ -12,7 +12,8 @@ test('ffi function pointer callables retain their library through GC', async (t)
   let library = ffi.dlopen(libraryPath);
   const ref = new WeakRef(library.lib);
   const fn = library.lib.toFunction(library.lib.getSymbol('add_i32'), {
-    arguments: ['i32', 'i32'], return: 'i32',
+    arguments: ['i32', 'i32'],
+    return: 'i32',
   });
   library = null;
   try {
@@ -34,7 +35,8 @@ test('ffi function pointer registry does not retain callables', async (t) => {
     const refs = [];
     for (let index = 0; index < 100; index++) {
       let fn = lib.toFunction(address, {
-        arguments: ['i32', 'i32'], return: 'i32',
+        arguments: ['i32', 'i32'],
+        return: 'i32',
       });
       refs.push(new WeakRef(fn));
       fn = null;
@@ -42,7 +44,8 @@ test('ffi function pointer registry does not retain callables', async (t) => {
     await gcUntil('ffi function pointer callables are collected',
                   () => refs.every((ref) => ref.deref() === undefined));
     const fn = lib.toFunction(address, {
-      arguments: ['i32', 'i32'], return: 'i32',
+      arguments: ['i32', 'i32'],
+      return: 'i32',
     });
     t.assert.strictEqual(fn(20, 22), 42);
     lib.close();
@@ -70,7 +73,8 @@ test('ffi pointer callable construction ignores throwing inherited setters', asy
       },
     });
     fn = lib.toFunction(address, {
-      arguments: ['i32', 'i32'], return: 'i32',
+      arguments: ['i32', 'i32'],
+      return: 'i32',
     });
     t.assert.strictEqual(setterCalls, 0);
     t.assert.strictEqual(Object.getOwnPropertyDescriptor(fn, 'pointer').value, address);
@@ -109,7 +113,8 @@ test('ffi pointer callable construction ignores inherited setters that close the
       },
     });
     fn = lib.toFunction(address, {
-      arguments: ['i32', 'i32'], return: 'i32',
+      arguments: ['i32', 'i32'],
+      return: 'i32',
     });
     t.assert.strictEqual(setterCalls, 0);
     t.assert.strictEqual(Object.getOwnPropertyDescriptor(fn, 'pointer').value, address);

@@ -23,7 +23,8 @@ tmpdir.refresh();
 const file = tmpdir.resolve('priv.pem');
 fs.writeFileSync(
   file, generateKeyPairSync('ed25519').privateKey.export({
-    format: 'pem', type: 'pkcs8',
+    format: 'pem',
+    type: 'pkcs8',
   }));
 const url = pathToFileURL(file);
 

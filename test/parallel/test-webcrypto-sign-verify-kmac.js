@@ -15,13 +15,7 @@ const { subtle } = globalThis.crypto;
 
 const vectors = require('../fixtures/crypto/kmac')();
 
-async function testVerify({ algorithm,
-                            key,
-                            keyLength,
-                            data,
-                            customization,
-                            outputLength,
-                            expected }) {
+async function testVerify({ algorithm, key, keyLength, data, customization, outputLength, expected }) {
   const importAlgorithm = keyLength === undefined ?
     { name: algorithm } :
     { name: algorithm, length: keyLength };
@@ -121,13 +115,7 @@ async function testVerify({ algorithm,
   }
 }
 
-async function testSign({ algorithm,
-                          key,
-                          keyLength,
-                          data,
-                          customization,
-                          outputLength,
-                          expected }) {
+async function testSign({ algorithm, key, keyLength, data, customization, outputLength, expected }) {
   const importAlgorithm = keyLength === undefined ?
     { name: algorithm } :
     { name: algorithm, length: keyLength };

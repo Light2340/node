@@ -7,7 +7,10 @@ const assert = require('assert');
 const EventEmitter = require('events');
 const { Session } = require('inspector');
 const {
-  Worker, isMainThread, parentPort, workerData
+  Worker,
+  isMainThread,
+  parentPort,
+  workerData
 } = require('worker_threads');
 
 
@@ -120,7 +123,8 @@ class WorkerSession extends EventEmitter {
     return new Promise((resolve, reject) => {
       this._requestCallbacks.set(msg.id, [resolve, reject]);
       this._parentSession.post('NodeWorker.sendMessageToWorker', {
-        sessionId: this._id, message: JSON.stringify(msg)
+        sessionId: this._id,
+        message: JSON.stringify(msg)
       });
     });
   }

@@ -43,7 +43,8 @@ function main() {
   function invoke(file, config, overrides = {}, status = 0) {
     const result = spawnSync(process.execPath, [file], {
       env: { ...env, ...overrides, NODE_TEST_WPT: JSON.stringify(config) },
-      encoding: 'utf8', timeout: common.platformTimeout(10_000),
+      encoding: 'utf8',
+      timeout: common.platformTimeout(10_000),
       maxBuffer: 10 * 1024 * 1024,
     });
     assert.ifError(result.error);
@@ -74,7 +75,9 @@ function main() {
     try {
       const stdout = invoke(canReport ? __filename : driver('atob'),
                             { mode: 'run', source: group.source, key: group.key, variant: group.variant }, canReport ? {
-                              WPT_REPORT: '1', TEST_SERIAL_ID: serial, NODE_TEST_WPT_REPORT_DIR: reportRoot,
+                              WPT_REPORT: '1',
+                              TEST_SERIAL_ID: serial,
+                              NODE_TEST_WPT_REPORT_DIR: reportRoot,
                             } : {});
       const results = stdout.split('\n').filter((line) => line.startsWith('[PASS]'));
       assert.ok(results.length > 0);
@@ -117,7 +120,10 @@ function main() {
   for (const probe of ['combined', 'mixed']) {
     const strict = discover('compression', { NODE_TEST_WPT_QUERY_PROBE: probe }, __filename);
     assert.deepStrictEqual(strict.tests, [{
-      source: config.source, key: config.key, id: config.key, selector: `compression/${config.key}`,
+      source: config.source,
+      key: config.key,
+      id: config.key,
+      selector: `compression/${config.key}`,
     }]);
   }
   const flaky = discover('compression', { NODE_TEST_WPT_QUERY_PROBE: 'flaky' }, __filename);
@@ -136,7 +142,8 @@ function main() {
   for (const query of ['', '?fail']) {
     const direct = spawnSync(process.execPath, [__filename, `compression/${config.key}${query}`], {
       env: { ...env, NODE_TEST_WPT_QUERY_PROBE: 'combined' },
-      encoding: 'utf8', timeout: common.platformTimeout(10_000),
+      encoding: 'utf8',
+      timeout: common.platformTimeout(10_000),
     });
     assert.ifError(direct.error);
     assert.strictEqual(direct.status, 0, direct.stdout + direct.stderr);

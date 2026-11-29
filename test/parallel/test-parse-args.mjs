@@ -364,8 +364,7 @@ test('-- by itself is not a positional', () => {
   const args = ['--foo', '--'];
   const options = { foo: { type: 'boolean' } };
   const result = parseArgs({ args, options });
-  const expected = { values: { __proto__: null, foo: true },
-                     positionals: [] };
+  const expected = { values: { __proto__: null, foo: true }, positionals: [] };
   assert.deepStrictEqual(result, expected);
 });
 
@@ -570,8 +569,7 @@ test('tokens: strict:true boolean short', () => {
     file: { short: 'f', type: 'boolean' }
   };
   const expectedTokens = [
-    { kind: 'option', name: 'file', rawName: '-f',
-      index: 0, value: undefined, inlineValue: undefined },
+    { kind: 'option', name: 'file', rawName: '-f', index: 0, value: undefined, inlineValue: undefined },
   ];
   const { tokens } = parseArgs({ strict: true, args, options, tokens: true });
   assert.deepStrictEqual(tokens, expectedTokens);
@@ -583,8 +581,7 @@ test('tokens: strict:true boolean long', () => {
     file: { short: 'f', type: 'boolean' }
   };
   const expectedTokens = [
-    { kind: 'option', name: 'file', rawName: '--file',
-      index: 0, value: undefined, inlineValue: undefined },
+    { kind: 'option', name: 'file', rawName: '--file', index: 0, value: undefined, inlineValue: undefined },
   ];
   const { tokens } = parseArgs({ strict: true, args, options, tokens: true });
   assert.deepStrictEqual(tokens, expectedTokens);
@@ -593,8 +590,7 @@ test('tokens: strict:true boolean long', () => {
 test('tokens: strict:false boolean short', () => {
   const args = ['-f'];
   const expectedTokens = [
-    { kind: 'option', name: 'f', rawName: '-f',
-      index: 0, value: undefined, inlineValue: undefined },
+    { kind: 'option', name: 'f', rawName: '-f', index: 0, value: undefined, inlineValue: undefined },
   ];
   const { tokens } = parseArgs({ strict: false, args, tokens: true });
   assert.deepStrictEqual(tokens, expectedTokens);
@@ -603,8 +599,7 @@ test('tokens: strict:false boolean short', () => {
 test('tokens: strict:false boolean long', () => {
   const args = ['--file'];
   const expectedTokens = [
-    { kind: 'option', name: 'file', rawName: '--file',
-      index: 0, value: undefined, inlineValue: undefined },
+    { kind: 'option', name: 'file', rawName: '--file', index: 0, value: undefined, inlineValue: undefined },
   ];
   const { tokens } = parseArgs({ strict: false, args, tokens: true });
   assert.deepStrictEqual(tokens, expectedTokens);
@@ -613,10 +608,8 @@ test('tokens: strict:false boolean long', () => {
 test('tokens: strict:false boolean option group', () => {
   const args = ['-ab'];
   const expectedTokens = [
-    { kind: 'option', name: 'a', rawName: '-a',
-      index: 0, value: undefined, inlineValue: undefined },
-    { kind: 'option', name: 'b', rawName: '-b',
-      index: 0, value: undefined, inlineValue: undefined },
+    { kind: 'option', name: 'a', rawName: '-a', index: 0, value: undefined, inlineValue: undefined },
+    { kind: 'option', name: 'b', rawName: '-b', index: 0, value: undefined, inlineValue: undefined },
   ];
   const { tokens } = parseArgs({ strict: false, args, tokens: true });
   assert.deepStrictEqual(tokens, expectedTokens);
@@ -626,10 +619,8 @@ test('tokens: strict:false boolean option group with repeated option', () => {
   // Also positional to check index correct after grouop
   const args = ['-aa', 'pos'];
   const expectedTokens = [
-    { kind: 'option', name: 'a', rawName: '-a',
-      index: 0, value: undefined, inlineValue: undefined },
-    { kind: 'option', name: 'a', rawName: '-a',
-      index: 0, value: undefined, inlineValue: undefined },
+    { kind: 'option', name: 'a', rawName: '-a', index: 0, value: undefined, inlineValue: undefined },
+    { kind: 'option', name: 'a', rawName: '-a', index: 0, value: undefined, inlineValue: undefined },
     { kind: 'positional', index: 1, value: 'pos' },
   ];
   const { tokens } = parseArgs({ strict: false, allowPositionals: true, args, tokens: true });
@@ -643,8 +634,7 @@ test('tokens: strict:true string short with value after space', () => {
     file: { short: 'f', type: 'string' }
   };
   const expectedTokens = [
-    { kind: 'option', name: 'file', rawName: '-f',
-      index: 0, value: 'bar', inlineValue: false },
+    { kind: 'option', name: 'file', rawName: '-f', index: 0, value: 'bar', inlineValue: false },
     { kind: 'positional', index: 2, value: 'ppp' },
   ];
   const { tokens } = parseArgs({ strict: true, allowPositionals: true, args, options, tokens: true });
@@ -657,8 +647,7 @@ test('tokens: strict:true string short with value inline', () => {
     file: { short: 'f', type: 'string' }
   };
   const expectedTokens = [
-    { kind: 'option', name: 'file', rawName: '-f',
-      index: 0, value: 'BAR', inlineValue: true },
+    { kind: 'option', name: 'file', rawName: '-f', index: 0, value: 'BAR', inlineValue: true },
   ];
   const { tokens } = parseArgs({ strict: true, args, options, tokens: true });
   assert.deepStrictEqual(tokens, expectedTokens);
@@ -670,8 +659,7 @@ test('tokens: strict:false string short missing value', () => {
     file: { short: 'f', type: 'string' }
   };
   const expectedTokens = [
-    { kind: 'option', name: 'file', rawName: '-f',
-      index: 0, value: undefined, inlineValue: undefined },
+    { kind: 'option', name: 'file', rawName: '-f', index: 0, value: undefined, inlineValue: undefined },
   ];
   const { tokens } = parseArgs({ strict: false, args, options, tokens: true });
   assert.deepStrictEqual(tokens, expectedTokens);
@@ -684,8 +672,7 @@ test('tokens: strict:true string long with value after space', () => {
     file: { short: 'f', type: 'string' }
   };
   const expectedTokens = [
-    { kind: 'option', name: 'file', rawName: '--file',
-      index: 0, value: 'bar', inlineValue: false },
+    { kind: 'option', name: 'file', rawName: '--file', index: 0, value: 'bar', inlineValue: false },
     { kind: 'positional', index: 2, value: 'ppp' },
   ];
   const { tokens } = parseArgs({ strict: true, allowPositionals: true, args, options, tokens: true });
@@ -699,8 +686,7 @@ test('tokens: strict:true string long with value inline', () => {
     file: { short: 'f', type: 'string' }
   };
   const expectedTokens = [
-    { kind: 'option', name: 'file', rawName: '--file',
-      index: 0, value: 'bar', inlineValue: true },
+    { kind: 'option', name: 'file', rawName: '--file', index: 0, value: 'bar', inlineValue: true },
     { kind: 'positional', index: 1, value: 'pos' },
   ];
   const { tokens } = parseArgs({ strict: true, allowPositionals: true, args, options, tokens: true });
@@ -710,8 +696,7 @@ test('tokens: strict:true string long with value inline', () => {
 test('tokens: strict:false string long with value inline', () => {
   const args = ['--file=bar'];
   const expectedTokens = [
-    { kind: 'option', name: 'file', rawName: '--file',
-      index: 0, value: 'bar', inlineValue: true },
+    { kind: 'option', name: 'file', rawName: '--file', index: 0, value: 'bar', inlineValue: true },
   ];
   const { tokens } = parseArgs({ strict: false, args, tokens: true });
   assert.deepStrictEqual(tokens, expectedTokens);
@@ -723,8 +708,7 @@ test('tokens: strict:false string long missing value', () => {
     file: { short: 'f', type: 'string' }
   };
   const expectedTokens = [
-    { kind: 'option', name: 'file', rawName: '--file',
-      index: 0, value: undefined, inlineValue: undefined },
+    { kind: 'option', name: 'file', rawName: '--file', index: 0, value: undefined, inlineValue: undefined },
   ];
   const { tokens } = parseArgs({ strict: false, args, options, tokens: true });
   assert.deepStrictEqual(tokens, expectedTokens);
@@ -738,10 +722,8 @@ test('tokens: strict:true complex option group with value after space', () => {
     beta: { short: 'b', type: 'string' },
   };
   const expectedTokens = [
-    { kind: 'option', name: 'alpha', rawName: '-a',
-      index: 0, value: undefined, inlineValue: undefined },
-    { kind: 'option', name: 'beta', rawName: '-b',
-      index: 0, value: 'c', inlineValue: false },
+    { kind: 'option', name: 'alpha', rawName: '-a', index: 0, value: undefined, inlineValue: undefined },
+    { kind: 'option', name: 'beta', rawName: '-b', index: 0, value: 'c', inlineValue: false },
     { kind: 'positional', index: 2, value: 'pos' },
   ];
   const { tokens } = parseArgs({ strict: true, allowPositionals: true, args, options, tokens: true });
@@ -756,10 +738,8 @@ test('tokens: strict:true complex option group with inline value', () => {
     beta: { short: 'b', type: 'string' },
   };
   const expectedTokens = [
-    { kind: 'option', name: 'alpha', rawName: '-a',
-      index: 0, value: undefined, inlineValue: undefined },
-    { kind: 'option', name: 'beta', rawName: '-b',
-      index: 0, value: 'c', inlineValue: true },
+    { kind: 'option', name: 'alpha', rawName: '-a', index: 0, value: undefined, inlineValue: undefined },
+    { kind: 'option', name: 'beta', rawName: '-b', index: 0, value: 'c', inlineValue: true },
     { kind: 'positional', index: 1, value: 'pos' },
   ];
   const { tokens } = parseArgs({ strict: true, allowPositionals: true, args, options, tokens: true });
@@ -772,8 +752,7 @@ test('tokens: strict:false with single dashes', () => {
     file: { short: 'f', type: 'string' },
   };
   const expectedTokens = [
-    { kind: 'option', name: 'file', rawName: '--file',
-      index: 0, value: '-', inlineValue: false },
+    { kind: 'option', name: 'file', rawName: '--file', index: 0, value: '-', inlineValue: false },
     { kind: 'positional', index: 2, value: '-' },
   ];
   const { tokens } = parseArgs({ strict: false, args, options, tokens: true });
@@ -867,14 +846,18 @@ test('default accepted input when multiple is true', () => {
     emptyBoolArr: { type: 'boolean', multiple: true, default: [] },
     fullBoolArr: { type: 'boolean', multiple: true, default: [false, true, false] },
   };
-  const expected = { values: { __proto__: null,
-                               inputStringArr: ['c', 'd'],
-                               inputBoolArr: [true, true],
-                               emptyStringArr: [],
-                               fullStringArr: ['a', 'b'],
-                               emptyBoolArr: [],
-                               fullBoolArr: [false, true, false] },
-                     positionals: [] };
+  const expected = {
+    values: {
+      __proto__: null,
+      inputStringArr: ['c', 'd'],
+      inputBoolArr: [true, true],
+      emptyStringArr: [],
+      fullStringArr: ['a', 'b'],
+      emptyBoolArr: [],
+      fullBoolArr: [false, true, false]
+    },
+    positionals: []
+  };
   const result = parseArgs({ args, options });
   assert.deepStrictEqual(result, expected);
 });
@@ -1020,8 +1003,7 @@ test('auto-detect --no-foo as negated when strict:false and allowNegative', () =
   process.argv = [process.argv0, 'script.js', '--no-foo'];
   const result = parseArgs({ strict: false, allowNegative: true });
 
-  const expected = { values: { __proto__: null, foo: false },
-                     positionals: [] };
+  const expected = { values: { __proto__: null, foo: false }, positionals: [] };
   assert.deepStrictEqual(result, expected);
   process.argv = holdArgv;
 });

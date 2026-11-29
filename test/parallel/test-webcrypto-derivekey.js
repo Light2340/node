@@ -27,13 +27,17 @@ const fips4 = hasFIPS(4);
 
     const [secret1, secret2] = await Promise.all([
       subtle.deriveKey({
-        name: 'ECDH', namedCurve, public: alice.publicKey
+        name: 'ECDH',
+        namedCurve,
+        public: alice.publicKey
       }, bob.privateKey, {
         name: 'AES-CBC',
         length: 256
       }, true, ['encrypt']),
       subtle.deriveKey({
-        name: 'ECDH', namedCurve, public: bob.publicKey
+        name: 'ECDH',
+        namedCurve,
+        public: bob.publicKey
       }, alice.privateKey, {
         name: 'AES-CBC',
         length: 256
@@ -331,13 +335,15 @@ if (!isBoringSSL) {
 
     const [secret1, secret2] = await Promise.all([
       subtle.deriveKey({
-        name, public: alice.publicKey
+        name,
+        public: alice.publicKey
       }, bob.privateKey, {
         name: 'AES-CBC',
         length: 256
       }, true, ['encrypt']),
       subtle.deriveKey({
-        name, public: bob.publicKey
+        name,
+        public: bob.publicKey
       }, alice.privateKey, {
         name: 'AES-CBC',
         length: 256

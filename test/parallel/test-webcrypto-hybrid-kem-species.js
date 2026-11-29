@@ -17,7 +17,8 @@ const { subtle } = globalThis.crypto;
     const descriptor = Object.getOwnPropertyDescriptor(Uint8Array, Symbol.species);
     try {
       Object.defineProperty(Uint8Array, Symbol.species, {
-        configurable: true, get: common.mustNotCall(),
+        configurable: true,
+        get: common.mustNotCall(),
       });
       const imported = await subtle.importKey('raw-seed', seed, name, true,
                                               ['decapsulateBits']);

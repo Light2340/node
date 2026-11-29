@@ -146,12 +146,10 @@ const tests = [
     cert: { subject: { CN: '*n.b.com' } },
     error: 'Host contains a forbidden host code point'
   },
-  { host: 'b.a.com',
-    cert: {
-      subjectaltname: 'DNS:omg.com',
-      subject: { CN: '*.a.com' },
-    },
-    error: 'Host: b.a.com. is not in the cert\'s altnames: ' +
+  { host: 'b.a.com', cert: {
+    subjectaltname: 'DNS:omg.com',
+    subject: { CN: '*.a.com' },
+  }, error: 'Host: b.a.com. is not in the cert\'s altnames: ' +
            'DNS:omg.com' },
   {
     host: 'b.a.com',
@@ -178,14 +176,16 @@ const tests = [
 
   // Empty Subject w/DNS name
   {
-    host: 'a.com', cert: {
+    host: 'a.com',
+    cert: {
       subjectaltname: 'DNS:a.com',
     }
   },
 
   // Empty Subject w/URI name
   {
-    host: 'a.b.a.com', cert: {
+    host: 'a.b.a.com',
+    cert: {
       subjectaltname: 'URI:http://a.b.a.com/',
     },
     error: 'Cert does not contain a DNS name'
@@ -193,7 +193,8 @@ const tests = [
 
   // Multiple CN fields
   {
-    host: 'foo.com', cert: {
+    host: 'foo.com',
+    cert: {
       subject: { CN: ['foo.com', 'bar.com'] } // CN=foo.com; CN=bar.com;
     }
   },
@@ -205,7 +206,8 @@ const tests = [
 
   // DNS names and CN
   {
-    host: 'a.com', cert: {
+    host: 'a.com',
+    cert: {
       subjectaltname: 'DNS:*',
       subject: { CN: 'b.com' }
     },
@@ -213,7 +215,8 @@ const tests = [
            'DNS:*'
   },
   {
-    host: 'a.com', cert: {
+    host: 'a.com',
+    cert: {
       subjectaltname: 'DNS:*.com',
       subject: { CN: 'b.com' }
     },
@@ -221,13 +224,15 @@ const tests = [
            'DNS:*.com'
   },
   {
-    host: 'a.co.uk', cert: {
+    host: 'a.co.uk',
+    cert: {
       subjectaltname: 'DNS:*.co.uk',
       subject: { CN: 'b.com' }
     }
   },
   {
-    host: 'a.com', cert: {
+    host: 'a.com',
+    cert: {
       subjectaltname: 'DNS:*.a.com',
       subject: { CN: 'a.com' }
     },
@@ -235,7 +240,8 @@ const tests = [
            'DNS:*.a.com'
   },
   {
-    host: 'a.com', cert: {
+    host: 'a.com',
+    cert: {
       subjectaltname: 'DNS:*.a.com',
       subject: { CN: 'b.com' }
     },
@@ -243,13 +249,15 @@ const tests = [
            'DNS:*.a.com'
   },
   {
-    host: 'a.com', cert: {
+    host: 'a.com',
+    cert: {
       subjectaltname: 'DNS:a.com',
       subject: { CN: 'b.com' }
     }
   },
   {
-    host: 'a.com', cert: {
+    host: 'a.com',
+    cert: {
       subjectaltname: 'DNS:A.COM',
       subject: { CN: 'b.com' }
     }
@@ -297,7 +305,8 @@ const tests = [
     error: 'Host: x.example.com. is not in the cert\'s altnames: DNS:bad label.com'
   },
   {
-    host: 'a.com', cert: {
+    host: 'a.com',
+    cert: {
       subjectaltname: 'DNS:*.a.com',
       subject: {}
     },
@@ -305,13 +314,15 @@ const tests = [
            'DNS:*.a.com'
   },
   {
-    host: 'b.a.com', cert: {
+    host: 'b.a.com',
+    cert: {
       subjectaltname: 'DNS:*.a.com',
       subject: {}
     }
   },
   {
-    host: 'c.b.a.com', cert: {
+    host: 'c.b.a.com',
+    cert: {
       subjectaltname: 'DNS:*.a.com',
       subject: {}
     },
@@ -319,19 +330,22 @@ const tests = [
            'DNS:*.a.com'
   },
   {
-    host: 'b.a.com', cert: {
+    host: 'b.a.com',
+    cert: {
       subjectaltname: 'DNS:*b.a.com',
       subject: {}
     }
   },
   {
-    host: 'a-cb.a.com', cert: {
+    host: 'a-cb.a.com',
+    cert: {
       subjectaltname: 'DNS:*b.a.com',
       subject: {}
     }
   },
   {
-    host: 'a.b.a.com', cert: {
+    host: 'a.b.a.com',
+    cert: {
       subjectaltname: 'DNS:*b.a.com',
       subject: {}
     },
@@ -340,7 +354,8 @@ const tests = [
   },
   // Multiple DNS names
   {
-    host: 'a.b.a.com', cert: {
+    host: 'a.b.a.com',
+    cert: {
       subjectaltname: 'DNS:*b.a.com, DNS:a.b.a.com',
       subject: {}
     }
@@ -355,14 +370,16 @@ const tests = [
   },
   // URI names
   {
-    host: 'a.b.a.com', cert: {
+    host: 'a.b.a.com',
+    cert: {
       subjectaltname: 'URI:http://a.b.a.com/',
       subject: {}
     },
     error: 'Cert does not contain a DNS name'
   },
   {
-    host: 'a.b.a.com', cert: {
+    host: 'a.b.a.com',
+    cert: {
       subjectaltname: 'URI:http://*.b.a.com/',
       subject: {}
     },
@@ -370,20 +387,23 @@ const tests = [
   },
   // IP addresses
   {
-    host: 'a.b.a.com', cert: {
+    host: 'a.b.a.com',
+    cert: {
       subjectaltname: 'IP Address:127.0.0.1',
       subject: {}
     },
     error: 'Cert does not contain a DNS name'
   },
   {
-    host: '127.0.0.1', cert: {
+    host: '127.0.0.1',
+    cert: {
       subjectaltname: 'IP Address:127.0.0.1',
       subject: {}
     }
   },
   {
-    host: '127.0.0.2', cert: {
+    host: '127.0.0.2',
+    cert: {
       subjectaltname: 'IP Address:127.0.0.1',
       subject: {}
     },
@@ -391,7 +411,8 @@ const tests = [
            '127.0.0.1'
   },
   {
-    host: '127.0.0.1', cert: {
+    host: '127.0.0.1',
+    cert: {
       subjectaltname: 'DNS:a.com',
       subject: {}
     },
@@ -416,21 +437,24 @@ const tests = [
     error: 'Host is a non-canonical IP address',
   })),
   {
-    host: '0127.0.0.1', cert: {
+    host: '0127.0.0.1',
+    cert: {
       subjectaltname: 'IP Address:87.0.0.1',
       subject: { CN: '87.0.0.1' },
     },
     error: 'Host is a non-canonical IP address',
   },
   {
-    host: '0127.0.0.1', cert: {
+    host: '0127.0.0.1',
+    cert: {
       subjectaltname: 'IP Address:87.0.0.1',
       subject: { CN: 'Example Operator' },
     },
     error: 'Host is a non-canonical IP address',
   },
   {
-    host: '1.2.3.example', cert: {
+    host: '1.2.3.example',
+    cert: {
       subjectaltname: 'DNS:1.2.3.example',
       subject: {},
     },
@@ -458,7 +482,8 @@ const tests = [
     error: 'Host contains a forbidden host code point',
   })),
   {
-    host: 'localhost', cert: {
+    host: 'localhost',
+    cert: {
       subjectaltname: 'DNS:a.com',
       subject: { CN: 'localhost' }
     },

@@ -199,17 +199,12 @@ async function testTrailingGarbage({ compress, decompress }) {
 
   // Invalid compressed data.
   for (const [method, expected] of [
-    ['inflate', { code: 'Z_DATA_ERROR', errno: Z_DATA_ERROR,
-                  message: 'incorrect header check' }],
-    ['gunzip', { code: 'Z_DATA_ERROR', errno: Z_DATA_ERROR,
-                 message: 'incorrect header check' }],
-    ['unzip', { code: 'Z_DATA_ERROR', errno: Z_DATA_ERROR,
-                message: 'incorrect header check' }],
+    ['inflate', { code: 'Z_DATA_ERROR', errno: Z_DATA_ERROR, message: 'incorrect header check' }],
+    ['gunzip', { code: 'Z_DATA_ERROR', errno: Z_DATA_ERROR, message: 'incorrect header check' }],
+    ['unzip', { code: 'Z_DATA_ERROR', errno: Z_DATA_ERROR, message: 'incorrect header check' }],
     ['inflateRaw', { code: 'Z_DATA_ERROR', errno: Z_DATA_ERROR }],
-    ['brotliDecompress', { code: /^ERR__ERROR_FORMAT_/,
-                           message: 'Decompression failed' }],
-    ['zstdDecompress', { code: 'ZSTD_error_prefix_unknown',
-                         message: 'Unknown frame descriptor' }],
+    ['brotliDecompress', { code: /^ERR__ERROR_FORMAT_/, message: 'Decompression failed' }],
+    ['zstdDecompress', { code: 'ZSTD_error_prefix_unknown', message: 'Unknown frame descriptor' }],
   ]) {
     await assert.rejects(
       callAsync(method, Buffer.from('this is not compressed data')),

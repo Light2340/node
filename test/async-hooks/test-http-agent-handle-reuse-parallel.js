@@ -58,13 +58,17 @@ const server = http.createServer(common.mustCall((req, res) => {
 
   // First request.
   const r1 = http.request({
-    agent, port, method: 'POST',
+    agent,
+    port,
+    method: 'POST',
   }, verifyRequest(0));
   r1.end(payload);
 
   // Second request. Sent in parallel with the first one.
   const r2 = http.request({
-    agent, port, method: 'POST',
+    agent,
+    port,
+    method: 'POST',
   }, verifyRequest(1));
   r2.end(payload);
 }));

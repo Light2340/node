@@ -147,7 +147,9 @@ describe('AbortSignal.any()', { concurrency: !process.env.TEST_PARALLEL }, () =>
     assert.throws(() => AbortSignal.any([{}]), expectedError);
     assert.throws(() => AbortSignal.any([{ aborted: true }]), expectedError);
     assert.throws(() => AbortSignal.any([{
-      aborted: true, reason: '', throwIfAborted: null,
+      aborted: true,
+      reason: '',
+      throwIfAborted: null,
     }]), expectedError);
   });
 });

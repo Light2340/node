@@ -42,10 +42,14 @@ function outcome(promise) {
 
 function newClient() {
   const endpoint = listen(() => {}, {
-    cert, key, host: '127.0.0.1', port: 0,
+    cert,
+    key,
+    host: '127.0.0.1',
+    port: 0,
   });
   const client = connect('127.0.0.1', endpoint.address.port, {
-    servername: 'agent1', ca: [ca],
+    servername: 'agent1',
+    ca: [ca],
   });
   return { endpoint, client };
 }
@@ -104,11 +108,15 @@ function newClient() {
 // not replace it with the generic teardown error.
 {
   const endpoint = listen(() => {}, {
-    cert, key, host: '127.0.0.1', port: 0,
+    cert,
+    key,
+    host: '127.0.0.1',
+    port: 0,
   });
   // No CA for this server, so verification fails during the handshake.
   const client = connect('127.0.0.1', endpoint.address.port, {
-    servername: 'agent1', rejectUnauthorized: true,
+    servername: 'agent1',
+    rejectUnauthorized: true,
   });
 
   const result = await outcome(client.opened);

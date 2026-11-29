@@ -36,7 +36,9 @@ function open(endpoint, options) {
 // A map on the server, an identity on the client. No certificate anywhere.
 {
   const endpoint = listen(mustCall(), {
-    psk: { 'device-42': KEY }, host: HOST, port: 0,
+    psk: { 'device-42': KEY },
+    host: HOST,
+    port: 0,
   });
 
   const client = open(endpoint, { psk: { identity: 'device-42', key: KEY } });
@@ -59,7 +61,8 @@ function open(endpoint, options) {
       assert.strictEqual(identity, 'device-42');
       return KEY;
     }),
-    host: HOST, port: 0,
+    host: HOST,
+    port: 0,
   });
 
   const client = open(endpoint, {
@@ -77,7 +80,9 @@ function open(endpoint, options) {
 // handshake at all.
 {
   const endpoint = listen(() => {}, {
-    psk: { 'in-map': KEY }, host: HOST, port: 0,
+    psk: { 'in-map': KEY },
+    host: HOST,
+    port: 0,
   });
   const client = open(endpoint, { psk: { identity: 'in-map', key: KEY } });
   await client.opened;
@@ -89,7 +94,9 @@ function open(endpoint, options) {
 // with an empty key.
 {
   const endpoint = listen(() => {}, {
-    psk: { 'known': KEY }, host: HOST, port: 0,
+    psk: { 'known': KEY },
+    host: HOST,
+    port: 0,
   });
 
   const client = open(endpoint, { psk: { identity: 'unknown', key: KEY } });
@@ -112,7 +119,9 @@ function open(endpoint, options) {
 // wait below is only to observe the stall, not to wait one out.
 {
   const endpoint = listen(() => {}, {
-    psk: { 'device-42': KEY }, host: HOST, port: 0,
+    psk: { 'device-42': KEY },
+    host: HOST,
+    port: 0,
   });
 
   const client = open(endpoint, { psk: { identity: 'device-42', key: OTHER } });
@@ -131,7 +140,9 @@ function open(endpoint, options) {
 // A callback returning nothing is a refusal, not an error.
 {
   const endpoint = listen(() => {}, {
-    psk: mustCall(() => undefined), host: HOST, port: 0,
+    psk: mustCall(() => undefined),
+    host: HOST,
+    port: 0,
   });
 
   const client = open(endpoint, { psk: { identity: 'anyone', key: KEY } });
@@ -144,7 +155,9 @@ function open(endpoint, options) {
 // validation the endpoint's DoS protection depends on.
 {
   const endpoint = listen(() => {}, {
-    psk: { 'device-42': KEY }, host: HOST, port: 0,
+    psk: { 'device-42': KEY },
+    host: HOST,
+    port: 0,
   });
 
   const before = Number(endpoint.stats.packetsReceived);
@@ -171,11 +184,15 @@ function open(endpoint, options) {
 {
   const ciphers = 'PSK-AES128-CCM8@SECLEVEL=0';
   const endpoint = listen(() => {}, {
-    psk: { 'device-42': KEY }, ciphers, host: HOST, port: 0,
+    psk: { 'device-42': KEY },
+    ciphers,
+    host: HOST,
+    port: 0,
   });
 
   const client = open(endpoint, {
-    psk: { identity: 'device-42', key: KEY }, ciphers,
+    psk: { identity: 'device-42', key: KEY },
+    ciphers,
   });
   await client.opened;
   assert.strictEqual(client.cipher.standardName,
@@ -190,7 +207,9 @@ function open(endpoint, options) {
 // the key can decrypt recorded traffic.
 {
   const endpoint = listen(() => {}, {
-    psk: { 'device-42': KEY }, host: HOST, port: 0,
+    psk: { 'device-42': KEY },
+    host: HOST,
+    port: 0,
   });
 
   const client = open(endpoint, { psk: { identity: 'device-42', key: KEY } });
@@ -208,7 +227,8 @@ function open(endpoint, options) {
     cert: readKey('agent1-cert.pem'),
     key: readKey('agent1-key.pem'),
     psk: { 'device-42': KEY },
-    host: HOST, port: 0,
+    host: HOST,
+    port: 0,
   });
 
   const psk = open(endpoint, { psk: { identity: 'device-42', key: KEY } });
@@ -230,7 +250,8 @@ function open(endpoint, options) {
   const endpoint = listen(() => {}, {
     psk: { 'device-42': KEY },
     pskIdentityHint: 'example.com',
-    host: HOST, port: 0,
+    host: HOST,
+    port: 0,
   });
 
   const client = open(endpoint, {
@@ -258,7 +279,8 @@ function open(endpoint, options) {
     session.onerror = (err) => seen.resolve(err);
   }, {
     psk: () => { throw thrown; },
-    host: HOST, port: 0,
+    host: HOST,
+    port: 0,
   });
 
   const client = open(endpoint, { psk: { identity: 'device-42', key: KEY } });
@@ -279,11 +301,15 @@ function open(endpoint, options) {
   assert.throws(() => listen(() => {}, { psk: {}, host: HOST, port }),
                 { code: 'ERR_INVALID_ARG_VALUE' });
   assert.throws(() => listen(() => {}, {
-    psk: { 'a': Buffer.alloc(0) }, host: HOST, port,
+    psk: { 'a': Buffer.alloc(0) },
+    host: HOST,
+    port,
   }), { code: 'ERR_INVALID_ARG_VALUE' });
   for (const value of ['string', 42, null]) {
     assert.throws(() => listen(() => {}, {
-      psk: { 'a': value }, host: HOST, port,
+      psk: { 'a': value },
+      host: HOST,
+      port,
     }), { code: 'ERR_INVALID_ARG_TYPE' });
   }
 
@@ -298,7 +324,8 @@ function open(endpoint, options) {
 
   // The hint is a server-side notion.
   assert.throws(() => connect(HOST, 1234, {
-    psk: { identity: 'a', key: KEY }, pskIdentityHint: 'nope',
+    psk: { identity: 'a', key: KEY },
+    pskIdentityHint: 'nope',
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 
   for (const value of [42, 'string', null]) {
@@ -324,14 +351,14 @@ function open(endpoint, options) {
 // caught on the way back into OpenSSL.
 {
   const server = listen(() => {}, {
-    host: HOST, port: 0, psk: { 'id-1': KEY },
+    host: HOST,
+    port: 0,
+    psk: { 'id-1': KEY },
   });
 
   for (const build of [
-    () => ({ get identity() { throw new Error('identity getter threw'); },
-             key: KEY }),
-    () => ({ identity: 'id-1',
-             get key() { throw new Error('key getter threw'); } }),
+    () => ({ get identity() { throw new Error('identity getter threw'); }, key: KEY }),
+    () => ({ identity: 'id-1', get key() { throw new Error('key getter threw'); } }),
     () => new Proxy({ identity: 'id-1', key: KEY }, {
       get() { throw new Error('proxy trap threw'); },
     }),

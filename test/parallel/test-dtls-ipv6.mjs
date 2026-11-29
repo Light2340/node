@@ -40,7 +40,8 @@ const ca = fixtures.readKey('ca1-cert.pem');
   assert.strictEqual(endpoint.address.family, 'IPv6');
 
   const client = connect('::1', endpoint.address.port, {
-    servername: 'agent1', ca: [ca],
+    servername: 'agent1',
+    ca: [ca],
   });
 
   await client.opened;
@@ -59,7 +60,8 @@ const ca = fixtures.readKey('ca1-cert.pem');
   const endpoint = listen(() => {}, { cert, key, host: '::1', port: 0 });
 
   const client = connect('::1', endpoint.address.port, {
-    servername: 'agent1', ca: [ca],
+    servername: 'agent1',
+    ca: [ca],
   });
   await client.opened;
 
@@ -72,7 +74,9 @@ const ca = fixtures.readKey('ca1-cert.pem');
   const endpoint = listen(() => {}, { cert, key, host: '::1', port: 0 });
 
   const client = connect('::1', endpoint.address.port, {
-    servername: 'agent1', ca: [ca], bindHost: '::',
+    servername: 'agent1',
+    ca: [ca],
+    bindHost: '::',
   });
   await client.opened;
 
@@ -83,13 +87,17 @@ const ca = fixtures.readKey('ca1-cert.pem');
 // IPv4 is unaffected: the default must not become IPv6 for v4 peers.
 {
   const endpoint = listen(() => {}, {
-    cert, key, host: '127.0.0.1', port: 0,
+    cert,
+    key,
+    host: '127.0.0.1',
+    port: 0,
   });
 
   assert.strictEqual(endpoint.address.family, 'IPv4');
 
   const client = connect('127.0.0.1', endpoint.address.port, {
-    servername: 'agent1', ca: [ca],
+    servername: 'agent1',
+    ca: [ca],
   });
   await client.opened;
 

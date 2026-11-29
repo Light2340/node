@@ -59,7 +59,9 @@ function servedCommonName(session) {
     sni: {
       'agent1': { cert: agent1Cert, key: agent1Key },
       'localhost': createSecureContext({
-        cert: localhostCert, key: localhostKey, isServer: true,
+        cert: localhostCert,
+        key: localhostKey,
+        isServer: true,
       }),
       '*': { cert: agent1Cert, key: agent1Key },
     },
@@ -71,7 +73,8 @@ function servedCommonName(session) {
     ['no.such.host', 'CN=agent1'],   // Falls to the wildcard.
   ]) {
     const client = connect('127.0.0.1', endpoint.address.port, {
-      servername, rejectUnauthorized: false,
+      servername,
+      rejectUnauthorized: false,
     });
     await client.opened;
     assert.strictEqual(servedCommonName(client), expected);
@@ -98,7 +101,8 @@ function servedCommonName(session) {
   });
 
   const client = connect('127.0.0.1', endpoint.address.port, {
-    servername: 'not.configured', rejectUnauthorized: false,
+    servername: 'not.configured',
+    rejectUnauthorized: false,
   });
 
   await assert.rejects(client.opened, (err) => {
@@ -113,13 +117,17 @@ function servedCommonName(session) {
 // refused when there is none.
 {
   const withWildcard = listen(() => {}, {
-    cert: agent1Cert, key: agent1Key, host: '127.0.0.1', port: 0,
+    cert: agent1Cert,
+    key: agent1Key,
+    host: '127.0.0.1',
+    port: 0,
     sni: { '*': { cert: agent1Cert, key: agent1Key } },
   });
 
   // servername: '' disables the extension entirely.
   const ok = connect('127.0.0.1', withWildcard.address.port, {
-    servername: '', rejectUnauthorized: false,
+    servername: '',
+    rejectUnauthorized: false,
   });
   await ok.opened;
   assert.strictEqual(servedCommonName(ok), 'CN=agent1');
@@ -127,12 +135,16 @@ function servedCommonName(session) {
   await withWildcard.close();
 
   const withoutWildcard = listen(() => {}, {
-    cert: agent1Cert, key: agent1Key, host: '127.0.0.1', port: 0,
+    cert: agent1Cert,
+    key: agent1Key,
+    host: '127.0.0.1',
+    port: 0,
     sni: { 'agent1': { cert: agent1Cert, key: agent1Key } },
   });
 
   const refused = connect('127.0.0.1', withoutWildcard.address.port, {
-    servername: '', rejectUnauthorized: false,
+    servername: '',
+    rejectUnauthorized: false,
   });
   await assert.rejects(refused.opened, { name: 'Error' });
   await withoutWildcard.close();
@@ -153,10 +165,14 @@ function servedCommonName(session) {
     port: 0,
     sni: {
       '*': {
-        cert: agent1Cert, key: agent1Key, ca: [key('ca1-cert.pem')],
+        cert: agent1Cert,
+        key: agent1Key,
+        ca: [key('ca1-cert.pem')],
       },
       'ca2-only': {
-        cert: agent1Cert, key: agent1Key, ca: [key('ca2-cert.pem')],
+        cert: agent1Cert,
+        key: agent1Key,
+        ca: [key('ca2-cert.pem')],
       },
     },
   });
@@ -164,7 +180,8 @@ function servedCommonName(session) {
   // ca1 client against the ca1 identity: accepted.
   const accepted = connect('127.0.0.1', endpoint.address.port, {
     servername: 'anything',
-    cert: agent1Cert, key: agent1Key,
+    cert: agent1Cert,
+    key: agent1Key,
     rejectUnauthorized: false,
   });
   await accepted.opened;
@@ -173,7 +190,8 @@ function servedCommonName(session) {
   // The same client against the ca2-only identity: rejected.
   const rejected = connect('127.0.0.1', endpoint.address.port, {
     servername: 'ca2-only',
-    cert: agent1Cert, key: agent1Key,
+    cert: agent1Cert,
+    key: agent1Key,
     rejectUnauthorized: false,
   });
   await assert.rejects(rejected.opened, { name: 'Error' });
@@ -181,7 +199,8 @@ function servedCommonName(session) {
   // A ca2 client against the ca2-only identity: accepted.
   const other = connect('127.0.0.1', endpoint.address.port, {
     servername: 'ca2-only',
-    cert: key('agent3-cert.pem'), key: key('agent3-key.pem'),
+    cert: key('agent3-cert.pem'),
+    key: key('agent3-key.pem'),
     rejectUnauthorized: false,
   });
   await other.opened;
@@ -204,7 +223,8 @@ function servedCommonName(session) {
 
   for (const entry of ['x', 42, null]) {
     assert.throws(() => listen(mustNotCall(), {
-      ...base, sni: { 'a.example': entry },
+      ...base,
+      sni: { 'a.example': entry },
     }), { code: 'ERR_INVALID_ARG_TYPE' });
   }
 
@@ -219,7 +239,9 @@ function servedCommonName(session) {
 // rather than enumerated. It returns the same two things a map entry holds.
 {
   const prepared = createSecureContext({
-    cert: localhostCert, key: localhostKey, isServer: true,
+    cert: localhostCert,
+    key: localhostKey,
+    isServer: true,
   });
 
   const seen = [];
@@ -241,7 +263,8 @@ function servedCommonName(session) {
     ['localhost', 'CN=localhost'],      // A prepared context.
   ]) {
     const client = connect('127.0.0.1', endpoint.address.port, {
-      rejectUnauthorized: false, servername,
+      rejectUnauthorized: false,
+      servername,
     });
     await client.opened;
     assert.strictEqual(servedCommonName(client), expected);
@@ -252,7 +275,8 @@ function servedCommonName(session) {
   // same way an unmatched map with no wildcard is, rather than quietly
   // falling back to the endpoint's own certificate.
   const refused = connect('127.0.0.1', endpoint.address.port, {
-    rejectUnauthorized: false, servername: 'no.such.host',
+    rejectUnauthorized: false,
+    servername: 'no.such.host',
   });
   await assert.rejects(refused.opened, { name: 'Error' });
 
@@ -310,7 +334,8 @@ function servedCommonName(session) {
 
   for (let i = 0; i < 12; i++) {
     const client = connect('127.0.0.1', endpoint.address.port, {
-      rejectUnauthorized: false, servername: `host-${i}.example`,
+      rejectUnauthorized: false,
+      servername: `host-${i}.example`,
     });
     await client.opened;
     assert.strictEqual(servedCommonName(client), 'CN=localhost');
@@ -341,7 +366,8 @@ function servedCommonName(session) {
   });
 
   const client = connect('127.0.0.1', endpoint.address.port, {
-    rejectUnauthorized: false, servername: 'anything',
+    rejectUnauthorized: false,
+    servername: 'anything',
   });
   await assert.rejects(client.opened, { name: 'Error' });
 
@@ -356,7 +382,8 @@ function servedCommonName(session) {
 // entry is.
 {
   const clientContext = createSecureContext({
-    cert: agent1Cert, key: agent1Key,
+    cert: agent1Cert,
+    key: agent1Key,
   });
 
   for (const [returned, code] of [
@@ -376,7 +403,8 @@ function servedCommonName(session) {
     });
 
     const client = connect('127.0.0.1', endpoint.address.port, {
-      rejectUnauthorized: false, servername: 'anything',
+      rejectUnauthorized: false,
+      servername: 'anything',
     });
     await assert.rejects(client.opened, { name: 'Error' });
     assert.strictEqual(
@@ -426,11 +454,14 @@ function servedCommonName(session) {
   });
 
   const server = listen(() => {}, {
-    secureContext: prepared, host: '127.0.0.1', port: 0,
+    secureContext: prepared,
+    host: '127.0.0.1',
+    port: 0,
   });
 
   const named = connect('127.0.0.1', server.address.port, {
-    servername: 'named.example', rejectUnauthorized: false,
+    servername: 'named.example',
+    rejectUnauthorized: false,
   });
   await named.opened;
   await named.close();
@@ -438,7 +469,8 @@ function servedCommonName(session) {
   // No '*' entry, so anything else is refused, exactly as when the map is
   // given to listen() directly.
   const other = connect('127.0.0.1', server.address.port, {
-    servername: 'other.example', rejectUnauthorized: false,
+    servername: 'other.example',
+    rejectUnauthorized: false,
   });
   await assert.rejects(other.opened, { name: 'Error' });
 

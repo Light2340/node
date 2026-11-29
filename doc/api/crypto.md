@@ -242,7 +242,9 @@ Example: Importing keys of various formats into [`KeyObject`][]s:
 ```mjs
 import { promisify } from 'node:util';
 const {
-  createPrivateKey, createPublicKey, generateKeyPair,
+  createPrivateKey,
+  createPublicKey,
+  generateKeyPair,
 } = await import('node:crypto');
 
 const generated = await promisify(generateKeyPair)('ed25519');
@@ -299,10 +301,14 @@ verify(null, data, { key: publicJwk, format: 'jwk' }, sig2);
 const rawPriv = generated.privateKey.export({ format: 'raw-private' });
 const rawPub = generated.publicKey.export({ format: 'raw-public' });
 const sig3 = sign(null, data, {
-  key: rawPriv, format: 'raw-private', asymmetricKeyType: 'ed25519',
+  key: rawPriv,
+  format: 'raw-private',
+  asymmetricKeyType: 'ed25519',
 });
 verify(null, data, {
-  key: rawPub, format: 'raw-public', asymmetricKeyType: 'ed25519',
+  key: rawPub,
+  format: 'raw-public',
+  asymmetricKeyType: 'ed25519',
 }, sig3);
 ```
 
@@ -312,7 +318,11 @@ raw keys:
 ```mjs
 import { promisify } from 'node:util';
 const {
-  createPrivateKey, createPublicKey, generateKeyPair, sign, verify,
+  createPrivateKey,
+  createPublicKey,
+  generateKeyPair,
+  sign,
+  verify,
 } = await import('node:crypto');
 
 const generated = await promisify(generateKeyPair)('ec', {
@@ -362,7 +372,10 @@ Example: Exporting raw seeds and importing them:
 ```mjs
 import { promisify } from 'node:util';
 const {
-  createPrivateKey, decapsulate, encapsulate, generateKeyPair,
+  createPrivateKey,
+  decapsulate,
+  encapsulate,
+  generateKeyPair,
 } = await import('node:crypto');
 
 const generated = await promisify(generateKeyPair)('ml-kem-768');

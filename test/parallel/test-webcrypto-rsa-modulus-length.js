@@ -15,7 +15,10 @@ const { subtle } = globalThis.crypto;
       let pair;
       try {
         pair = await subtle.generateKey({
-          name, modulusLength, hash: 'SHA-256', publicExponent: new Uint8Array([1, 0, 1]),
+          name,
+          modulusLength,
+          hash: 'SHA-256',
+          publicExponent: new Uint8Array([1, 0, 1]),
         }, true, usages);
       } catch (err) {
         if (modulusLength === 2048 || err.name !== 'OperationError')

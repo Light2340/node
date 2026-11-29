@@ -32,7 +32,9 @@ function startTarget(name, { args = ['--inspect=127.0.0.1:0'], env } = {}) {
   child.stdout.setEncoding('utf8');
   child.stderr.setEncoding('utf8');
   const target = {
-    child, stdout: '', stderr: '',
+    child,
+    stdout: '',
+    stderr: '',
     exited: once(child, 'exit').then(([code, signal]) => ({ code, signal })),
   };
   return new Promise((resolve, reject) => {

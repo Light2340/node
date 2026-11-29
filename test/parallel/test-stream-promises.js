@@ -3,10 +3,13 @@
 const common = require('../common');
 const stream = require('stream');
 const {
-  Readable, Writable, promises,
+  Readable,
+  Writable,
+  promises,
 } = stream;
 const {
-  finished, pipeline,
+  finished,
+  pipeline,
 } = require('stream/promises');
 const fs = require('fs');
 const assert = require('assert');

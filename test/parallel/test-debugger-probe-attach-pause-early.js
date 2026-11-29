@@ -21,7 +21,10 @@ runAttachedProbe('probe-attach-busy.js', [
       { expr: '1', target: { suffix: 'probe-attach-busy.js', line: 10 } },
     ],
     results: [{
-      probe: 0, event: 'hit', hit: 1, result: { type: 'string', value: 'number' },
+      probe: 0,
+      event: 'hit',
+      hit: 1,
+      result: { type: 'string', value: 'number' },
       location: { url: fixtures.fileURL('debugger', 'probe-attach-busy.js').href, line: 5, column: 3 },
     }, { event: 'completed' }],
   },

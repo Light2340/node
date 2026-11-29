@@ -88,7 +88,9 @@ const serverContext = () =>
 
   const { connect, listen } = await import('node:dtls');
   const server = listen(() => {}, {
-    secureContext: context, host: '127.0.0.1', port: 0,
+    secureContext: context,
+    host: '127.0.0.1',
+    port: 0,
   });
 
   const unmatched = connect('127.0.0.1', server.address.port, {

@@ -87,10 +87,14 @@ for (const vector of vectors) {
 for (const vector of rsaPss()) {
   if (!vector.hash.startsWith('SHA3-')) continue;
   const privateKey = createPrivateKey({
-    key: vector.privateKeyBuffer, format: 'der', type: 'pkcs8',
+    key: vector.privateKeyBuffer,
+    format: 'der',
+    type: 'pkcs8',
   });
   const publicKey = createPublicKey({
-    key: vector.publicKeyBuffer, format: 'der', type: 'spki',
+    key: vector.publicKeyBuffer,
+    format: 'der',
+    type: 'spki',
   });
   const options = {
     padding: constants.RSA_PKCS1_PSS_PADDING,

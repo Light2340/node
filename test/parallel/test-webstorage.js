@@ -1,7 +1,10 @@
 'use strict';
 
 const {
-  isLinux, isMacOS, skipIfSQLiteMissing, spawnPromisified,
+  isLinux,
+  isMacOS,
+  skipIfSQLiteMissing,
+  spawnPromisified,
 } = require('../common');
 skipIfSQLiteMissing();
 const tmpdir = require('../common/tmpdir');

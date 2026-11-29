@@ -26,10 +26,14 @@ const rejectsXCurves = hasFIPS(3, 5);
 
     const [secret1, secret2] = await Promise.all([
       subtle.deriveBits({
-        name: 'ECDH', namedCurve, public: alice.publicKey
+        name: 'ECDH',
+        namedCurve,
+        public: alice.publicKey
       }, bob.privateKey, 128),
       subtle.deriveBits({
-        name: 'ECDH', namedCurve, public: bob.publicKey
+        name: 'ECDH',
+        namedCurve,
+        public: bob.publicKey
       }, alice.privateKey, 128),
     ]);
 
@@ -152,10 +156,12 @@ const rejectsXCurves = hasFIPS(3, 5);
 
     const [secret1, secret2] = await Promise.all([
       subtle.deriveBits({
-        name, public: alice.publicKey
+        name,
+        public: alice.publicKey
       }, bob.privateKey, 128),
       subtle.deriveBits({
-        name, public: bob.publicKey
+        name,
+        public: bob.publicKey
       }, alice.privateKey, 128),
     ]);
 

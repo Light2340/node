@@ -61,16 +61,11 @@ function test(decode, uncork, multi, next) {
   w._write = common.mustNotCall('Should not call _write');
 
   const expectChunks = decode ? [
-    { encoding: 'buffer',
-      chunk: [104, 101, 108, 108, 111, 44, 32] },
-    { encoding: 'buffer',
-      chunk: [119, 111, 114, 108, 100] },
-    { encoding: 'buffer',
-      chunk: [33] },
-    { encoding: 'buffer',
-      chunk: [10, 97, 110, 100, 32, 116, 104, 101, 110, 46, 46, 46] },
-    { encoding: 'buffer',
-      chunk: [250, 206, 190, 167, 222, 173, 190, 239, 222, 202, 251, 173] },
+    { encoding: 'buffer', chunk: [104, 101, 108, 108, 111, 44, 32] },
+    { encoding: 'buffer', chunk: [119, 111, 114, 108, 100] },
+    { encoding: 'buffer', chunk: [33] },
+    { encoding: 'buffer', chunk: [10, 97, 110, 100, 32, 116, 104, 101, 110, 46, 46, 46] },
+    { encoding: 'buffer', chunk: [250, 206, 190, 167, 222, 173, 190, 239, 222, 202, 251, 173] },
   ] : [
     { encoding: 'ascii', chunk: 'hello, ' },
     { encoding: 'utf8', chunk: 'world' },

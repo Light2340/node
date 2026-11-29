@@ -14,8 +14,17 @@ async function buildArchive(entries, comment) {
   return Buffer.concat(chunks);
 }
 
-function buildEocd({ diskNumber = 0, cdDiskNumber = 0, cdDiskRecords = 0,
-                     totalRecords = 0, cdSize = 0, cdOffset = 0, comment = Buffer.alloc(0) } = {}) {
+function buildEocd(
+  {
+    diskNumber = 0,
+    cdDiskNumber = 0,
+    cdDiskRecords = 0,
+    totalRecords = 0,
+    cdSize = 0,
+    cdOffset = 0,
+    comment = Buffer.alloc(0),
+  } = {}
+) {
   const buf = Buffer.allocUnsafe(22 + comment.length);
   buf.writeUInt32LE(0x06054b50, 0);
   buf.writeUInt16LE(diskNumber, 4);

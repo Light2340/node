@@ -91,7 +91,7 @@ if (process.env.TERM === 'dumb') {
     output: fi,
     terminal: true,
     completer:
-        common.mustCallAtLeast((_, cb) => cb(new Error('message'))),
+      common.mustCallAtLeast((_, cb) => cb(new Error('message'))),
   });
 
   rli.on('line', common.mustNotCall());

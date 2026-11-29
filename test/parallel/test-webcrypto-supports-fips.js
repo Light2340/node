@@ -38,7 +38,8 @@ async function check() {
       await generated;
     } else {
       await assert.rejects(generated, {
-        name: 'NotSupportedError', message: 'Unrecognized algorithm name',
+        name: 'NotSupportedError',
+        message: 'Unrecognized algorithm name',
       });
     }
   }
@@ -53,14 +54,17 @@ async function check() {
   const hashes = crypto.getHashes();
   const hashError = { name: 'NotSupportedError', message: 'Unrecognized algorithm name' };
   const rsa = {
-    name: 'RSA-PSS', modulusLength: 1024,
-    publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256',
+    name: 'RSA-PSS',
+    modulusLength: 1024,
+    publicExponent: new Uint8Array([1, 0, 1]),
+    hash: 'SHA-256',
   };
   assert.strictEqual(SubtleCrypto.supports('generateKey', rsa), !fips);
   if (fips) {
     // Hash normalization precedes the RSA operation's modulus validation.
     const error = hashes.includes('sha256') ? {
-      name: 'OperationError', message: 'algorithm.modulusLength must be at least 2048',
+      name: 'OperationError',
+      message: 'algorithm.modulusLength must be at least 2048',
     } : hashError;
     await assert.rejects(subtle.generateKey(rsa, true, ['sign']), error);
   } else {

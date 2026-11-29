@@ -48,7 +48,10 @@ function commonNames(cert) {
 // The client sees the chain the server presented.
 {
   const endpoint = listen(() => {}, {
-    cert: chain, key: leafKey, host: '127.0.0.1', port: 0,
+    cert: chain,
+    key: leafKey,
+    host: '127.0.0.1',
+    port: 0,
   });
 
   const client = connect('127.0.0.1', endpoint.address.port, {
@@ -96,7 +99,9 @@ function commonNames(cert) {
   });
 
   const client = connect('127.0.0.1', endpoint.address.port, {
-    cert: chain, key: leafKey, rejectUnauthorized: false,
+    cert: chain,
+    key: leafKey,
+    rejectUnauthorized: false,
   });
 
   await client.opened;
@@ -119,7 +124,10 @@ function commonNames(cert) {
 // once and keep the result.
 {
   const endpoint = listen(() => {}, {
-    cert: chain, key: leafKey, host: '127.0.0.1', port: 0,
+    cert: chain,
+    key: leafKey,
+    host: '127.0.0.1',
+    port: 0,
   });
 
   const client = connect('127.0.0.1', endpoint.address.port, {
@@ -144,7 +152,10 @@ function commonNames(cert) {
   const gotSession = Promise.withResolvers();
 
   const endpoint = listen((session) => gotSession.resolve(session), {
-    cert: agentCert, key: agentKey, host: '127.0.0.1', port: 0,
+    cert: agentCert,
+    key: agentKey,
+    host: '127.0.0.1',
+    port: 0,
   });
 
   const client = connect('127.0.0.1', endpoint.address.port, {

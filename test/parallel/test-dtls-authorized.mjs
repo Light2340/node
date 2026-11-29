@@ -29,7 +29,10 @@ const ca2 = fixtures.readKey('ca2-cert.pem');
 // --- Client side ---------------------------------------------------------
 
 const endpoint = listen(() => {}, {
-  cert, key, host: '127.0.0.1', port: 0,
+  cert,
+  key,
+  host: '127.0.0.1',
+  port: 0,
 });
 const { port } = endpoint.address;
 
@@ -65,7 +68,8 @@ await endpoint.close();
   }), { cert, key, host: '127.0.0.1', port: 0 });
 
   const client = connect('127.0.0.1', server.address.port, {
-    servername: 'agent1', ca: [ca1],
+    servername: 'agent1',
+    ca: [ca1],
   });
   await client.opened;
 
@@ -83,11 +87,19 @@ await endpoint.close();
   const server = listen(mustCall((session) => {
     session.onhandshake = mustCall(() => serverSession.resolve(session));
   }), {
-    cert, key, ca: [ca1], requestCert: true, host: '127.0.0.1', port: 0,
+    cert,
+    key,
+    ca: [ca1],
+    requestCert: true,
+    host: '127.0.0.1',
+    port: 0,
   });
 
   const client = connect('127.0.0.1', server.address.port, {
-    cert, key, servername: 'agent1', ca: [ca1],
+    cert,
+    key,
+    servername: 'agent1',
+    ca: [ca1],
   });
   await client.opened;
 

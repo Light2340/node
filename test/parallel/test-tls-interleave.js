@@ -30,9 +30,11 @@ const tls = require('tls');
 
 const fixtures = require('../common/fixtures');
 
-const options = { key: fixtures.readKey('rsa_private.pem'),
-                  cert: fixtures.readKey('rsa_cert.crt'),
-                  ca: [ fixtures.readKey('rsa_ca.crt') ] };
+const options = {
+  key: fixtures.readKey('rsa_private.pem'),
+  cert: fixtures.readKey('rsa_cert.crt'),
+  ca: [ fixtures.readKey('rsa_ca.crt') ]
+};
 
 const writes = [
   'some server data',

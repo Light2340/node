@@ -20,7 +20,8 @@ for (const [file, kty, name, pub, priv] of cases) {
   const jwk = createPrivateKey(fixtures.readKey(file)).export({ format: 'jwk' });
   const invalid = { code: 'ERR_CRYPTO_INVALID_JWK', message: `Invalid JWK ${kty} key` };
   const invalidName = kty === 'AKP' ? {
-    code: 'ERR_CRYPTO_INVALID_JWK', message: 'Unsupported JWK AKP "alg"',
+    code: 'ERR_CRYPTO_INVALID_JWK',
+    message: 'Unsupported JWK AKP "alg"',
   } : invalid;
   const importKey = (key) => createPrivateKey({ format: 'jwk', key });
 

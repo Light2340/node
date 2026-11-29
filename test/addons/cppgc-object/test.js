@@ -9,7 +9,10 @@ const { gcUntil } = require('../../common/gc');
 
 const assert = require('assert');
 const {
-  CppGCed, states, kDestructCount, kTraceCount,
+  CppGCed,
+  states,
+  kDestructCount,
+  kTraceCount,
 } = require(`./build/${common.buildType}/binding`);
 
 const GC_OPTIONS = {

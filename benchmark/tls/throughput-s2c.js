@@ -15,8 +15,7 @@ let recvbuf;
 let received = 0;
 const tls = require('tls');
 
-function main({ dur, type, sendchunklen, recvbuflen, recvbufgenfn,
-                recordlen }) {
+function main({ dur, type, sendchunklen, recvbuflen, recvbufgenfn, recordlen }) {
   if (isFinite(recvbuflen) && recvbuflen > 0)
     recvbuf = Buffer.alloc(recvbuflen);
 

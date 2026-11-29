@@ -1991,7 +1991,10 @@ util.inspect(process);
   assert.strict.equal(out, expected);
 
   out = util.inspect(map, {
-    showHidden: true, depth: 9, breakLength: 4, compact: true
+    showHidden: true,
+    depth: 9,
+    breakLength: 4,
+    compact: true
   });
   expected = [
     'Map(2) {',
@@ -3977,8 +3980,13 @@ assert.strictEqual(
   const descriptors = new Map();
   const buffer = Buffer.from('Hello');
   const o = {
-    arrayBuffer: new ArrayBuffer(), buffer, typedArray: Uint8Array.from(buffer),
-    array: [], func() {}, set: new Set([1]), map: new Map(),
+    arrayBuffer: new ArrayBuffer(),
+    buffer,
+    typedArray: Uint8Array.from(buffer),
+    array: [],
+    func() {},
+    set: new Set([1]),
+    map: new Map(),
   };
   for (const BuiltinPrototype of prototypes) {
     descriptors.set(BuiltinPrototype, Reflect.getOwnPropertyDescriptor(BuiltinPrototype, 'constructor'));

@@ -28,11 +28,19 @@ const ca = fixtures.readKey('ca1-cert.pem').toString();
   const server = listen(mustCall((session) => {
     gotServerSession.resolve(session);
   }), {
-    cert, key, ca: [ca], requestCert: true, port: 0, host: '127.0.0.1',
+    cert,
+    key,
+    ca: [ca],
+    requestCert: true,
+    port: 0,
+    host: '127.0.0.1',
   });
 
   const client = connect('127.0.0.1', server.address.port, {
-    cert, key, ca: [ca], rejectUnauthorized: false,
+    cert,
+    key,
+    ca: [ca],
+    rejectUnauthorized: false,
   });
 
   await client.opened;
@@ -52,11 +60,17 @@ const ca = fixtures.readKey('ca1-cert.pem').toString();
 // rejects the handshake.
 {
   const server = listen(mustCall(), {
-    cert, key, ca: [ca], requestCert: true, port: 0, host: '127.0.0.1',
+    cert,
+    key,
+    ca: [ca],
+    requestCert: true,
+    port: 0,
+    host: '127.0.0.1',
   });
 
   const client = connect('127.0.0.1', server.address.port, {
-    ca: [ca], rejectUnauthorized: false,
+    ca: [ca],
+    rejectUnauthorized: false,
   });
 
   // The exact alert text varies, so assert only that the handshake is rejected.

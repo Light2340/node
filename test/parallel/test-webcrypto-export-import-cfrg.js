@@ -425,13 +425,15 @@ async function testImportRaw({ name, publicUsages }) {
         const imported = test(vector, extractable);
         tests.push(rejectsXCurves && vector.name.startsWith('X') ?
           assert.rejects(imported, {
-            name: 'NotSupportedError', message: 'Unrecognized algorithm name',
+            name: 'NotSupportedError',
+            message: 'Unrecognized algorithm name',
           }) : imported);
       }
     }
     if (rejectsXCurves && vector.name.startsWith('X')) {
       tests.push(assert.rejects(testImportRaw(vector), {
-        name: 'NotSupportedError', message: 'Unrecognized algorithm name',
+        name: 'NotSupportedError',
+        message: 'Unrecognized algorithm name',
       }));
     } else {
       tests.push(testImportRaw(vector));

@@ -84,16 +84,13 @@ function Test1() {
   runTest(clientsOptions, serverOptions, function(results) {
     // 'a' is selected by ALPN
     checkResults(results[0],
-                 { server: { ALPN: 'a' },
-                   client: { ALPN: 'a' } });
+                 { server: { ALPN: 'a' }, client: { ALPN: 'a' } });
     // 'b' is selected by ALPN
     checkResults(results[1],
-                 { server: { ALPN: 'b' },
-                   client: { ALPN: 'b' } });
+                 { server: { ALPN: 'b' }, client: { ALPN: 'b' } });
     // Nothing is selected by ALPN
     checkResults(results[2],
-                 { server: { ALPN: 'c' },
-                   client: { ALPN: 'c' } });
+                 { server: { ALPN: 'c' }, client: { ALPN: 'c' } });
     // execute next test
     Test2();
   });
@@ -110,16 +107,13 @@ function Test2() {
   runTest(clientsOptions, serverOptions, function(results) {
     // Nothing is selected by ALPN
     checkResults(results[0],
-                 { server: { ALPN: false },
-                   client: { ALPN: false } });
+                 { server: { ALPN: false }, client: { ALPN: false } });
     // Nothing is selected by ALPN
     checkResults(results[1],
-                 { server: { ALPN: false },
-                   client: { ALPN: false } });
+                 { server: { ALPN: false }, client: { ALPN: false } });
     // Nothing is selected by ALPN
     checkResults(results[2],
-                 { server: { ALPN: false },
-                   client: { ALPN: false } });
+                 { server: { ALPN: false }, client: { ALPN: false } });
     // execute next test
     Test3();
   });
@@ -139,15 +133,12 @@ function Test3() {
 
   runTest(clientsOptions, serverOptions, function(results) {
     // nothing is selected
-    checkResults(results[0], { server: { ALPN: false },
-                               client: { ALPN: false } });
+    checkResults(results[0], { server: { ALPN: false }, client: { ALPN: false } });
     // nothing is selected
-    checkResults(results[1], { server: { ALPN: false },
-                               client: { ALPN: false } });
+    checkResults(results[1], { server: { ALPN: false }, client: { ALPN: false } });
     // nothing is selected
     checkResults(results[2],
-                 { server: { ALPN: false },
-                   client: { ALPN: false } });
+                 { server: { ALPN: false }, client: { ALPN: false } });
     // execute next test
     Test4();
   });
@@ -161,15 +152,12 @@ function Test4() {
 
   runTest(clientsOptions, serverOptions, function(results) {
     // nothing is selected
-    checkResults(results[0], { server: { ALPN: false },
-                               client: { ALPN: false } });
+    checkResults(results[0], { server: { ALPN: false }, client: { ALPN: false } });
     // nothing is selected
-    checkResults(results[1], { server: { ALPN: false },
-                               client: { ALPN: false } });
+    checkResults(results[1], { server: { ALPN: false }, client: { ALPN: false } });
     // nothing is selected
     checkResults(results[2],
-                 { server: { ALPN: false },
-                   client: { ALPN: false } });
+                 { server: { ALPN: false }, client: { ALPN: false } });
   });
 
   TestFatalAlert();
@@ -238,8 +226,7 @@ function TestALPNCallback() {
   runTest(clientsOptions, serverOptions, common.mustCall((results) => {
     // Callback picks 2nd preference => picks 'b'
     checkResults(results[0],
-                 { server: { ALPN: 'b' },
-                   client: { ALPN: 'b' } });
+                 { server: { ALPN: 'b' }, client: { ALPN: 'b' } });
 
     // Callback picks 2nd preference => undefined => ALPN rejected:
     assert.strictEqual(results[1].server, undefined);

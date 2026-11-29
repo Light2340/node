@@ -171,8 +171,7 @@ assert.strictEqual(
     [{ sessionIdContext: 'a:b' }, { sessionIdContext: 'a', sigalgs: 'b:' }],
     [{ sigalgs: ['a:b'] }, { sigalgs: ['a', 'b'] }],
     [{ servername: 'a', rejectUnauthorized: false, ecdhCurve: 'P-256:P-384' },
-     { rejectUnauthorized: 'false:a', honorCipherOrder: 'P-256',
-       ecdhCurve: 'P-384' }],
+     { rejectUnauthorized: 'false:a', honorCipherOrder: 'P-256', ecdhCurve: 'P-384' }],
   ];
   for (const [first, second] of collisions) {
     assert.notStrictEqual(

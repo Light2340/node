@@ -67,15 +67,19 @@ function main({ n, op }) {
         'aes-generate': [{ name: 'AES-GCM', length: 256 }, 'generateKey'],
         'hkdf': [
           {
-            name: 'HKDF', hash: 'SHA-256',
-            salt: new Uint8Array(32), info: new Uint8Array(32),
+            name: 'HKDF',
+            hash: 'SHA-256',
+            salt: new Uint8Array(32),
+            info: new Uint8Array(32),
           },
           'deriveBits',
         ],
         'hmac': [{ name: 'HMAC', hash: 'SHA-256', length: 256 }, 'importKey'],
         'rsa': [
           {
-            name: 'RSA-PSS', hash: 'SHA-256', modulusLength: 2048,
+            name: 'RSA-PSS',
+            hash: 'SHA-256',
+            modulusLength: 2048,
             publicExponent: new Uint8Array([1, 0, 1]),
           },
           'generateKey',

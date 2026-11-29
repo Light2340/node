@@ -30,7 +30,10 @@ const cert = key('agent1-cert.pem');
 const privateKey = key('agent1-key.pem');
 
 const serverOptions = {
-  cert, key: privateKey, host: '127.0.0.1', port: 0,
+  cert,
+  key: privateKey,
+  host: '127.0.0.1',
+  port: 0,
 };
 
 // A session can be carried from one connection to the next.
@@ -49,7 +52,8 @@ const serverOptions = {
   await first.close();
 
   const second = connect('127.0.0.1', endpoint.address.port, {
-    rejectUnauthorized: false, session: ticket,
+    rejectUnauthorized: false,
+    session: ticket,
   });
   await second.opened;
   assert.strictEqual(second.reused, true);
@@ -77,7 +81,8 @@ const serverOptions = {
 
   const beforeResumed = sent();
   const resumed = connect('127.0.0.1', endpoint.address.port, {
-    rejectUnauthorized: false, session: ticket,
+    rejectUnauthorized: false,
+    session: ticket,
   });
   await resumed.opened;
   const resumedBytes = sent() - beforeResumed;
@@ -109,7 +114,8 @@ const serverOptions = {
 
   const before = Number(endpoint.stats.packetsReceived);
   const second = connect('127.0.0.1', endpoint.address.port, {
-    rejectUnauthorized: false, session: ticket,
+    rejectUnauthorized: false,
+    session: ticket,
   });
   await second.opened;
   const received = Number(endpoint.stats.packetsReceived) - before;
@@ -136,7 +142,8 @@ const serverOptions = {
   const endpoint = listen(() => {}, serverOptions);
 
   const first = connect('127.0.0.1', endpoint.address.port, {
-    rejectUnauthorized: false, servername: 'host-a',
+    rejectUnauthorized: false,
+    servername: 'host-a',
   });
   await first.opened;
   const ticket = first.session;
@@ -144,7 +151,9 @@ const serverOptions = {
 
   // The identity it was issued for: allowed.
   const same = connect('127.0.0.1', endpoint.address.port, {
-    rejectUnauthorized: false, servername: 'host-a', session: ticket,
+    rejectUnauthorized: false,
+    servername: 'host-a',
+    session: ticket,
   });
   await same.opened;
   assert.strictEqual(same.reused, true);
@@ -152,7 +161,9 @@ const serverOptions = {
 
   // Any other: refused before OpenSSL sees it.
   assert.throws(() => connect('127.0.0.1', endpoint.address.port, {
-    rejectUnauthorized: false, servername: 'host-b', session: ticket,
+    rejectUnauthorized: false,
+    servername: 'host-b',
+    session: ticket,
   }), {
     code: 'ERR_INVALID_ARG_VALUE',
     message: /authenticated for 'host-a'.*cannot be reused for 'host-b'/,
@@ -161,7 +172,8 @@ const serverOptions = {
   // A blob that did not come from session.session cannot be vouched for,
   // because nothing records which identity it belongs to.
   assert.throws(() => connect('127.0.0.1', endpoint.address.port, {
-    rejectUnauthorized: false, session: randomBytes(64),
+    rejectUnauthorized: false,
+    session: randomBytes(64),
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 
   await endpoint.close();
@@ -182,7 +194,8 @@ const serverOptions = {
   // it cannot decrypt the ticket.
   const second = listen(() => {}, serverOptions);
   const stale = connect('127.0.0.1', second.address.port, {
-    rejectUnauthorized: false, session: ticket,
+    rejectUnauthorized: false,
+    session: ticket,
   });
   await stale.opened;
   assert.strictEqual(stale.reused, false);
@@ -206,7 +219,8 @@ const serverOptions = {
   await first.close();
 
   const second = connect('127.0.0.1', b.address.port, {
-    rejectUnauthorized: false, session: ticket,
+    rejectUnauthorized: false,
+    session: ticket,
   });
   await second.opened;
   assert.strictEqual(second.reused, true);
@@ -220,22 +234,32 @@ const serverOptions = {
 // error reports what it asked for.
 {
   assert.throws(() => createSecureContext({
-    cert, key: privateKey, isServer: true, ticketKeys: randomBytes(48),
+    cert,
+    key: privateKey,
+    isServer: true,
+    ticketKeys: randomBytes(48),
   }), { code: 'ERR_INVALID_ARG_VALUE', message: /exactly 80 bytes/ });
 
   for (const value of ['keys', 42, null, {}]) {
     assert.throws(() => createSecureContext({
-      cert, key: privateKey, isServer: true, ticketKeys: value,
+      cert,
+      key: privateKey,
+      isServer: true,
+      ticketKeys: value,
     }), { code: 'ERR_INVALID_ARG_TYPE' });
   }
 
   // It belongs to the context, so it cannot be passed alongside one.
   const context = createSecureContext({
-    cert, key: privateKey, isServer: true,
+    cert,
+    key: privateKey,
+    isServer: true,
   });
   assert.throws(() => listen(() => {}, {
-    secureContext: context, ticketKeys: randomBytes(80),
-    host: '127.0.0.1', port: 0,
+    secureContext: context,
+    ticketKeys: randomBytes(80),
+    host: '127.0.0.1',
+    port: 0,
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 }
 

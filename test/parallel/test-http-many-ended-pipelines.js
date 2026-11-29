@@ -42,8 +42,7 @@ const server = http.createServer(function(req, res) {
 });
 
 server.listen(0, common.mustCall(function() {
-  const client = net.connect({ port: this.address().port,
-                               allowHalfOpen: true });
+  const client = net.connect({ port: this.address().port, allowHalfOpen: true });
 
   client.on('error', common.mustCallAtLeast((err) => {
     // The socket might be destroyed by the other peer while data is still

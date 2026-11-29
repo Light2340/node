@@ -25,7 +25,8 @@ function detached(kind) {
   for (const kind of ['ArrayBuffer', 'Uint8Array', 'DataView']) {
     for (const member of ['salt', 'info']) {
       assert.deepStrictEqual(await subtle.deriveBits({
-        ...algorithm, [member]: detached(kind),
+        ...algorithm,
+        [member]: detached(kind),
       }, key, 256), expected);
     }
     assert.deepStrictEqual(await subtle.digest('SHA-256', detached(kind)), digest);

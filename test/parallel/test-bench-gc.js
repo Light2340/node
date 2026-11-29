@@ -71,8 +71,7 @@ for (const gc of ['always', true, null]) {
     { env: { BENCH_GC_OPTION: 'once' }, expected: 1 },
     { env: { BENCH_GC_OPTION: 'sample' }, expected: 3 },
     { args: ['--bench-gc=once'], expected: 1 },
-    { args: ['--bench-gc=none'], env: { BENCH_GC_OPTION: 'sample' },
-      expected: 0 },
+    { args: ['--bench-gc=none'], env: { BENCH_GC_OPTION: 'sample' }, expected: 0 },
   ]) {
     const result = spawnNode([
       '--expose-gc', '--trace-gc', '--no-warnings', '--experimental-bench',

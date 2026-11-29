@@ -83,11 +83,14 @@ assert.throws(() => new DTLSSecureContext(),
   const clientContext = createSecureContext({ ca: [ca] });
 
   const endpoint = listen(() => {}, {
-    secureContext: serverContext, host: '127.0.0.1', port: 0,
+    secureContext: serverContext,
+    host: '127.0.0.1',
+    port: 0,
   });
 
   const good = connect('127.0.0.1', endpoint.address.port, {
-    secureContext: clientContext, servername: 'agent1',
+    secureContext: clientContext,
+    servername: 'agent1',
   });
   await good.opened;
   assert.strictEqual(good.authorized, true);
@@ -95,7 +98,8 @@ assert.throws(() => new DTLSSecureContext(),
 
   // Same context, a name the certificate does not cover.
   const bad = connect('127.0.0.1', endpoint.address.port, {
-    secureContext: clientContext, servername: 'not-agent1',
+    secureContext: clientContext,
+    servername: 'not-agent1',
   });
   await assert.rejects(bad.opened, { name: 'Error' });
 
@@ -106,7 +110,9 @@ assert.throws(() => new DTLSSecureContext(),
 {
   const serverContext = createSecureContext({ cert, key, isServer: true });
   const endpoint = listen(mustNotCall(), {
-    secureContext: serverContext, host: '127.0.0.1', port: 0,
+    secureContext: serverContext,
+    host: '127.0.0.1',
+    port: 0,
   });
   assert.ok(endpoint.address.port > 0);
   await endpoint.close();
@@ -119,7 +125,10 @@ assert.throws(() => new DTLSSecureContext(),
   const clientContext = createSecureContext({ ca: [ca] });
 
   const endpoint = listen(mustNotCall(), {
-    cert, key, host: '127.0.0.1', port: 0,
+    cert,
+    key,
+    host: '127.0.0.1',
+    port: 0,
   });
 
   assert.throws(() => connect('127.0.0.1', endpoint.address.port, {
@@ -127,7 +136,9 @@ assert.throws(() => new DTLSSecureContext(),
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 
   assert.throws(() => listen(mustNotCall(), {
-    secureContext: clientContext, host: '127.0.0.1', port: 0,
+    secureContext: clientContext,
+    host: '127.0.0.1',
+    port: 0,
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 
   await endpoint.close();
@@ -157,16 +168,21 @@ assert.throws(() => new DTLSSecureContext(),
 
   // This one does accept a connection below, so it gets a real handler.
   const endpoint = listen(() => {}, {
-    cert, key, host: '127.0.0.1', port: 0,
+    cert,
+    key,
+    host: '127.0.0.1',
+    port: 0,
   });
 
   assert.throws(() => connect('127.0.0.1', endpoint.address.port, {
-    secureContext: clientContext, rejectUnauthorized: false,
+    secureContext: clientContext,
+    rejectUnauthorized: false,
   }), { code: 'ERR_INVALID_ARG_VALUE' });
 
   // Per-connection options remain legal.
   const client = connect('127.0.0.1', endpoint.address.port, {
-    secureContext: clientContext, servername: 'agent1',
+    secureContext: clientContext,
+    servername: 'agent1',
   });
   await client.opened;
   await client.close();
@@ -177,6 +193,10 @@ assert.throws(() => new DTLSSecureContext(),
 // Something that is not a context is rejected by type.
 for (const value of [{}, null, 'ctx', 42]) {
   assert.throws(() => listen(mustNotCall(), {
-    secureContext: value, cert, key, host: '127.0.0.1', port: 0,
+    secureContext: value,
+    cert,
+    key,
+    host: '127.0.0.1',
+    port: 0,
   }), { code: 'ERR_INVALID_ARG_TYPE' });
 }

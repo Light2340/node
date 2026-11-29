@@ -18,8 +18,7 @@ async function testBreakpointBeforeScriptExecution(session) {
   const commands = [
     { 'method': 'Runtime.enable' },
     { 'method': 'Debugger.enable' },
-    { 'method': 'Debugger.setInstrumentationBreakpoint',
-      'params': { 'instrumentation': 'beforeScriptExecution' } },
+    { 'method': 'Debugger.setInstrumentationBreakpoint', 'params': { 'instrumentation': 'beforeScriptExecution' } },
     { 'method': 'Runtime.runIfWaitingForDebugger' },
   ];
 

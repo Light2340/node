@@ -24,15 +24,11 @@ async function testBreakpointOnStart(session) {
   const commands = [
     { 'method': 'Runtime.enable' },
     { 'method': 'Debugger.enable' },
-    { 'method': 'Debugger.setPauseOnExceptions',
-      'params': { 'state': 'none' } },
-    { 'method': 'Debugger.setAsyncCallStackDepth',
-      'params': { 'maxDepth': 0 } },
+    { 'method': 'Debugger.setPauseOnExceptions', 'params': { 'state': 'none' } },
+    { 'method': 'Debugger.setAsyncCallStackDepth', 'params': { 'maxDepth': 0 } },
     { 'method': 'Profiler.enable' },
-    { 'method': 'Profiler.setSamplingInterval',
-      'params': { 'interval': 100 } },
-    { 'method': 'Debugger.setBlackboxPatterns',
-      'params': { 'patterns': [] } },
+    { 'method': 'Profiler.setSamplingInterval', 'params': { 'interval': 100 } },
+    { 'method': 'Debugger.setBlackboxPatterns', 'params': { 'patterns': [] } },
     { 'method': 'Runtime.runIfWaitingForDebugger' },
   ];
 
@@ -47,11 +43,10 @@ async function testBreakpointOnStart(session) {
 async function testBreakpoint(session) {
   console.log('[test]', 'Setting a breakpoint and verifying it is hit');
   const commands = [
-    { 'method': 'Debugger.setBreakpointByUrl',
-      'params': { 'lineNumber': 7,
-                  'url': session.scriptURL(),
-                  'columnNumber': 0,
-                  'condition': '' } },
+    {
+      'method': 'Debugger.setBreakpointByUrl',
+      'params': { 'lineNumber': 7, 'url': session.scriptURL(), 'columnNumber': 0, 'condition': '' }
+    },
     { 'method': 'Debugger.resume' },
   ];
   await session.send(commands);
@@ -79,7 +74,8 @@ async function testBreakpoint(session) {
   assertScopeValues(response, { t: 1001, k: 1, message: 'A message' });
 
   let { result } = await session.send({
-    'method': 'Debugger.evaluateOnCallFrame', 'params': {
+    'method': 'Debugger.evaluateOnCallFrame',
+    'params': {
       'callFrameId': session.pausedDetails().callFrames[0].callFrameId,
       'expression': 'k + t',
       'objectGroup': 'console',
@@ -93,7 +89,8 @@ async function testBreakpoint(session) {
   assert.strictEqual(result.value, 1002);
 
   result = (await session.send({
-    'method': 'Runtime.evaluate', 'params': {
+    'method': 'Runtime.evaluate',
+    'params': {
       'expression': '5 * 5'
     }
   })).result;

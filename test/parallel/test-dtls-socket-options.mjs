@@ -28,12 +28,20 @@ const HOST = '127.0.0.1';
 // is spread over several processes.
 {
   const first = listen(() => {}, {
-    cert, key, host: HOST, port: 0, reusePort: true,
+    cert,
+    key,
+    host: HOST,
+    port: 0,
+    reusePort: true,
   });
   const port = first.address.port;
 
   const second = listen(() => {}, {
-    cert, key, host: HOST, port, reusePort: true,
+    cert,
+    key,
+    host: HOST,
+    port,
+    reusePort: true,
   });
   assert.strictEqual(second.address.port, port);
 
@@ -46,7 +54,10 @@ const HOST = '127.0.0.1';
 {
   const first = listen(() => {}, { cert, key, host: HOST, port: 0 });
   assert.throws(() => listen(() => {}, {
-    cert, key, host: HOST, port: first.address.port,
+    cert,
+    key,
+    host: HOST,
+    port: first.address.port,
   }), { code: 'EADDRINUSE' });
   await first.close();
 }
@@ -91,7 +102,11 @@ const HOST = '127.0.0.1';
   for (const [name, values] of Object.entries(bad)) {
     for (const value of values) {
       assert.throws(() => listen(() => {}, {
-        cert, key, host: HOST, port: 0, [name]: value,
+        cert,
+        key,
+        host: HOST,
+        port: 0,
+        [name]: value,
       }), (error) => {
         assert.match(error.code,
                      /^ERR_(INVALID_ARG_TYPE|OUT_OF_RANGE)$/);
@@ -103,7 +118,11 @@ const HOST = '127.0.0.1';
   // The ends of the TTL range are fine.
   for (const value of [1, 255]) {
     const server = listen(() => {}, {
-      cert, key, host: HOST, port: 0, udpTTL: value,
+      cert,
+      key,
+      host: HOST,
+      port: 0,
+      udpTTL: value,
     });
     await server.close();
   }

@@ -117,7 +117,9 @@ tmpdir.refresh();
   match = warnings1.match(/Use `node --trace-warnings/g);
   assert.strictEqual(match.length, 1);
   fs.rmSync(warningFile1, {
-    maxRetries: 3, recursive: false, force: true
+    maxRetries: 3,
+    recursive: false,
+    force: true
   });
 
   spawnSyncAndAssert(process.execPath, [

@@ -26,7 +26,10 @@ server.listen(0, common.mustCall(() => {
 
   // Request A: creates socket with HWM=2MB.
   http.request({
-    host: 'localhost', port, method: 'POST', agent,
+    host: 'localhost',
+    port,
+    method: 'POST',
+    agent,
     highWaterMark: 2 * 1024 * 1024,
   }, common.mustCall((res) => {
     res.resume();
@@ -36,7 +39,10 @@ server.listen(0, common.mustCall(() => {
         // Request B: default HWM (64KB), reuses socket (HWM=2MB).
         // Write 500KB: above OM HWM (64KB), below socket HWM (2MB).
         const reqB = http.request({
-          host: 'localhost', port, method: 'POST', agent,
+          host: 'localhost',
+          port,
+          method: 'POST',
+          agent,
         }, common.mustCall((res2) => {
           res2.resume();
           res2.on('end', common.mustCall(() => {

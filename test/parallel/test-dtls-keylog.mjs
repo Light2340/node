@@ -31,7 +31,10 @@ const ca = fixtures.readKey('ca1-cert.pem').toString();
 const gotKeylog = Promise.withResolvers();
 
 const server = listen(mustCall(), {
-  cert, key, port: 0, host: '127.0.0.1',
+  cert,
+  key,
+  port: 0,
+  host: '127.0.0.1',
 });
 
 const client = connect('127.0.0.1', server.address.port, {
@@ -68,7 +71,10 @@ await server.close();
 // normally regardless.
 {
   const quietServer = listen(mustCall(), {
-    cert, key, port: 0, host: '127.0.0.1',
+    cert,
+    key,
+    port: 0,
+    host: '127.0.0.1',
   });
   const quietClient = connect('127.0.0.1', quietServer.address.port, {
     ca: [ca],

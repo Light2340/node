@@ -2175,8 +2175,7 @@ HTTP requires the `Trailer` header to be sent in order to
 emit trailers, with a list of the header fields in its value. E.g.,
 
 ```js
-response.writeHead(200, { 'Content-Type': 'text/plain',
-                          'Trailer': 'Content-MD5' });
+response.writeHead(200, { 'Content-Type': 'text/plain', 'Trailer': 'Content-MD5' });
 response.write(fileData);
 response.addTrailers({ 'Content-MD5': '7895bf4b8828b55ceaf47747b4bca667' });
 response.end();
@@ -3338,8 +3337,7 @@ HTTP requires the `Trailer` header to be sent to emit trailers,
 with a list of header field names in its value, e.g.
 
 ```js
-message.writeHead(200, { 'Content-Type': 'text/plain',
-                         'Trailer': 'Content-MD5' });
+message.writeHead(200, { 'Content-Type': 'text/plain', 'Trailer': 'Content-MD5' });
 message.write(fileData);
 message.addTrailers({ 'Content-MD5': '7895bf4b8828b55ceaf47747b4bca667' });
 message.end();

@@ -120,8 +120,7 @@ const tests = [
   },
   // Making sure that only the configured number of history items are kept
   {
-    env: { NODE_REPL_HISTORY: historyPath,
-           NODE_REPL_HISTORY_SIZE: 1 },
+    env: { NODE_REPL_HISTORY: historyPath, NODE_REPL_HISTORY_SIZE: 1 },
     test: [UP, UP, DOWN, CLEAR],
     expected: [
       prompt,
@@ -133,8 +132,7 @@ const tests = [
   },
   // Making sure that the history file is not written to if it is not writable
   {
-    env: { NODE_REPL_HISTORY: historyPathFail,
-           NODE_REPL_HISTORY_SIZE: 1 },
+    env: { NODE_REPL_HISTORY: historyPathFail, NODE_REPL_HISTORY_SIZE: 1 },
     test: [UP],
     expected: [prompt, replFailedRead, prompt, replDisabled, prompt]
   },

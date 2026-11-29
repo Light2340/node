@@ -35,8 +35,7 @@ function testUpdateSettingsWith({ server, newServerSettings }) {
   assert.notDeepStrictEqual(oldServerSettings, newServerSettings);
   server.updateSettings(newServerSettings);
   const updatedServerSettings = getServerSettings(server);
-  assert.deepStrictEqual(updatedServerSettings, { ...oldServerSettings,
-                                                  ...newServerSettings });
+  assert.deepStrictEqual(updatedServerSettings, { ...oldServerSettings, ...newServerSettings });
   assert.throws(() => server.updateSettings(''), {
     message: 'The "settings" argument must be of type object. ' +
     'Received type string (\'\')',

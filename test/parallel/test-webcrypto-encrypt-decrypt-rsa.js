@@ -29,12 +29,7 @@ async function importVectorKey(
   return { publicKey, privateKey };
 }
 
-async function testDecryption({ ciphertext,
-                                algorithm,
-                                plaintext,
-                                hash,
-                                publicKeyBuffer,
-                                privateKeyBuffer }) {
+async function testDecryption({ ciphertext, algorithm, plaintext, hash, publicKeyBuffer, privateKeyBuffer }) {
   if (ciphertext === undefined)
     return;
 
@@ -107,11 +102,7 @@ async function testEncryption(
     encodedPlaintext);
 }
 
-async function testEncryptionLongPlaintext({ algorithm,
-                                             plaintext,
-                                             hash,
-                                             publicKeyBuffer,
-                                             privateKeyBuffer }) {
+async function testEncryptionLongPlaintext({ algorithm, plaintext, hash, publicKeyBuffer, privateKeyBuffer }) {
   const {
     publicKey,
   } = await importVectorKey(
@@ -131,11 +122,7 @@ async function testEncryptionLongPlaintext({ algorithm,
     });
 }
 
-async function testEncryptionWrongKey({ algorithm,
-                                        plaintext,
-                                        hash,
-                                        publicKeyBuffer,
-                                        privateKeyBuffer }) {
+async function testEncryptionWrongKey({ algorithm, plaintext, hash, publicKeyBuffer, privateKeyBuffer }) {
   const {
     privateKey,
   } = await importVectorKey(
@@ -151,11 +138,7 @@ async function testEncryptionWrongKey({ algorithm,
     });
 }
 
-async function testEncryptionBadUsage({ algorithm,
-                                        plaintext,
-                                        hash,
-                                        publicKeyBuffer,
-                                        privateKeyBuffer }) {
+async function testEncryptionBadUsage({ algorithm, plaintext, hash, publicKeyBuffer, privateKeyBuffer }) {
   const {
     publicKey,
   } = await importVectorKey(
@@ -171,11 +154,7 @@ async function testEncryptionBadUsage({ algorithm,
     });
 }
 
-async function testDecryptionWrongKey({ ciphertext,
-                                        algorithm,
-                                        hash,
-                                        publicKeyBuffer,
-                                        privateKeyBuffer }) {
+async function testDecryptionWrongKey({ ciphertext, algorithm, hash, publicKeyBuffer, privateKeyBuffer }) {
   if (ciphertext === undefined)
     return;
 
@@ -195,11 +174,7 @@ async function testDecryptionWrongKey({ ciphertext,
     });
 }
 
-async function testDecryptionBadUsage({ ciphertext,
-                                        algorithm,
-                                        hash,
-                                        publicKeyBuffer,
-                                        privateKeyBuffer }) {
+async function testDecryptionBadUsage({ ciphertext, algorithm, hash, publicKeyBuffer, privateKeyBuffer }) {
   if (ciphertext === undefined)
     return;
 

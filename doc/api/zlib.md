@@ -239,10 +239,12 @@ import http from 'node:http';
 import process from 'node:process';
 import { pipeline } from 'node:stream';
 
-const request = http.get({ host: 'example.com',
-                           path: '/',
-                           port: 80,
-                           headers: { 'Accept-Encoding': 'br,gzip,deflate,zstd' } });
+const request = http.get({
+  host: 'example.com',
+  path: '/',
+  port: 80,
+  headers: { 'Accept-Encoding': 'br,gzip,deflate,zstd' },
+});
 request.on('response', (response) => {
   const output = fs.createWriteStream('example.com_index.html');
 
@@ -281,10 +283,12 @@ const http = require('node:http');
 const fs = require('node:fs');
 const { pipeline } = require('node:stream');
 
-const request = http.get({ host: 'example.com',
-                           path: '/',
-                           port: 80,
-                           headers: { 'Accept-Encoding': 'br,gzip,deflate,zstd' } });
+const request = http.get({
+  host: 'example.com',
+  path: '/',
+  port: 80,
+  headers: { 'Accept-Encoding': 'br,gzip,deflate,zstd' },
+});
 request.on('response', (response) => {
   const output = fs.createWriteStream('example.com_index.html');
 

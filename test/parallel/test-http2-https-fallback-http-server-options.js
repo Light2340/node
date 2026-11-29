@@ -49,7 +49,8 @@ class MyServerResponse extends http.ServerResponse {
   const server = http2.createSecureServer(
     {
       cert,
-      key, allowHTTP1: true,
+      key,
+      allowHTTP1: true,
       http1Options: {
         IncomingMessage: MyIncomingMessage,
         ServerResponse: MyServerResponse,

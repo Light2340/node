@@ -32,15 +32,13 @@ async function waitForInitialSetup(session) {
 // message loop enables the hook inline, so the response is a real barrier.
 async function enableAsyncStackTraces(session) {
   console.error('[test]', 'Enabling async stack traces');
-  await session.send({ 'method': 'Debugger.setAsyncCallStackDepth',
-                       'params': { 'maxDepth': 10 } });
+  await session.send({ 'method': 'Debugger.setAsyncCallStackDepth', 'params': { 'maxDepth': 10 } });
 }
 
 async function setupTimeoutForStackTrace(session) {
   console.error('[test]', 'Setting up timeout for async stack trace');
   await session.send([
-    { 'method': 'Runtime.evaluate',
-      'params': { expression: 'setupTimeoutWithBreak()' } },
+    { 'method': 'Runtime.evaluate', 'params': { expression: 'setupTimeoutWithBreak()' } },
     { 'method': 'Debugger.resume' },
   ]);
 }
@@ -61,8 +59,7 @@ async function runTests() {
   await session.send([
     { 'method': 'Runtime.enable' },
     { 'method': 'Debugger.enable' },
-    { 'method': 'Debugger.setBlackboxPatterns',
-      'params': { 'patterns': [] } },
+    { 'method': 'Debugger.setBlackboxPatterns', 'params': { 'patterns': [] } },
   ]);
 
   await waitForInitialSetup(session);

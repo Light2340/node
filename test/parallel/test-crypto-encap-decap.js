@@ -16,10 +16,8 @@ const { promisify } = require('util');
 const isBoringSSL = commonIsBoringSSL;
 const isFips = hasFIPS(3);
 
-assert.throws(() => crypto.encapsulate(), { code: 'ERR_INVALID_ARG_TYPE',
-                                            message: /The "key" argument must be of type/ });
-assert.throws(() => crypto.decapsulate(), { code: 'ERR_INVALID_ARG_TYPE',
-                                            message: /The "key" argument must be of type/ });
+assert.throws(() => crypto.encapsulate(), { code: 'ERR_INVALID_ARG_TYPE', message: /The "key" argument must be of type/ });
+assert.throws(() => crypto.decapsulate(), { code: 'ERR_INVALID_ARG_TYPE', message: /The "key" argument must be of type/ });
 
 const keys = {
   'rsa': {
@@ -107,7 +105,12 @@ const keys = {
 };
 
 for (const [name, {
-  supported, publicKey, privateKey, sharedSecretLength, ciphertextLength, raw,
+  supported,
+  publicKey,
+  privateKey,
+  sharedSecretLength,
+  ciphertextLength,
+  raw,
 }] of Object.entries(keys)) {
   if (!supported) {
     assert.throws(() => crypto.encapsulate(publicKey),

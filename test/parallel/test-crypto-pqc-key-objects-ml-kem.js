@@ -68,7 +68,9 @@ for (const [asymmetricKeyType, pubLen] of [
     assert(Buffer.isBuffer(rawPub));
     assert.strictEqual(rawPub.byteLength, pubLen);
     const importedPub = createPublicKey({
-      key: rawPub, format: 'raw-public', asymmetricKeyType,
+      key: rawPub,
+      format: 'raw-public',
+      asymmetricKeyType,
     });
     assert.strictEqual(importedPub.equals(key), true);
   }
@@ -90,7 +92,9 @@ for (const [asymmetricKeyType, pubLen] of [
       assert(Buffer.isBuffer(rawSeed));
       assert.strictEqual(rawSeed.byteLength, 64);
       const importedPriv = createPrivateKey({
-        key: rawSeed, format: 'raw-seed', asymmetricKeyType,
+        key: rawSeed,
+        format: 'raw-seed',
+        asymmetricKeyType,
       });
       assert.strictEqual(importedPriv.equals(key), true);
     } else {

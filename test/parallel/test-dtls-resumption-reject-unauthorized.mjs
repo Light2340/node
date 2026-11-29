@@ -59,7 +59,8 @@ const serverOptions = { cert, key, host: '127.0.0.1', port: 0 };
   // Same host, so the identity binding permits the blob; the difference is
   // that this caller asked for a verified peer.
   const second = connect('127.0.0.1', server.address.port, {
-    rejectUnauthorized: true, session: ticket,
+    rejectUnauthorized: true,
+    session: ticket,
   });
 
   await assert.rejects(second.opened, {
@@ -79,7 +80,9 @@ const serverOptions = { cert, key, host: '127.0.0.1', port: 0 };
   const server = listen(mustCall(2), serverOptions);
 
   const first = connect('127.0.0.1', server.address.port, {
-    ca, servername: 'agent1', rejectUnauthorized: true,
+    ca,
+    servername: 'agent1',
+    rejectUnauthorized: true,
   });
   await first.opened;
   assert.strictEqual(first.authorized, true);
@@ -88,7 +91,10 @@ const serverOptions = { cert, key, host: '127.0.0.1', port: 0 };
   await first.close();
 
   const second = connect('127.0.0.1', server.address.port, {
-    ca, servername: 'agent1', rejectUnauthorized: true, session: ticket,
+    ca,
+    servername: 'agent1',
+    rejectUnauthorized: true,
+    session: ticket,
   });
   await second.opened;
 
@@ -115,7 +121,8 @@ const serverOptions = { cert, key, host: '127.0.0.1', port: 0 };
   await first.close();
 
   const second = connect('127.0.0.1', server.address.port, {
-    rejectUnauthorized: false, session: ticket,
+    rejectUnauthorized: false,
+    session: ticket,
   });
   await second.opened;
 

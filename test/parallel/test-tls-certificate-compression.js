@@ -20,7 +20,9 @@ const fixtureCert = fixtures.readKey('agent1-cert.pem');
 {
   // Empty array is valid (means disabled, same as undefined)
   tls.createSecureContext({
-    key: fixtureKey, cert: fixtureCert, certificateCompression: [],
+    key: fixtureKey,
+    cert: fixtureCert,
+    certificateCompression: [],
   });
 
   // Non-array should throw
@@ -49,13 +51,16 @@ const fixtureCert = fixtures.readKey('agent1-cert.pem');
   // Valid single algorithms should not throw
   for (const algo of supportedAlgs) {
     tls.createSecureContext({
-      key: fixtureKey, cert: fixtureCert, certificateCompression: [algo],
+      key: fixtureKey,
+      cert: fixtureCert,
+      certificateCompression: [algo],
     });
   }
 
   // Valid multiple algorithms should not throw
   tls.createSecureContext({
-    key: fixtureKey, cert: fixtureCert,
+    key: fixtureKey,
+    cert: fixtureCert,
     certificateCompression: supportedAlgs,
   });
 
@@ -65,7 +70,8 @@ const fixtureCert = fixtures.readKey('agent1-cert.pem');
   // Protocol range that excludes TLSv1.3 should throw - RFC 8879 is 1.3-only.
   assert.throws(
     () => tls.createSecureContext({
-      key: fixtureKey, cert: fixtureCert,
+      key: fixtureKey,
+      cert: fixtureCert,
       maxVersion: 'TLSv1.2',
       certificateCompression: [supportedAlgs[0]],
     }),
@@ -127,7 +133,8 @@ const fixtureCert = fixtures.readKey('agent1-cert.pem');
   );
 
   const server = tls.createServer({
-    key: fixtureKey, cert: bigChain,
+    key: fixtureKey,
+    cert: bigChain,
     minVersion: 'TLSv1.3',
     certificateCompression: [supportedAlgs[0]],
   }, common.mustNotCall());
@@ -230,7 +237,8 @@ const fixtureCert = fixtures.readKey('agent1-cert.pem');
     const sniCalled = common.mustCall((hostname, cb) => {
       if (hostname === 'compressed.example.com') {
         const ctx = tls.createSecureContext({
-          key, cert,
+          key,
+          cert,
           certificateCompression: [supportedAlgs[0]],
         });
         cb(null, ctx);
@@ -241,7 +249,8 @@ const fixtureCert = fixtures.readKey('agent1-cert.pem');
 
     const sniBytes = await measureHandshakeBytes(
       {
-        key: fixtureKey, cert: fixtureCert,
+        key: fixtureKey,
+        cert: fixtureCert,
         minVersion: 'TLSv1.3',
         SNICallback: sniCalled,
       },

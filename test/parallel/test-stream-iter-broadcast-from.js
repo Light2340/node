@@ -213,7 +213,8 @@ async function testBroadcastFromSyncSourceDropNewest() {
     for (let i = 0; i < 8; i++) yield [Uint8Array.of(i)];
   }
   const { broadcast: bc } = Broadcast.from(source(), {
-    budget: 2, backpressure: 'drop-newest',
+    budget: 2,
+    backpressure: 'drop-newest',
   });
   const values = [];
   for await (const batch of bc.push()) values.push(...batch.map((c) => c[0]));

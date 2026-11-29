@@ -66,9 +66,7 @@ assert.throws(() => {
 }, { code: 'TEST_ERROR_1' });
 assert.throws(() => {
   throw new errors.codes.TEST_ERROR_1.TypeError('a');
-}, { code: 'TEST_ERROR_1',
-     name: 'TypeError',
-     message: /^Error for testing/ });
+}, { code: 'TEST_ERROR_1', name: 'TypeError', message: /^Error for testing/ });
 assert.throws(() => {
   throw new errors.codes.TEST_ERROR_1.TypeError('a');
 }, { code: 'TEST_ERROR_1', name: 'TypeError' });

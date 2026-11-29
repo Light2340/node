@@ -65,8 +65,7 @@ const certFixture = {
 {
   const testData = 'Hello, World!\n';
   const server = https.createServer(
-    { maxHeaderSize: http.maxHeaderSize * 4,
-      ...certFixture },
+    { maxHeaderSize: http.maxHeaderSize * 4, ...certFixture },
     common.mustCall((req, res) => {
       res.statusCode = 200;
       res.setHeader('Content-Type', 'text/plain');

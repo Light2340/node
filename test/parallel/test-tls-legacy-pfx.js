@@ -13,7 +13,9 @@ if (isBoringSSL) {
 const fixtures = require('../common/fixtures');
 
 const {
-  assert, connect, keys
+  assert,
+  connect,
+  keys
 } = require(fixtures.path('tls-connect'));
 
 const legacyPfx = fixtures.readKey('legacy.pfx');

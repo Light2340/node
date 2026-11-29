@@ -97,7 +97,8 @@ function main({ input, context, n }) {
     case 'private-der-sec1-bytes':
       key = {
         key: crypto.createPrivateKey(fs.readFileSync(path.join(fixtureDir, 'ec_p256_private.pem'))),
-        format: 'der', type: 'sec1',
+        format: 'der',
+        type: 'sec1',
       };
       break;
     case 'raw-public-ec-buffer':
@@ -159,10 +160,14 @@ function main({ input, context, n }) {
         Buffer.from(key.passphrase);
     key = {
       key: Buffer.from(privateKey.export({
-        format: 'pem', type: 'pkcs8',
+        format: 'pem',
+        type: 'pkcs8',
         ...(bytes === undefined ? {} : { cipher: 'aes-256-cbc', passphrase: bytes }),
       })),
-      format: 'pem', type: 'pkcs8', passphrase: key.passphrase, encoding: key.encoding,
+      format: 'pem',
+      type: 'pkcs8',
+      passphrase: key.passphrase,
+      encoding: key.encoding,
     };
   } else if (key.key instanceof crypto.KeyObject && key.format !== undefined) {
     const bytes = Buffer.from(key.key.export({ format: key.format, type: key.type }));

@@ -31,7 +31,9 @@ const server = http.createServer(common.mustCall((req, res) => {
   // First request. This is useless except for adding a socket to the
   // agent’s pool for reuse.
   const r1 = http.request({
-    agent, port, method: 'POST'
+    agent,
+    port,
+    method: 'POST'
   }, common.mustCall((res) => {
     // Remember which socket we used.
     const socket = res.socket;
@@ -52,7 +54,10 @@ const server = http.createServer(common.mustCall((req, res) => {
         // (hence the Content-Length header) and call .end() after the
         // response header has already been received.
         const r2 = http.request({
-          agent, port, method: 'POST', headers: {
+          agent,
+          port,
+          method: 'POST',
+          headers: {
             'Content-Length': payload.length
           }
         }, common.mustCall((res) => {

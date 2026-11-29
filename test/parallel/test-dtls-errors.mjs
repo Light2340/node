@@ -33,17 +33,23 @@ const mismatchedKey = fixtures.readKey('agent2-key.pem').toString();
 
 // A malformed certificate PEM is rejected.
 assert.throws(() => listen(mustNotCall(), {
-  cert: 'not a certificate', key, port: 0,
+  cert: 'not a certificate',
+  key,
+  port: 0,
 }), { code: 'ERR_OSSL_PEM_NO_START_LINE' });
 
 // A malformed private key PEM is rejected.
 assert.throws(() => listen(mustNotCall(), {
-  cert, key: 'not a key', port: 0,
+  cert,
+  key: 'not a key',
+  port: 0,
 }), { code: 'ERR_OSSL_UNSUPPORTED' });
 
 // A private key that does not match the certificate is rejected.
 assert.throws(() => listen(mustNotCall(), {
-  cert, key: mismatchedKey, port: 0,
+  cert,
+  key: mismatchedKey,
+  port: 0,
 }), { code: 'ERR_OSSL_X509_KEY_VALUES_MISMATCH' });
 
 // Binding the same endpoint twice fails.

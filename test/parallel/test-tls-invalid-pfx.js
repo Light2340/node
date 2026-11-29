@@ -5,7 +5,9 @@ if (!common.hasCrypto)
 const fixtures = require('../common/fixtures');
 
 const {
-  assert, connect, keys
+  assert,
+  connect,
+  keys
 } = require(fixtures.path('tls-connect'));
 const { hasFIPS } = require('../common/crypto');
 

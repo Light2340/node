@@ -41,13 +41,17 @@ const WRONG = Buffer.from('fedcba9876543210');
 // (RFC 6347 section 4.1.2.1). Neither peer is ever told, and both retransmit.
 function stall(endpoint, options = {}) {
   return connect(HOST, endpoint.address.port, {
-    psk: { identity: 'device', key: WRONG }, ...options,
+    psk: { identity: 'device', key: WRONG },
+    ...options,
   });
 }
 
 function serve(options = {}) {
   return listen(() => {}, {
-    psk: { 'device': KEY }, host: HOST, port: 0, ...options,
+    psk: { 'device': KEY },
+    host: HOST,
+    port: 0,
+    ...options,
   });
 }
 
@@ -120,7 +124,8 @@ function serve(options = {}) {
   const endpoint = serve({ handshakeTimeout: 300 });
 
   const client = connect(HOST, endpoint.address.port, {
-    psk: { identity: 'device', key: KEY }, handshakeTimeout: 300,
+    psk: { identity: 'device', key: KEY },
+    handshakeTimeout: 300,
   });
   await client.opened;
 
@@ -180,7 +185,10 @@ function serve(options = {}) {
 // through the state machine but the same session lifecycle.
 {
   const endpoint = listen(() => {}, {
-    psk: { 'device': KEY }, host: HOST, port: 0, handshakeTimeout: 5000,
+    psk: { 'device': KEY },
+    host: HOST,
+    port: 0,
+    handshakeTimeout: 5000,
   });
 
   const first = connect(HOST, endpoint.address.port, {
@@ -206,7 +214,10 @@ function serve(options = {}) {
 {
   for (const value of [-1, 1.5, 'soon', null, {}]) {
     assert.throws(() => listen(() => {}, {
-      psk: { 'device': KEY }, host: HOST, port: 0, handshakeTimeout: value,
+      psk: { 'device': KEY },
+      host: HOST,
+      port: 0,
+      handshakeTimeout: value,
     }), { code: /^ERR_(INVALID_ARG_TYPE|OUT_OF_RANGE)$/ });
   }
 }

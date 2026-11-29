@@ -50,7 +50,9 @@ assert.throws(
   const name = 'b'.repeat(255);
   const endpoint = listen(() => {}, { ...base, alpn: [name] });
   const client = connect('127.0.0.1', endpoint.address.port, {
-    servername: 'agent1', ca: [ca], alpn: [name],
+    servername: 'agent1',
+    ca: [ca],
+    alpn: [name],
   });
   await client.opened;
   assert.strictEqual(client.alpnProtocol, name);
@@ -70,10 +72,13 @@ assert.throws(
 // A well-formed buffer still works, so the walk is not rejecting everything.
 {
   const endpoint = listen(() => {}, {
-    ...base, alpn: Buffer.from([2, 0x68, 0x32]),
+    ...base,
+    alpn: Buffer.from([2, 0x68, 0x32]),
   });
   const client = connect('127.0.0.1', endpoint.address.port, {
-    servername: 'agent1', ca: [ca], alpn: ['h2'],
+    servername: 'agent1',
+    ca: [ca],
+    alpn: ['h2'],
   });
   await client.opened;
   assert.strictEqual(client.alpnProtocol, 'h2');

@@ -28,12 +28,16 @@ const ca = fixtures.readKey('ca1-cert.pem');
 // An explicit context is accepted and does not disturb the handshake.
 {
   const endpoint = listen(() => {}, {
-    cert, key, host: '127.0.0.1', port: 0,
+    cert,
+    key,
+    host: '127.0.0.1',
+    port: 0,
     sessionIdContext: 'a'.repeat(32),
   });
 
   const client = connect('127.0.0.1', endpoint.address.port, {
-    servername: 'agent1', ca: [ca],
+    servername: 'agent1',
+    ca: [ca],
   });
   await client.opened;
   assert.strictEqual(endpoint.stats.serverSessions, 1n);
@@ -45,11 +49,15 @@ const ca = fixtures.readKey('ca1-cert.pem');
 // The default is applied when none is given, and handshakes still work.
 {
   const endpoint = listen(() => {}, {
-    cert, key, host: '127.0.0.1', port: 0,
+    cert,
+    key,
+    host: '127.0.0.1',
+    port: 0,
   });
 
   const client = connect('127.0.0.1', endpoint.address.port, {
-    servername: 'agent1', ca: [ca],
+    servername: 'agent1',
+    ca: [ca],
   });
   await client.opened;
   assert.strictEqual(endpoint.stats.serverSessions, 1n);
@@ -64,7 +72,10 @@ const ca = fixtures.readKey('ca1-cert.pem');
 {
   assert.throws(
     () => listen(() => {}, {
-      cert, key, host: '127.0.0.1', port: 0,
+      cert,
+      key,
+      host: '127.0.0.1',
+      port: 0,
       sessionIdContext: 'x'.repeat(33),
     }),
     { code: 'ERR_OUT_OF_RANGE' });

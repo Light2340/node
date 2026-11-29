@@ -28,9 +28,11 @@ const fixtures = require('../common/fixtures');
 const assert = require('assert');
 const tls = require('tls');
 
-const options = { key: fixtures.readKey('rsa_private.pem'),
-                  cert: fixtures.readKey('rsa_cert.crt'),
-                  ca: [ fixtures.readKey('rsa_ca.crt') ] };
+const options = {
+  key: fixtures.readKey('rsa_private.pem'),
+  cert: fixtures.readKey('rsa_cert.crt'),
+  ca: [ fixtures.readKey('rsa_ca.crt') ]
+};
 
 const server = tls.createServer(options, onconnection);
 let gotChunk = false;

@@ -53,12 +53,7 @@ async function testSmallOrderVerify({ name, publicKey, signature, data }) {
     false);
 }
 
-async function testVerify({ name,
-                            context,
-                            publicKeyBuffer,
-                            privateKeyBuffer,
-                            signature,
-                            data }) {
+async function testVerify({ name, context, publicKeyBuffer, privateKeyBuffer, signature, data }) {
   const [
     publicKey,
     noVerifyPublicKey,
@@ -185,12 +180,7 @@ async function testVerify({ name,
   }
 }
 
-async function testSign({ name,
-                          context,
-                          publicKeyBuffer,
-                          privateKeyBuffer,
-                          signature,
-                          data }) {
+async function testSign({ name, context, publicKeyBuffer, privateKeyBuffer, signature, data }) {
   const [
     publicKey,
     privateKey,

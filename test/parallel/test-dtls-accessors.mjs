@@ -4,7 +4,11 @@
 // what is set and the connection lifecycle.
 
 import {
-  hasCrypto, skip, mustCall, mustNotCall, mustCallAtLeast,
+  hasCrypto,
+  skip,
+  mustCall,
+  mustNotCall,
+  mustCallAtLeast,
 } from '../common/index.mjs';
 import assert from 'node:assert';
 import * as fixtures from '../common/fixtures.mjs';

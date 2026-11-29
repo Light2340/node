@@ -11,11 +11,7 @@ async function spawnRunner({ execArgv, expectedPort, expectedHost, expectedIniti
   const { code, signal } = await common.spawnPromisified(
     process.execPath,
     ['--expose-internals', '--no-warnings', ...execArgv, fixtures.path('test-runner/run_inspect.js')], {
-      env: { ...process.env,
-             expectedPort,
-             inspectPort,
-             expectedHost,
-             expectedInitialPort },
+      env: { ...process.env, expectedPort, inspectPort, expectedHost, expectedInitialPort },
     });
   assert.strictEqual(code, 0);
   assert.strictEqual(signal, null);
@@ -58,14 +54,16 @@ port = debuggerPort + offset++ * 5;
 
 await spawnRunner({
   execArgv: [`--inspect=0.0.0.0:${port}`],
-  expectedPort: port + 1, expectedHost: '0.0.0.0',
+  expectedPort: port + 1,
+  expectedHost: '0.0.0.0',
 });
 
 port = debuggerPort + offset++ * 5;
 
 await spawnRunner({
   execArgv: [`--inspect=127.0.0.1:${port}`],
-  expectedPort: port + 1, expectedHost: '127.0.0.1',
+  expectedPort: port + 1,
+  expectedHost: '127.0.0.1',
 });
 
 if (common.hasIPv6) {
@@ -73,14 +71,16 @@ if (common.hasIPv6) {
 
   await spawnRunner({
     execArgv: [`--inspect=[::]:${port}`],
-    expectedPort: port + 1, expectedHost: '::',
+    expectedPort: port + 1,
+    expectedHost: '::',
   });
 
   port = debuggerPort + offset++ * 5;
 
   await spawnRunner({
     execArgv: [`--inspect=[::1]:${port}`],
-    expectedPort: port + 1, expectedHost: '::1',
+    expectedPort: port + 1,
+    expectedHost: '::1',
   });
 }
 

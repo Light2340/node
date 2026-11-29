@@ -158,7 +158,10 @@ await endpoint.close();
 // and stopped moving, and isConnected went on saying they were live.
 {
   const server = listen(() => {}, {
-    cert: serverCert, key: serverKey, host: '127.0.0.1', port: 0,
+    cert: serverCert,
+    key: serverKey,
+    host: '127.0.0.1',
+    port: 0,
   });
   const client = connect('127.0.0.1', server.address.port, {
     rejectUnauthorized: false,
@@ -185,7 +188,10 @@ await endpoint.close();
 // destroy() reaches them too, not only the graceful path.
 {
   const server = listen(() => {}, {
-    cert: serverCert, key: serverKey, host: '127.0.0.1', port: 0,
+    cert: serverCert,
+    key: serverKey,
+    host: '127.0.0.1',
+    port: 0,
   });
   const client = connect('127.0.0.1', server.address.port, {
     rejectUnauthorized: false,

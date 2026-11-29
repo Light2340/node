@@ -41,7 +41,9 @@ async function handshake(serverOptions, clientOptions) {
   }, { cert, key, host: '127.0.0.1', port: 0, ...serverOptions });
 
   const client = connect('127.0.0.1', server.address.port, {
-    servername: 'agent1', ca: [ca1], ...clientOptions,
+    servername: 'agent1',
+    ca: [ca1],
+    ...clientOptions,
   });
 
   let result;
@@ -136,6 +138,10 @@ assert.deepStrictEqual(
 
 assert.throws(
   () => listen(mustNotCall(), {
-    cert, key, host: '127.0.0.1', port: 0, requestCert: 'yes',
+    cert,
+    key,
+    host: '127.0.0.1',
+    port: 0,
+    requestCert: 'yes',
   }),
   { code: 'ERR_INVALID_ARG_TYPE' });

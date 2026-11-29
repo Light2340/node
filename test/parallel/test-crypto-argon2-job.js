@@ -31,12 +31,9 @@ const empty = Buffer.alloc(0);
 
 // Parameters that OpenSSL's Argon2 KDF rejects.
 const badParams = [
-  { lanes: 0, keylen: 32, memcost: 16, iter: 1,
-    code: 'ERR_OSSL_INVALID_THREAD_POOL_SIZE', reason: /invalid thread pool size/ },
-  { lanes: 1, keylen: 32, memcost: 0, iter: 1,
-    code: 'ERR_OSSL_INVALID_MEMORY_SIZE', reason: /invalid memory size/ },
-  { lanes: 1, keylen: 32, memcost: 16, iter: 0,
-    code: 'ERR_OSSL_INVALID_ITERATION_COUNT', reason: /invalid iteration count/ },
+  { lanes: 0, keylen: 32, memcost: 16, iter: 1, code: 'ERR_OSSL_INVALID_THREAD_POOL_SIZE', reason: /invalid thread pool size/ },
+  { lanes: 1, keylen: 32, memcost: 0, iter: 1, code: 'ERR_OSSL_INVALID_MEMORY_SIZE', reason: /invalid memory size/ },
+  { lanes: 1, keylen: 32, memcost: 16, iter: 0, code: 'ERR_OSSL_INVALID_ITERATION_COUNT', reason: /invalid iteration count/ },
 ];
 
 function assertError(err, { code, reason }) {

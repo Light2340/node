@@ -176,16 +176,39 @@ http2.getPackedSettings({ enablePush: false });
 
   assert.throws(() => {
     http2.getPackedSettings({
-      customSettings: { '11': 11, '12': 12, '13': 13, '14': 14, '15': 15, '16': 16,
-                        '17': 17, '18': 18, '19': 19, '20': 20, '21': 21 }
+      customSettings: {
+        '11': 11,
+        '12': 12,
+        '13': 13,
+        '14': 14,
+        '15': 15,
+        '16': 16,
+        '17': 17,
+        '18': 18,
+        '19': 19,
+        '20': 20,
+        '21': 21
+      }
     });
   }, {
     code: 'ERR_HTTP2_TOO_MANY_CUSTOM_SETTINGS'
   });
   assert.throws(() => {
     http2.getPackedSettings({
-      customSettings: { '11': 11, '12': 12, '13': 13, '14': 14, '15': 15, '16': 16,
-                        '17': 17, '18': 18, '19': 19, '20': 20, '21': 21, '22': 22 }
+      customSettings: {
+        '11': 11,
+        '12': 12,
+        '13': 13,
+        '14': 14,
+        '15': 15,
+        '16': 16,
+        '17': 17,
+        '18': 18,
+        '19': 19,
+        '20': 20,
+        '21': 21,
+        '22': 22
+      }
     });
   }, {
     code: 'ERR_HTTP2_TOO_MANY_CUSTOM_SETTINGS'
@@ -290,7 +313,7 @@ http2.getPackedSettings({ enablePush: false });
     code: 'ERR_INVALID_ARG_TYPE',
     name: 'TypeError',
     message:
-        'The "buf" argument must be an instance of Buffer or TypedArray.' +
+      'The "buf" argument must be an instance of Buffer or TypedArray.' +
         common.invalidArgTypeHelper(packed)
   });
 }

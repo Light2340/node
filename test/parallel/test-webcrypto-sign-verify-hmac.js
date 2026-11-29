@@ -12,10 +12,7 @@ const { subtle } = globalThis.crypto;
 
 const vectors = require('../fixtures/crypto/hmac')();
 
-async function testVerify({ hash,
-                            keyBuffer,
-                            signature,
-                            plaintext }) {
+async function testVerify({ hash, keyBuffer, signature, plaintext }) {
   const name = 'HMAC';
   const [
     key,
@@ -103,10 +100,7 @@ async function testVerify({ hash,
   }
 }
 
-async function testSign({ hash,
-                          keyBuffer,
-                          signature,
-                          plaintext }) {
+async function testSign({ hash, keyBuffer, signature, plaintext }) {
   const name = 'HMAC';
   const [
     key,

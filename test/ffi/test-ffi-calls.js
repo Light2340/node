@@ -31,7 +31,8 @@ test('ffi function pointers are independent callables with library guards', () =
     assert.throws(() => first(1, 2, 3), { code: 'ERR_INVALID_ARG_VALUE' });
     assert.throws(() => first(1, 2n), { code: 'ERR_INVALID_ARG_VALUE' });
     const different = lib.toFunction(address, {
-      arguments: ['f64'], return: 'f64',
+      arguments: ['f64'],
+      return: 'f64',
     });
     assert.notStrictEqual(different, first);
     lib.close();
@@ -54,7 +55,8 @@ test('ffi calls function pointers returned by C and stored in vtables', () => {
   });
   try {
     const increment = lib.toFunction(functions.get_function_pointer(), {
-      arguments: ['i32'], return: 'i32',
+      arguments: ['i32'],
+      return: 'i32',
     });
     assert.strictEqual(increment(41), 42);
     const readPointer = functions.get_pointer_size() === 8 ?
@@ -62,7 +64,8 @@ test('ffi calls function pointers returned by C and stored in vtables', () => {
     const object = functions.get_pointer_test_object();
     const vtable = readPointer(object);
     const method = lib.toFunction(readPointer(vtable), {
-      arguments: ['pointer', 'i32'], return: 'i32',
+      arguments: ['pointer', 'i32'],
+      return: 'i32',
     });
     assert.strictEqual(method(object, 2), 42);
     lib.close();
@@ -88,7 +91,8 @@ test('ffi function pointers reuse scalar, buffer and string conversions', () => 
       assert.strictEqual(fn(...values), expected);
     }
     const identity = lib.toFunction(lib.getSymbol('identity_pointer'), {
-      arguments: ['pointer'], return: 'pointer',
+      arguments: ['pointer'],
+      return: 'pointer',
     });
     const buffer = Buffer.from([1, 2, 3]);
     assert.strictEqual(identity(buffer), ffi.getRawPointer(buffer));
@@ -97,7 +101,8 @@ test('ffi function pointers reuse scalar, buffer and string conversions', () => 
     assert.strictEqual(identity(null), 0n);
     assert.strictEqual(identity(undefined), 0n);
     const lengths = lib.toFunction(lib.getSymbol('pointer_string_lengths'), {
-      arguments: ['string', 'string'], return: 'u64',
+      arguments: ['string', 'string'],
+      return: 'u64',
     });
     assert.throws(() => lengths('first\0', 'second'), { code: 'ERR_INVALID_ARG_VALUE' });
     assert.strictEqual(lengths('first', 'second'), 11n);
@@ -118,7 +123,8 @@ test('ffi function pointers reject invalid addresses and signatures', () => {
       });
     }
     const pointerSize = lib.getFunction('get_pointer_size', {
-      arguments: [], return: 'u32',
+      arguments: [],
+      return: 'u32',
     })();
     for (const value of [0n, -1n, 2n ** BigInt(pointerSize * 8), 2n ** 64n]) {
       assert.throws(() => lib.toFunction(value, signature), {
@@ -167,7 +173,8 @@ test('ffi function pointer signature getters preserve errors and closure', () =>
 test('ffi function pointer guards survive optimized JavaScript call sites', () => {
   const { lib } = ffi.dlopen(libraryPath);
   const fn = lib.toFunction(lib.getSymbol('add_i32'), {
-    arguments: ['i32', 'i32'], return: 'i32',
+    arguments: ['i32', 'i32'],
+    return: 'i32',
   });
   function call(first, second) {
     return fn(first, second);

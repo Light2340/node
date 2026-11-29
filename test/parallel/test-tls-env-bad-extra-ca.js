@@ -42,5 +42,5 @@ fork(__filename, opts)
     }
   }))
   .stderr.setEncoding('utf8').on('data', function(str) {
-    stderr += str;
-  });
+  stderr += str;
+});

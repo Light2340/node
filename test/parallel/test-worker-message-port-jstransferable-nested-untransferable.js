@@ -3,7 +3,9 @@
 const common = require('../common');
 const assert = require('assert');
 const {
-  markTransferMode, kTransfer, kTransferList
+  markTransferMode,
+  kTransfer,
+  kTransferList
 } = require('internal/worker/js_transferable');
 const { MessageChannel } = require('worker_threads');
 

@@ -58,7 +58,11 @@ async function waitForSessionCount(server, expected) {
 
 {
   const server = listen(() => {}, {
-    cert, key, host: '127.0.0.1', port: 0, maxSessions: 2,
+    cert,
+    key,
+    host: '127.0.0.1',
+    port: 0,
+    maxSessions: 2,
   });
   const { port } = server.address;
 
@@ -99,8 +103,12 @@ async function waitForSessionCount(server, expected) {
 // though the overall cap is far higher.
 {
   const server = listen(() => {}, {
-    cert, key, host: '127.0.0.1', port: 0,
-    maxSessions: 100, maxSessionsPerHost: 1,
+    cert,
+    key,
+    host: '127.0.0.1',
+    port: 0,
+    maxSessions: 100,
+    maxSessionsPerHost: 1,
   });
   const { port } = server.address;
 
@@ -131,7 +139,11 @@ async function waitForSessionCount(server, expected) {
 for (const bad of [-1, 1.5, '10']) {
   assert.throws(
     () => listen(() => {}, {
-      cert, key, host: '127.0.0.1', port: 0, maxSessions: bad,
+      cert,
+      key,
+      host: '127.0.0.1',
+      port: 0,
+      maxSessions: bad,
     }),
     { code: /^ERR_(OUT_OF_RANGE|INVALID_ARG_TYPE)$/ });
 }

@@ -46,11 +46,7 @@ events.push({ type: 'scheduled' });
 process.on('exit', () => {
   assert.deepStrictEqual(events, [
     { type: 'start' },
-    { type: 'init',
-      id: testId,
-      provider: 'TestResource',
-      triggerAsyncId: initAsyncId,
-      resource },
+    { type: 'init', id: testId, provider: 'TestResource', triggerAsyncId: initAsyncId, resource },
     { type: 'scheduled' },
     { type: 'before', id: testId },
     { type: 'complete' },

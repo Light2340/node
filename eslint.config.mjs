@@ -361,8 +361,14 @@ export default [
       '@stylistic/js/no-tabs': 'error',
       '@stylistic/js/no-trailing-spaces': 'error',
       '@stylistic/js/no-whitespace-before-property': 'error',
-      '@stylistic/js/object-curly-newline': 'error',
-      '@stylistic/js/object-curly-spacing': ['error', 'always'],
+      '@stylistic/js/list-style': ['error', {
+        singleLine: { spacing: 'always' },
+        overrides: {
+          '()': 'off',
+          '[]': 'off',
+          '<>': 'off',
+        },
+      }],
       '@stylistic/js/one-var-declaration-per-line': 'error',
       '@stylistic/js/operator-linebreak': ['error', 'after'],
       '@stylistic/js/padding-line-between-statements': [

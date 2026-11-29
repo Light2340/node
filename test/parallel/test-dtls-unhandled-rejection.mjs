@@ -24,7 +24,10 @@ const key = fixtures.readKey('agent1-key.pem').toString();
 const ca = fixtures.readKey('ca1-cert.pem').toString();
 
 const server = listen(mustCall(), {
-  cert, key, port: 0, host: '127.0.0.1',
+  cert,
+  key,
+  port: 0,
+  host: '127.0.0.1',
 });
 
 const errored = Promise.withResolvers();

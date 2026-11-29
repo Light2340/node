@@ -62,7 +62,8 @@ for (const [namedCurve, crv, width, orderHex] of curves) {
     { ...generator, d: other.d },
     { ...generator, x: other.x, y: other.y },
     ...[0n, order, order + 1n].map((scalar) => ({
-      ...generator, d: encode(scalar).toString('base64url'),
+      ...generator,
+      d: encode(scalar).toString('base64url'),
     })),
     { ...generator, d: '' },
     {

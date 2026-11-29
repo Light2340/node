@@ -9,7 +9,9 @@ const fixtures = require('../common/fixtures');
 // Test sigalgs: option for TLS.
 
 const {
-  assert, connect, keys
+  assert,
+  connect,
+  keys
 } = require(fixtures.path('tls-connect'));
 
 function test(csigalgs, ssigalgs, shared_sigalgs, cerr, serr) {

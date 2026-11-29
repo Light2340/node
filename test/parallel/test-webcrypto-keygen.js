@@ -268,7 +268,8 @@ if (hasOpenSSL(3, 5) || isBoringSSL) {
     await assert.rejects(
       subtle.generateKey(
         {
-          name, ...vectors[name].algorithm
+          name,
+          ...vectors[name].algorithm
         },
         true,
         []),
@@ -286,7 +287,8 @@ if (hasOpenSSL(3, 5) || isBoringSSL) {
       await assert.rejects(
         subtle.generateKey(
           {
-            name, ...vectors[name].algorithm
+            name,
+            ...vectors[name].algorithm
           },
           true,
           ['verify']),
@@ -302,7 +304,8 @@ if (hasOpenSSL(3, 5) || isBoringSSL) {
       await assert.rejects(
         subtle.generateKey(
           {
-            name, ...vectors[name].algorithm
+            name,
+            ...vectors[name].algorithm
           },
           true,
           [...vectors[name].usages, invalidUsage]),

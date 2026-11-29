@@ -30,18 +30,24 @@ const { subtle } = globalThis.crypto;
   assert.strictEqual(converted.algorithm.hash.name, 'SHA-256');
 
   await assert.rejects(subtle.importKey('raw', data, {
-    name: 'HMAC', hash: {},
+    name: 'HMAC',
+    hash: {},
   }, false, ['sign']), TypeError);
   const cshakeAvailable = SubtleCrypto.supports('digest', {
-    name: 'cSHAKE128', outputLength: 256,
+    name: 'cSHAKE128',
+    outputLength: 256,
   });
   await assert.rejects(subtle.importKey('raw', data, {
-    name: 'HMAC', hash: 'cSHAKE128',
+    name: 'HMAC',
+    hash: 'cSHAKE128',
   }, false, ['sign']), cshakeAvailable ? TypeError : { name: 'NotSupportedError' });
   await assert.rejects(subtle.importKey('raw', data, {
-    name: 'HMAC', hash: 'MD5', length: -1,
+    name: 'HMAC',
+    hash: 'MD5',
+    length: -1,
   }, false, ['sign']), TypeError);
   await assert.rejects(subtle.importKey('raw', data, {
-    name: 'HMAC', hash: { name: 'cSHAKE128', outputLength: 256 },
+    name: 'HMAC',
+    hash: { name: 'cSHAKE128', outputLength: 256 },
   }, false, ['sign']), { name: 'NotSupportedError' });
 })().then(common.mustCall());

@@ -112,11 +112,15 @@ const decoder = new TextDecoder();
       'default-port.example.com': { keys: [key], certs: [cert], port: 443 },
       // authoritative: false → excluded from ORIGIN frame.
       'not-authoritative.example.com': {
-        keys: [key], certs: [cert], authoritative: false,
+        keys: [key],
+        certs: [cert],
+        authoritative: false,
       },
       // authoritative: true (explicit) → included.
       'authoritative.example.com': {
-        keys: [key], certs: [cert], authoritative: true,
+        keys: [key],
+        certs: [cert],
+        authoritative: true,
       },
       // Authoritative defaults to true when omitted.
       'default-auth.example.com': { keys: [key], certs: [cert] },

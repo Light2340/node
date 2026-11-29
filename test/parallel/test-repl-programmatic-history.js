@@ -115,8 +115,7 @@ const tests = [
     ]
   },
   {
-    env: { NODE_REPL_HISTORY: historyPath,
-           NODE_REPL_HISTORY_SIZE: 1 },
+    env: { NODE_REPL_HISTORY: historyPath, NODE_REPL_HISTORY_SIZE: 1 },
     test: [UP, UP, DOWN, CLEAR],
     expected: [
       prompt,
@@ -127,8 +126,7 @@ const tests = [
     ]
   },
   {
-    env: { NODE_REPL_HISTORY: historyPathFail,
-           NODE_REPL_HISTORY_SIZE: 1 },
+    env: { NODE_REPL_HISTORY: historyPathFail, NODE_REPL_HISTORY_SIZE: 1 },
     test: [UP],
     expected: [prompt, replFailedRead, prompt, replDisabled, prompt]
   },

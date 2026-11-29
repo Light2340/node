@@ -8,10 +8,12 @@ const { open } = fs.promises;
 const path = require('path');
 const tmpdir = require('../common/tmpdir');
 const {
-  pipeTo, text,
+  pipeTo,
+  text,
 } = require('stream/iter');
 const {
-  compressGzip, decompressGzip,
+  compressGzip,
+  decompressGzip,
 } = require('zlib/iter');
 
 tmpdir.refresh();

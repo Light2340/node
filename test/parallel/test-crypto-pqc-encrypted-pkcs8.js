@@ -105,10 +105,8 @@ for (const asymmetricKeyType of algorithms) {
 // canonical key material used to derive the expected PKCS#8 bytes.
 const fixtures = require('../common/fixtures');
 const fixtureCases = [
-  { alg: 'ml-dsa-44', jwkFile: 'ml-dsa-44.json',
-    encBase: 'ml_dsa_44_private_encrypted' },
-  { alg: 'ml-kem-768', jwkFile: 'ml-kem-768.json',
-    encBase: 'ml_kem_768_private_encrypted' },
+  { alg: 'ml-dsa-44', jwkFile: 'ml-dsa-44.json', encBase: 'ml_dsa_44_private_encrypted' },
+  { alg: 'ml-kem-768', jwkFile: 'ml-kem-768.json', encBase: 'ml_kem_768_private_encrypted' },
 ];
 
 for (const { alg, jwkFile, encBase } of fixtureCases) {

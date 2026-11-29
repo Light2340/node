@@ -23,7 +23,10 @@ async function main() {
       v: 2,
       target: { host: target.host, port: target.port },
       probes: [{
-        expr: 'typeof count', target: { suffix: 'probe-attach-loop.js', line: 6 }, maxHit: 2, locations: [location],
+        expr: 'typeof count',
+        target: { suffix: 'probe-attach-loop.js', line: 6 },
+        maxHit: 2,
+        locations: [location],
       }],
       results: [hit(1), hit(2), { event: 'completed' }],
     },
@@ -37,7 +40,9 @@ async function main() {
     report: {
       v: 2,
       probes: [{
-        expr: '1', target: { suffix: 'probe-attach-loop.js', line: 10 }, locations: [{ url, line: 10, column: 1 }],
+        expr: '1',
+        target: { suffix: 'probe-attach-loop.js', line: 10 },
+        locations: [{ url, line: 10, column: 1 }],
       }],
       results: [{
         event: 'error',

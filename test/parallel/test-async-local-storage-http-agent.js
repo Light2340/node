@@ -34,7 +34,9 @@ const server = http.createServer(common.mustCall((req, res) => {
   cls.run('first', common.mustCall(() => {
     assert.strictEqual(cls.getStore(), 'first');
     const r1 = http.request({
-      agent, port, method: 'POST'
+      agent,
+      port,
+      method: 'POST'
     }, common.mustCall((res) => {
       assert.strictEqual(cls.getStore(), 'first');
       res.on('data', common.mustCallAtLeast(() => {
@@ -52,7 +54,10 @@ const server = http.createServer(common.mustCall((req, res) => {
             // (hence the Content-Length header) and call .end() after the
             // response header has already been received.
             const r2 = http.request({
-              agent, port, method: 'POST', headers: {
+              agent,
+              port,
+              method: 'POST',
+              headers: {
                 'Content-Length': payload.length
               }
             }, common.mustCall((res) => {

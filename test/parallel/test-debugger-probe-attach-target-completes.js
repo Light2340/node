@@ -27,7 +27,10 @@ async function main() {
         { expr: '1', target: { suffix: 'probe-attach-finishes.js', line: 11 } },
       ],
       results: [{
-        probe: 0, event: 'hit', hit: 1, result: { type: 'number', value: 0, description: '0' },
+        probe: 0,
+        event: 'hit',
+        hit: 1,
+        result: { type: 'number', value: 0, description: '0' },
         location: { url: fixtures.fileURL('debugger', 'probe-attach-finishes.js').href, line: 5, column: 3 },
       }, { event: 'miss', pending: [1] }],
     },

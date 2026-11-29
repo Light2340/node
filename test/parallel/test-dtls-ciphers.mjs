@@ -49,13 +49,21 @@ const CIPHER = 'ECDHE-RSA-AES128-GCM-SHA256';
 
 // Case 2: an invalid cipher list is rejected.
 assert.throws(() => listen(mustNotCall(), {
-  cert, key, port: 0, host: '127.0.0.1', ciphers: 'THIS-IS-NOT-A-CIPHER',
+  cert,
+  key,
+  port: 0,
+  host: '127.0.0.1',
+  ciphers: 'THIS-IS-NOT-A-CIPHER',
 }), { code: 'ERR_CRYPTO_OPERATION_FAILED' });
 
 // Case 3: a valid ECDH curve completes a handshake.
 {
   const server = listen(mustCall(), {
-    cert, key, port: 0, host: '127.0.0.1', ecdhCurve: 'P-256',
+    cert,
+    key,
+    port: 0,
+    host: '127.0.0.1',
+    ecdhCurve: 'P-256',
   });
 
   const client = connect('127.0.0.1', server.address.port, {
@@ -72,5 +80,9 @@ assert.throws(() => listen(mustNotCall(), {
 
 // Case 4: an invalid ECDH curve is rejected.
 assert.throws(() => listen(mustNotCall(), {
-  cert, key, port: 0, host: '127.0.0.1', ecdhCurve: 'not-a-curve',
+  cert,
+  key,
+  port: 0,
+  host: '127.0.0.1',
+  ecdhCurve: 'not-a-curve',
 }), { code: 'ERR_CRYPTO_OPERATION_FAILED' });

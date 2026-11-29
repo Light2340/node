@@ -53,8 +53,14 @@ test('serializing an entry with an invalid modified Date is rejected', async () 
 
 // -- Zip64 structures ---------------------------------------------------------
 
-function buildZip64Record({ diskNumber = 0, cdDiskNumber = 0, cdDiskRecords = 0n,
-                            cdTotalRecords = 0n, cdSize = 0n, cdOffset = 0n } = {}) {
+function buildZip64Record({
+  diskNumber = 0,
+  cdDiskNumber = 0,
+  cdDiskRecords = 0n,
+  cdTotalRecords = 0n,
+  cdSize = 0n,
+  cdOffset = 0n
+} = {}) {
   const buf = Buffer.allocUnsafe(56);
   buf.writeUInt32LE(0x06064b50, 0);
   buf.writeBigUInt64LE(44n, 4);
@@ -78,8 +84,15 @@ function buildZip64Locator({ recordDiskNumber = 0, recordOffset = 0n, totalDisks
   return buf;
 }
 
-function buildEocd({ diskNumber = 0, cdDiskNumber = 0, cdDiskRecords = 0,
-                     totalRecords = 0, cdSize = 0, cdOffset = 0, comment = Buffer.alloc(0) } = {}) {
+function buildEocd({
+  diskNumber = 0,
+  cdDiskNumber = 0,
+  cdDiskRecords = 0,
+  totalRecords = 0,
+  cdSize = 0,
+  cdOffset = 0,
+  comment = Buffer.alloc(0)
+} = {}) {
   const buf = Buffer.allocUnsafe(22 + comment.length);
   buf.writeUInt32LE(0x06054b50, 0);
   buf.writeUInt16LE(diskNumber, 4);
@@ -998,7 +1011,9 @@ test('freshly created entries expose their metadata before serialization', async
   assert.strictEqual(sym.isFile, false);
 
   const entry = await zlib.ZipEntry.create('m.txt', Buffer.from('x'), {
-    comment: 'note', mode: 0o640, modified: new Date(1700000000000),
+    comment: 'note',
+    mode: 0o640,
+    modified: new Date(1700000000000),
   });
   assert.deepStrictEqual(entry.nameBuffer, Buffer.from('m.txt'));
   assert.strictEqual(entry.comment, 'note');

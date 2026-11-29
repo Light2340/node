@@ -89,7 +89,10 @@ assert.throws(() => {
 
   for (const sessionIdContext of [1, {}, [], true]) {
     assert.throws(() => createSecureContext({
-      cert, key, isServer: true, sessionIdContext,
+      cert,
+      key,
+      isServer: true,
+      sessionIdContext,
     }), { code: 'ERR_INVALID_ARG_TYPE' },
                   `sessionIdContext: ${inspect(sessionIdContext)}`);
   }
@@ -97,17 +100,26 @@ assert.throws(() => {
   // The documented 32-byte limit was enforced only by an opaque OpenSSL
   // failure that did not mention the limit.
   assert.throws(() => createSecureContext({
-    cert, key, isServer: true, sessionIdContext: 'x'.repeat(33),
+    cert,
+    key,
+    isServer: true,
+    sessionIdContext: 'x'.repeat(33),
   }), { code: 'ERR_OUT_OF_RANGE' });
 
   // Exactly at the limit is fine.
   createSecureContext({
-    cert, key, isServer: true, sessionIdContext: 'x'.repeat(32),
+    cert,
+    key,
+    isServer: true,
+    sessionIdContext: 'x'.repeat(32),
   });
 
   // A multi-byte character counts for its bytes, not its length.
   assert.throws(() => createSecureContext({
-    cert, key, isServer: true, sessionIdContext: 'é'.repeat(17),
+    cert,
+    key,
+    isServer: true,
+    sessionIdContext: 'é'.repeat(17),
   }), { code: 'ERR_OUT_OF_RANGE' });
 
   assert.throws(() => new DTLSEndpoint(null), {
@@ -200,7 +212,10 @@ assert.throws(() => {
   for (const [name, value] of Object.entries(serverOnly)) {
     if (name === 'pskIdentityHint') continue;   // Needs psk; covered below.
     createSecureContext({
-      isServer: true, cert: pem, key: pemKey, [name]: value,
+      isServer: true,
+      cert: pem,
+      key: pemKey,
+      [name]: value,
     });
   }
 }
@@ -212,7 +227,8 @@ assert.throws(() => {
 // mentioning the option that had been set.
 {
   assert.throws(() => createSecureContext({
-    isServer: true, pskIdentityHint: 'hint',
+    isServer: true,
+    pskIdentityHint: 'hint',
   }), { code: 'ERR_INVALID_ARG_VALUE', message: /together with options\.psk/ });
 
   // With psk it is accepted.

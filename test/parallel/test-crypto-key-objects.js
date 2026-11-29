@@ -385,7 +385,8 @@ const privateDsa = fixtures.readKey('dsa_private_encrypted_1025.pem',
 }
 
 for (const info of [
-  { private: fixtures.readKey('ed25519_private.pem', 'ascii'),
+  {
+    private: fixtures.readKey('ed25519_private.pem', 'ascii'),
     public: fixtures.readKey('ed25519_public.pem', 'ascii'),
     keyType: 'ed25519',
     jwk: {
@@ -393,8 +394,10 @@ for (const info of [
       x: 'K1wIouqnuiA04b3WrMa-xKIKIpfHetNZRv3h9fBf768',
       d: 'wVK6M3SMhQh3NK-7GRrSV-BVWQx1FO5pW8hhQeu_NdA',
       kty: 'OKP'
-    } },
-  { private: fixtures.readKey('ed448_private.pem', 'ascii'),
+    }
+  },
+  {
+    private: fixtures.readKey('ed448_private.pem', 'ascii'),
     public: fixtures.readKey('ed448_public.pem', 'ascii'),
     keyType: 'ed448',
     jwk: {
@@ -404,8 +407,10 @@ for (const info of [
       d: '060Ke71sN0GpIc01nnGgMDkp0sFNQ09woVo4AM1ffax1-mjnakK0-p-S7-Xf859QewX' +
          'jcR9mxppY',
       kty: 'OKP'
-    } },
-  { private: fixtures.readKey('x25519_private.pem', 'ascii'),
+    }
+  },
+  {
+    private: fixtures.readKey('x25519_private.pem', 'ascii'),
     public: fixtures.readKey('x25519_public.pem', 'ascii'),
     keyType: 'x25519',
     jwk: {
@@ -413,8 +418,10 @@ for (const info of [
       x: 'aSb8Q-RndwfNnPeOYGYPDUN3uhAPnMLzXyfi-mqfhig',
       d: 'mL_IWm55RrALUGRfJYzw40gEYWMvtRkesP9mj8o8Omc',
       kty: 'OKP'
-    } },
-  { private: fixtures.readKey('x448_private.pem', 'ascii'),
+    }
+  },
+  {
+    private: fixtures.readKey('x448_private.pem', 'ascii'),
     public: fixtures.readKey('x448_public.pem', 'ascii'),
     keyType: 'x448',
     jwk: {
@@ -424,7 +431,8 @@ for (const info of [
       d: 'tMNtrO_q8dlY6Y4NDeSTxNQ5CACkHiPvmukidPnNIuX_EkcryLEXt_7i6j6YZMKsrWy' +
          'S0jlSYJk',
       kty: 'OKP'
-    } },
+    }
+  },
 ]) {
   const keyType = info.keyType;
   const fipsUnsupported =
@@ -497,10 +505,14 @@ for (const info of [
     assert(Buffer.isBuffer(rawPub));
 
     const privateOptions = {
-      key: rawPriv, format: 'raw-private', asymmetricKeyType: keyType,
+      key: rawPriv,
+      format: 'raw-private',
+      asymmetricKeyType: keyType,
     };
     const publicOptions = {
-      key: rawPub, format: 'raw-public', asymmetricKeyType: keyType,
+      key: rawPub,
+      format: 'raw-public',
+      asymmetricKeyType: keyType,
     };
     if (fipsUnsupported) {
       assert.throws(
@@ -571,7 +583,8 @@ for (const info of [
 }
 
 for (const info of [
-  { private: fixtures.readKey('ec_p256_private.pem', 'ascii'),
+  {
+    private: fixtures.readKey('ec_p256_private.pem', 'ascii'),
     public: fixtures.readKey('ec_p256_public.pem', 'ascii'),
     keyType: 'ec',
     namedCurve: 'prime256v1',
@@ -581,8 +594,10 @@ for (const info of [
       kty: 'EC',
       x: 'X0mMYR_uleZSIPjNztIkAS3_ud5LhNpbiIFp6fNf2Gs',
       y: 'UbJuPy2Xi0lW7UYTBxPK3yGgDu9EAKYIecjkHX5s2lI'
-    } },
-  { private: fixtures.readKey('ec_secp256k1_private.pem', 'ascii'),
+    }
+  },
+  {
+    private: fixtures.readKey('ec_secp256k1_private.pem', 'ascii'),
     public: fixtures.readKey('ec_secp256k1_public.pem', 'ascii'),
     keyType: 'ec',
     namedCurve: 'secp256k1',
@@ -592,8 +607,10 @@ for (const info of [
       kty: 'EC',
       x: 'cOzhFSpWxhalCbWNdP2H_yUkdC81C9T2deDpfxK7owA',
       y: '-A3DAZTk9IPppN-f03JydgHaFvL1fAHaoXf4SX4NXyo'
-    } },
-  { private: fixtures.readKey('ec_p384_private.pem', 'ascii'),
+    }
+  },
+  {
+    private: fixtures.readKey('ec_p384_private.pem', 'ascii'),
     public: fixtures.readKey('ec_p384_public.pem', 'ascii'),
     keyType: 'ec',
     namedCurve: 'secp384r1',
@@ -603,8 +620,10 @@ for (const info of [
       kty: 'EC',
       x: 'hON3nzGJgv-08fdHpQxgRJFZzlK-GZDGa5f3KnvM31cvvjJmsj4UeOgIdy3rDAjV',
       y: 'fidHhtecNCGCfLqmrLjDena1NSzWzWH1u_oUdMKGo5XSabxzD7-8JZxjpc8sR9cl'
-    } },
-  { private: fixtures.readKey('ec_p521_private.pem', 'ascii'),
+    }
+  },
+  {
+    private: fixtures.readKey('ec_p521_private.pem', 'ascii'),
     public: fixtures.readKey('ec_p521_public.pem', 'ascii'),
     keyType: 'ec',
     namedCurve: 'secp521r1',
@@ -617,7 +636,8 @@ for (const info of [
          'CbhMeHRavUS6P10rsTtBn',
       y: 'Ad3flexBeAfXceNzRBH128kFbOWD6W41NjwKRqqIF26vmgW_8COldGKZjFkOSEASxPB' +
          'cvA2iFJRUyQ3whC00j0Np'
-    } },
+    }
+  },
 ]) {
   const { keyType, namedCurve } = info;
   const fipsUnsupported = fips3 && namedCurve === 'secp256k1';
@@ -702,13 +722,17 @@ for (const info of [
     assert(Buffer.isBuffer(rawPub));
 
     const privateOptions = {
-      key: rawPriv, format: 'raw-private',
-      asymmetricKeyType: keyType, namedCurve,
+      key: rawPriv,
+      format: 'raw-private',
+      asymmetricKeyType: keyType,
+      namedCurve,
     };
 
     const publicOptions = {
-      key: rawPub, format: 'raw-public',
-      asymmetricKeyType: keyType, namedCurve,
+      key: rawPub,
+      format: 'raw-public',
+      asymmetricKeyType: keyType,
+      namedCurve,
     };
     if (fipsUnsupported) {
       assert.throws(
@@ -1104,7 +1128,9 @@ if (!isBoringSSL) {
   const privateKey = createPrivateKey(privatePem);
   assert.throws(() => {
     privateKey.export({
-      format: 'pem', type: 'pkcs8', passphrase: 'super-secret'
+      format: 'pem',
+      type: 'pkcs8',
+      passphrase: 'super-secret'
     });
   }, {
     name: 'TypeError',

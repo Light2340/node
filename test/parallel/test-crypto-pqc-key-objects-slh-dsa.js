@@ -68,7 +68,9 @@ for (const asymmetricKeyType of [
     const rawPub = key.export({ format: 'raw-public' });
     assert(Buffer.isBuffer(rawPub));
     const importedPub = createPublicKey({
-      key: rawPub, format: 'raw-public', asymmetricKeyType,
+      key: rawPub,
+      format: 'raw-public',
+      asymmetricKeyType,
     });
     assert.strictEqual(importedPub.equals(key), true);
   }
@@ -88,14 +90,20 @@ for (const asymmetricKeyType of [
     const rawPriv = key.export({ format: 'raw-private' });
     assert(Buffer.isBuffer(rawPriv));
     const importedPriv = createPrivateKey({
-      key: rawPriv, format: 'raw-private', asymmetricKeyType,
+      key: rawPriv,
+      format: 'raw-private',
+      asymmetricKeyType,
     });
     assert.strictEqual(importedPriv.equals(key), true);
     assert.throws(() => createPrivateKey({
-      key: rawPriv, format: 'raw-seed', asymmetricKeyType,
+      key: rawPriv,
+      format: 'raw-seed',
+      asymmetricKeyType,
     }), { code: 'ERR_CRYPTO_INCOMPATIBLE_KEY_OPTIONS' });
     assert.throws(() => createPublicKey({
-      key: rawPriv, format: 'raw-seed', asymmetricKeyType,
+      key: rawPriv,
+      format: 'raw-seed',
+      asymmetricKeyType,
     }), { code: 'ERR_CRYPTO_INCOMPATIBLE_KEY_OPTIONS' });
   }
 

@@ -54,7 +54,11 @@ const key = fixtures.readKey('agent1-key.pem').toString();
 // ipv6Only: true asks for the old behaviour back.
 {
   const server = listen(() => {}, {
-    cert, key, host: '::', port: 0, ipv6Only: true,
+    cert,
+    key,
+    host: '::',
+    port: 0,
+    ipv6Only: true,
   });
 
   const client = connect('127.0.0.1', server.address.port, {
@@ -71,7 +75,11 @@ const key = fixtures.readKey('agent1-key.pem').toString();
 {
   for (const value of ['yes', 1, 0, null, {}]) {
     assert.throws(() => listen(() => {}, {
-      cert, key, host: '::', port: 0, ipv6Only: value,
+      cert,
+      key,
+      host: '::',
+      port: 0,
+      ipv6Only: value,
     }), { code: 'ERR_INVALID_ARG_TYPE' });
   }
 }

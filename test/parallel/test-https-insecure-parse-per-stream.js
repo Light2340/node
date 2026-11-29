@@ -65,8 +65,7 @@ const certFixture = {
 {
   const testData = 'Hello, World!\n';
   const server = https.createServer(
-    { insecureHTTPParser: true,
-      ...certFixture },
+    { insecureHTTPParser: true, ...certFixture },
     common.mustCall((req, res) => {
       res.statusCode = 200;
       res.setHeader('Content-Type', 'text/plain');

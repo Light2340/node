@@ -21,7 +21,10 @@ for (const operation of ['digest', 'unknown', 'wrapKey', 'deriveBits']) {
 }
 
 const hkdf = {
-  name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: new Uint8Array(),
+  name: 'HKDF',
+  hash: 'SHA-256',
+  salt: new Uint8Array(),
+  info: new Uint8Array(),
 };
 assert.strictEqual(supports('deriveBits', hkdf, 128), true);
 for (const value of ['128', 'AES-GCM', {}, true, 128n]) {

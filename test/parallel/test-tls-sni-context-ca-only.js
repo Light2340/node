@@ -31,10 +31,8 @@ const clients = {
 
 const cases = [
   { name: 'ca only', context: { ca: ca2 }, accepted: 'agent3' },
-  { name: 'cert, key and ca', context: { ...serverCreds, ca: ca2 },
-    accepted: 'agent3' },
-  { name: 'no ca or cert', context: { ciphers: 'DEFAULT' },
-    accepted: 'agent1' },
+  { name: 'cert, key and ca', context: { ...serverCreds, ca: ca2 }, accepted: 'agent3' },
+  { name: 'no ca or cert', context: { ciphers: 'DEFAULT' }, accepted: 'agent1' },
 ];
 
 function connect(port, client, version) {

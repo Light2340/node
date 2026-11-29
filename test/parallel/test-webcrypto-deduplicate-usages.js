@@ -30,24 +30,36 @@ function assertSameSet(actual, expected, msg) {
   // Symmetric keys (single CryptoKey result). Inputs are deliberately in
   // non-canonical order so the test exercises the canonical re-ordering.
   const symmetric = [
-    { algorithm: { name: 'HMAC', hash: 'SHA-256' },
+    {
+      algorithm: { name: 'HMAC', hash: 'SHA-256' },
       usages: ['verify', 'sign', 'verify', 'sign'],
-      expected: ['sign', 'verify'] },
-    { algorithm: { name: 'AES-CTR', length: 128 },
+      expected: ['sign', 'verify']
+    },
+    {
+      algorithm: { name: 'AES-CTR', length: 128 },
       usages: ['wrapKey', 'decrypt', 'encrypt', 'unwrapKey', 'wrapKey', 'encrypt'],
-      expected: ['encrypt', 'decrypt', 'wrapKey', 'unwrapKey'] },
-    { algorithm: { name: 'AES-CBC', length: 128 },
+      expected: ['encrypt', 'decrypt', 'wrapKey', 'unwrapKey']
+    },
+    {
+      algorithm: { name: 'AES-CBC', length: 128 },
       usages: ['encrypt', 'encrypt'],
-      expected: ['encrypt'] },
-    { algorithm: { name: 'AES-GCM', length: 128 },
+      expected: ['encrypt']
+    },
+    {
+      algorithm: { name: 'AES-GCM', length: 128 },
       usages: ['decrypt', 'encrypt', 'decrypt'],
-      expected: ['encrypt', 'decrypt'] },
-    { algorithm: { name: 'AES-KW', length: 128 },
+      expected: ['encrypt', 'decrypt']
+    },
+    {
+      algorithm: { name: 'AES-KW', length: 128 },
       usages: ['wrapKey', 'unwrapKey', 'wrapKey', 'unwrapKey'],
-      expected: ['wrapKey', 'unwrapKey'] },
-    { algorithm: { name: 'ChaCha20-Poly1305' },
+      expected: ['wrapKey', 'unwrapKey']
+    },
+    {
+      algorithm: { name: 'ChaCha20-Poly1305' },
       usages: ['wrapKey', 'decrypt', 'encrypt', 'unwrapKey', 'wrapKey', 'encrypt'],
-      expected: ['encrypt', 'decrypt', 'wrapKey', 'unwrapKey'] },
+      expected: ['encrypt', 'decrypt', 'wrapKey', 'unwrapKey']
+    },
   ];
 
   if (hasFIPS(3))
@@ -74,7 +86,8 @@ function assertSameSet(actual, expected, msg) {
       const generated = subtle.generateKey(algorithm, true, usages);
       if (hasFIPS(3) && algorithm.name === 'AES-OCB') {
         await assert.rejects(generated, {
-          name: 'NotSupportedError', message: 'Unrecognized algorithm name',
+          name: 'NotSupportedError',
+          message: 'Unrecognized algorithm name',
         });
         return;
       }
@@ -89,33 +102,43 @@ function assertSameSet(actual, expected, msg) {
   // Asymmetric keys (CryptoKeyPair result). Duplicates across the input
   // must not produce duplicates on either the public or private key.
   const asymmetric = [
-    { algorithm: { name: 'RSA-OAEP', modulusLength: 2048,
-                   publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+    {
+      algorithm: { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
       usages: ['wrapKey', 'unwrapKey', 'decrypt', 'encrypt',
                'unwrapKey', 'wrapKey', 'decrypt', 'encrypt'],
       publicExpected: ['encrypt', 'wrapKey'],
-      privateExpected: ['decrypt', 'unwrapKey'] },
-    { algorithm: { name: 'RSA-PSS', modulusLength: 2048,
-                   publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+      privateExpected: ['decrypt', 'unwrapKey']
+    },
+    {
+      algorithm: { name: 'RSA-PSS', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
       usages: ['verify', 'sign', 'verify', 'sign'],
       publicExpected: ['verify'],
-      privateExpected: ['sign'] },
-    { algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
+      privateExpected: ['sign']
+    },
+    {
+      algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
       usages: ['verify', 'sign', 'verify', 'sign', 'verify'],
       publicExpected: ['verify'],
-      privateExpected: ['sign'] },
-    { algorithm: { name: 'ECDH', namedCurve: 'P-256' },
+      privateExpected: ['sign']
+    },
+    {
+      algorithm: { name: 'ECDH', namedCurve: 'P-256' },
       usages: ['deriveBits', 'deriveKey', 'deriveBits', 'deriveKey'],
       publicExpected: [],
-      privateExpected: ['deriveKey', 'deriveBits'] },
-    { algorithm: { name: 'Ed25519' },
+      privateExpected: ['deriveKey', 'deriveBits']
+    },
+    {
+      algorithm: { name: 'Ed25519' },
       usages: ['verify', 'sign', 'verify', 'sign'],
       publicExpected: ['verify'],
-      privateExpected: ['sign'] },
-    { algorithm: { name: 'X25519' },
+      privateExpected: ['sign']
+    },
+    {
+      algorithm: { name: 'X25519' },
       usages: ['deriveBits', 'deriveKey', 'deriveBits', 'deriveKey'],
       publicExpected: [],
-      privateExpected: ['deriveKey', 'deriveBits'] },
+      privateExpected: ['deriveKey', 'deriveBits']
+    },
   ];
 
   if (hasFIPS(3))
@@ -161,21 +184,36 @@ function assertSameSet(actual, expected, msg) {
 
   // Symmetric raw imports.
   const rawSymmetric = [
-    { algorithm: { name: 'AES-CBC' }, keyData: new Uint8Array(16),
+    {
+      algorithm: { name: 'AES-CBC' },
+      keyData: new Uint8Array(16),
       usages: ['decrypt', 'encrypt', 'decrypt', 'encrypt'],
-      expected: ['encrypt', 'decrypt'] },
-    { algorithm: { name: 'AES-CTR' }, keyData: new Uint8Array(16),
+      expected: ['encrypt', 'decrypt']
+    },
+    {
+      algorithm: { name: 'AES-CTR' },
+      keyData: new Uint8Array(16),
       usages: ['wrapKey', 'encrypt', 'wrapKey', 'encrypt'],
-      expected: ['encrypt', 'wrapKey'] },
-    { algorithm: { name: 'AES-GCM' }, keyData: new Uint8Array(16),
+      expected: ['encrypt', 'wrapKey']
+    },
+    {
+      algorithm: { name: 'AES-GCM' },
+      keyData: new Uint8Array(16),
       usages: ['decrypt', 'encrypt', 'decrypt'],
-      expected: ['encrypt', 'decrypt'] },
-    { algorithm: { name: 'HMAC', hash: 'SHA-256' }, keyData: new Uint8Array(32),
+      expected: ['encrypt', 'decrypt']
+    },
+    {
+      algorithm: { name: 'HMAC', hash: 'SHA-256' },
+      keyData: new Uint8Array(32),
       usages: ['verify', 'sign', 'verify', 'sign'],
-      expected: ['sign', 'verify'] },
-    { algorithm: { name: 'AES-KW' }, keyData: new Uint8Array(16),
+      expected: ['sign', 'verify']
+    },
+    {
+      algorithm: { name: 'AES-KW' },
+      keyData: new Uint8Array(16),
       usages: ['wrapKey', 'unwrapKey', 'wrapKey'],
-      expected: ['wrapKey', 'unwrapKey'] },
+      expected: ['wrapKey', 'unwrapKey']
+    },
   ];
 
   if (!isBoringSSL) {
@@ -243,7 +281,8 @@ function assertSameSet(actual, expected, msg) {
         ['deriveBits', 'deriveBits']);
       if (hasFIPS(3)) {
         await assert.rejects(imported, {
-          name: 'NotSupportedError', message: 'Unrecognized algorithm name',
+          name: 'NotSupportedError',
+          message: 'Unrecognized algorithm name',
         });
         return;
       }
@@ -274,8 +313,7 @@ function assertSameSet(actual, expected, msg) {
   tests.push((async () => {
     // Generate, export, re-import with duplicate usages.
     const { privateKey } = await subtle.generateKey(
-      { name: 'RSA-PSS', modulusLength: 2048,
-        publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+      { name: 'RSA-PSS', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
       true, ['sign', 'verify']);
     const jwk = await subtle.exportKey('jwk', privateKey);
     const imported = await subtle.importKey(
@@ -343,8 +381,7 @@ function assertSameSet(actual, expected, msg) {
   // Spki import of RSA public key.
   tests.push((async () => {
     const { publicKey } = await subtle.generateKey(
-      { name: 'RSA-OAEP', modulusLength: 2048,
-        publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+      { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
       true, ['encrypt', 'decrypt', 'wrapKey', 'unwrapKey']);
     const spki = await subtle.exportKey('spki', publicKey);
     const imported = await subtle.importKey(
@@ -384,7 +421,8 @@ function assertSameSet(actual, expected, msg) {
         ['decrypt', 'encrypt', 'decrypt', 'encrypt']);
       if (hasFIPS(3)) {
         await assert.rejects(imported, {
-          name: 'NotSupportedError', message: 'Unrecognized algorithm name',
+          name: 'NotSupportedError',
+          message: 'Unrecognized algorithm name',
         });
         return;
       }
@@ -455,18 +493,26 @@ function assertSameSet(actual, expected, msg) {
   const tests = [];
 
   const jwkVectors = [
-    { algorithm: { name: 'HMAC', hash: 'SHA-256' },
+    {
+      algorithm: { name: 'HMAC', hash: 'SHA-256' },
       usages: ['verify', 'sign', 'verify', 'sign'],
-      expected: ['sign', 'verify'] },
-    { algorithm: { name: 'AES-CBC', length: 128 },
+      expected: ['sign', 'verify']
+    },
+    {
+      algorithm: { name: 'AES-CBC', length: 128 },
       usages: ['decrypt', 'encrypt', 'decrypt', 'encrypt'],
-      expected: ['encrypt', 'decrypt'] },
-    { algorithm: { name: 'AES-GCM', length: 128 },
+      expected: ['encrypt', 'decrypt']
+    },
+    {
+      algorithm: { name: 'AES-GCM', length: 128 },
       usages: ['decrypt', 'encrypt', 'decrypt'],
-      expected: ['encrypt', 'decrypt'] },
-    { algorithm: { name: 'AES-KW', length: 128 },
+      expected: ['encrypt', 'decrypt']
+    },
+    {
+      algorithm: { name: 'AES-KW', length: 128 },
       usages: ['wrapKey', 'unwrapKey', 'wrapKey', 'unwrapKey'],
-      expected: ['wrapKey', 'unwrapKey'] },
+      expected: ['wrapKey', 'unwrapKey']
+    },
   ];
 
   if (!isBoringSSL) {
@@ -489,7 +535,8 @@ function assertSameSet(actual, expected, msg) {
       const generated = subtle.generateKey(algorithm, true, usages);
       if (hasFIPS(3) && algorithm.name === 'AES-OCB') {
         await assert.rejects(generated, {
-          name: 'NotSupportedError', message: 'Unrecognized algorithm name',
+          name: 'NotSupportedError',
+          message: 'Unrecognized algorithm name',
         });
         return;
       }
@@ -503,33 +550,43 @@ function assertSameSet(actual, expected, msg) {
   }
 
   const jwkPairVectors = [
-    { algorithm: { name: 'RSA-OAEP', modulusLength: 2048,
-                   publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+    {
+      algorithm: { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
       usages: ['wrapKey', 'unwrapKey', 'decrypt', 'encrypt',
                'unwrapKey', 'wrapKey', 'decrypt', 'encrypt'],
       publicExpected: ['encrypt', 'wrapKey'],
-      privateExpected: ['decrypt', 'unwrapKey'] },
-    { algorithm: { name: 'RSA-PSS', modulusLength: 2048,
-                   publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+      privateExpected: ['decrypt', 'unwrapKey']
+    },
+    {
+      algorithm: { name: 'RSA-PSS', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
       usages: ['verify', 'sign', 'verify', 'sign'],
       publicExpected: ['verify'],
-      privateExpected: ['sign'] },
-    { algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
+      privateExpected: ['sign']
+    },
+    {
+      algorithm: { name: 'ECDSA', namedCurve: 'P-256' },
       usages: ['verify', 'sign', 'verify', 'sign', 'verify'],
       publicExpected: ['verify'],
-      privateExpected: ['sign'] },
-    { algorithm: { name: 'ECDH', namedCurve: 'P-256' },
+      privateExpected: ['sign']
+    },
+    {
+      algorithm: { name: 'ECDH', namedCurve: 'P-256' },
       usages: ['deriveBits', 'deriveKey', 'deriveBits', 'deriveKey'],
       publicExpected: undefined,
-      privateExpected: ['deriveKey', 'deriveBits'] },
-    { algorithm: { name: 'Ed25519' },
+      privateExpected: ['deriveKey', 'deriveBits']
+    },
+    {
+      algorithm: { name: 'Ed25519' },
       usages: ['verify', 'sign', 'verify', 'sign'],
       publicExpected: ['verify'],
-      privateExpected: ['sign'] },
-    { algorithm: { name: 'X25519' },
+      privateExpected: ['sign']
+    },
+    {
+      algorithm: { name: 'X25519' },
       usages: ['deriveBits', 'deriveKey', 'deriveBits', 'deriveKey'],
       publicExpected: undefined,
-      privateExpected: ['deriveKey', 'deriveBits'] },
+      privateExpected: ['deriveKey', 'deriveBits']
+    },
   ];
 
   if (hasFIPS(3))

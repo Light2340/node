@@ -9,8 +9,7 @@ const sm = new SourceMap({
   sections: [
     {
       offset: { line: 0, column: 0 },
-      map: { version: 3, sources: ['a.js'], names: ['a0', 'a1'],
-             mappings: 'AAAAA,CAAAC' },
+      map: { version: 3, sources: ['a.js'], names: ['a0', 'a1'], mappings: 'AAAAA,CAAAC' },
     },
     {
       offset: { line: 1, column: 0 },
@@ -22,8 +21,7 @@ const sm = new SourceMap({
     },
     {
       offset: { line: 3, column: 0 },
-      map: { version: 3, sources: ['d.js'], names: ['d0'],
-             mappings: 'AAAAA' },
+      map: { version: 3, sources: ['d.js'], names: ['d0'], mappings: 'AAAAA' },
     },
   ],
 });

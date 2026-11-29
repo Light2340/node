@@ -143,9 +143,7 @@ function syncFailToConnect(port, assertErr, optOnly) {
     }
 
     // connect(port, host, cb) and connect(port, host)
-    const portHostArgFunctions = doConnect([{ port,
-                                              host: 'localhost',
-                                              family }],
+    const portHostArgFunctions = doConnect([{ port, host: 'localhost', family }],
                                            () => common.mustNotCall());
     for (const fn of portHostArgFunctions) {
       assert.throws(fn, assertErr, `${fn.name}(${port}, 'localhost')`);
@@ -159,9 +157,7 @@ function syncFailToConnect(port, assertErr, optOnly) {
   }
 
   // connect({port, host}, cb) and connect({port, host})
-  const portHostOptFunctions = doConnect([{ port: port,
-                                            host: 'localhost',
-                                            family: family }],
+  const portHostOptFunctions = doConnect([{ port: port, host: 'localhost', family: family }],
                                          () => common.mustNotCall());
   for (const fn of portHostOptFunctions) {
     assert.throws(fn,

@@ -32,7 +32,10 @@ for (const asymmetricKeyType of [
 ]) {
   for (const format of formats) {
     assert.throws(() => createPublicKey({
-      key, format, asymmetricKeyType, namedCurve: 'P-256',
+      key,
+      format,
+      asymmetricKeyType,
+      namedCurve: 'P-256',
     }), {
       code: 'ERR_INVALID_ARG_VALUE',
       message: `Invalid asymmetricKeyType: ${asymmetricKeyType.split('\0')[0]}`,
@@ -41,7 +44,10 @@ for (const asymmetricKeyType of [
 }
 
 assert.throws(() => createPublicKey({
-  key, format: 'raw-seed', asymmetricKeyType: 'ec', namedCurve: 'P-256',
+  key,
+  format: 'raw-seed',
+  asymmetricKeyType: 'ec',
+  namedCurve: 'P-256',
 }), { code: 'ERR_CRYPTO_INCOMPATIBLE_KEY_OPTIONS' });
 
 // Recognized OKP and PQC names retain their raw-format restrictions.
@@ -49,14 +55,17 @@ for (const asymmetricKeyType of ['ed25519', 'x25519']) {
   const options = { key, format: 'raw-private', asymmetricKeyType };
   if (asymmetricKeyType === 'x25519' && hasFIPS(3, 5)) {
     assert.throws(() => createPrivateKey(options), {
-      code: 'ERR_INVALID_ARG_VALUE', message: 'Invalid key data',
+      code: 'ERR_INVALID_ARG_VALUE',
+      message: 'Invalid key data',
     });
   } else {
     const imported = createPrivateKey(options);
     assert.strictEqual(imported.asymmetricKeyType, asymmetricKeyType);
   }
   assert.throws(() => createPrivateKey({
-    key, format: 'raw-seed', asymmetricKeyType,
+    key,
+    format: 'raw-seed',
+    asymmetricKeyType,
   }), { code: 'ERR_CRYPTO_INCOMPATIBLE_KEY_OPTIONS' });
 }
 
@@ -64,11 +73,15 @@ for (const asymmetricKeyType of ['ed25519', 'x25519']) {
   const asymmetricKeyType = 'ml-dsa-44';
   if (hasOpenSSL(3, 5) || isBoringSSL) {
     const imported = createPrivateKey({
-      key, format: 'raw-seed', asymmetricKeyType,
+      key,
+      format: 'raw-seed',
+      asymmetricKeyType,
     });
     assert.strictEqual(imported.asymmetricKeyType, 'ml-dsa-44');
     assert.throws(() => createPrivateKey({
-      key, format: 'raw-private', asymmetricKeyType,
+      key,
+      format: 'raw-private',
+      asymmetricKeyType,
     }), { code: 'ERR_CRYPTO_INCOMPATIBLE_KEY_OPTIONS' });
   } else {
     for (const format of formats) {

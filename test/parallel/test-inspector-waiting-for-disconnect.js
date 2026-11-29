@@ -21,8 +21,7 @@ async function runTest() {
   await session.waitForNotification('NodeRuntime.waitingForDebugger');
   await session.send([
     { method: 'Runtime.enable' },
-    { method: 'NodeRuntime.notifyWhenWaitingForDisconnect',
-      params: { enabled: true } },
+    { method: 'NodeRuntime.notifyWhenWaitingForDisconnect', params: { enabled: true } },
     { method: 'Runtime.runIfWaitingForDebugger' }]);
   await session.send({ method: 'NodeRuntime.disable' });
   await session.waitForNotification((notification) => {
@@ -35,7 +34,8 @@ async function runTest() {
       'Runtime.executionContextDestroyed should not be sent');
   }
   const { result: { value } } = await session.send({
-    method: 'Runtime.evaluate', params: { expression: '42' }
+    method: 'Runtime.evaluate',
+    params: { expression: '42' }
   });
   assert.strictEqual(value, 42);
   await session.disconnect();

@@ -36,7 +36,11 @@ const ca2 = fixtures.readKey('ca2-cert.pem');
 // The server accepts each session (cookie exchange completes) and only the
 // client rejects, so sessions do arrive here; nothing needs doing with them.
 const endpoint = listen(() => {}, {
-  cert, key, ca: [ca1], host: '127.0.0.1', port: 0,
+  cert,
+  key,
+  ca: [ca1],
+  host: '127.0.0.1',
+  port: 0,
 });
 const { port } = endpoint.address;
 

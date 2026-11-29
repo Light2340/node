@@ -175,7 +175,8 @@ async function generateKeysToWrap() {
     },
     {
       algorithm: {
-        name: 'AES-GCM', length: 128
+        name: 'AES-GCM',
+        length: 128
       },
       usages: ['encrypt', 'decrypt'],
       pair: false,

@@ -48,10 +48,9 @@ async function setupTimeoutForStackTrace(session) {
   // Async hook setup is deferred when requested from a V8 interrupt. Let the
   // event loop finish that setup before creating the timeout whose stack we test.
   await session.send([
-    { 'method': 'Runtime.evaluate',
-      'params': {
-        expression: 'clearInterval(waiting); setImmediate(setupTimeoutWithBreak)',
-      } },
+    { 'method': 'Runtime.evaluate', 'params': {
+      expression: 'clearInterval(waiting); setImmediate(setupTimeoutWithBreak)',
+    } },
     { 'method': 'Debugger.resume' },
   ]);
 }
@@ -72,10 +71,8 @@ async function runTests() {
   await session.send([
     { 'method': 'Runtime.enable' },
     { 'method': 'Debugger.enable' },
-    { 'method': 'Debugger.setAsyncCallStackDepth',
-      'params': { 'maxDepth': 10 } },
-    { 'method': 'Debugger.setBlackboxPatterns',
-      'params': { 'patterns': [] } },
+    { 'method': 'Debugger.setAsyncCallStackDepth', 'params': { 'maxDepth': 10 } },
+    { 'method': 'Debugger.setBlackboxPatterns', 'params': { 'patterns': [] } },
   ]);
 
   await waitForInitialSetup(session);

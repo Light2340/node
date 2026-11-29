@@ -4,7 +4,8 @@ const common = require('../common');
 const assert = require('node:assert');
 
 const {
-  Worker, MessageChannel
+  Worker,
+  MessageChannel
 } = require('node:worker_threads');
 
 const channel = new MessageChannel();

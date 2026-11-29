@@ -65,12 +65,10 @@ assert.ok(interfaceAddress);
 const messages = [
   { tail: 'First message to send', mcast: MULTICASTS[FAM][0], rcv: true },
   { tail: 'Second message to send', mcast: MULTICASTS[FAM][0], rcv: true },
-  { tail: 'Third message to send', mcast: MULTICASTS[FAM][1], rcv: true,
-    newAddr: interfaceAddress },
+  { tail: 'Third message to send', mcast: MULTICASTS[FAM][1], rcv: true, newAddr: interfaceAddress },
   { tail: 'Fourth message to send', mcast: MULTICASTS[FAM][2] },
   { tail: 'Fifth message to send', mcast: MULTICASTS[FAM][1], rcv: true },
-  { tail: 'Sixth message to send', mcast: MULTICASTS[FAM][2], rcv: true,
-    newAddr: LOOPBACK[FAM] },
+  { tail: 'Sixth message to send', mcast: MULTICASTS[FAM][2], rcv: true, newAddr: LOOPBACK[FAM] },
 ];
 
 

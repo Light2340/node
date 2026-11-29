@@ -608,7 +608,8 @@ async function testWrongKeyType(
               const keyArgs = getDeriveKeyInfo(...keyType);
               if (hasFIPS() && keyType[0] === 'AES-OCB') {
                 variations.push(assert.rejects(testDeriveKey(...args, ...keyArgs), {
-                  name: 'NotSupportedError', message: 'Unrecognized algorithm name',
+                  name: 'NotSupportedError',
+                  message: 'Unrecognized algorithm name',
                 }));
                 return;
               }

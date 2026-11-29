@@ -42,7 +42,11 @@ assert.throws(() => new DTLSEndpoint({ mtu: 65536 }), { code: 'ERR_OUT_OF_RANGE'
       session.send('world');
     });
   }), {
-    cert, key, port: 0, host: '127.0.0.1', mtu: 256,
+    cert,
+    key,
+    port: 0,
+    host: '127.0.0.1',
+    mtu: 256,
   });
 
   const client = connect('127.0.0.1', server.address.port, {

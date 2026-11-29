@@ -16,8 +16,7 @@ const bench = common.createBenchmark(main, {
 function main({ n, type }) {
   let fd;
 
-  const tmpfile = { name: tmpdir.resolve(`.existing-file-${process.pid}`),
-                    len: bufferSize * n };
+  const tmpfile = { name: tmpdir.resolve(`.existing-file-${process.pid}`), len: bufferSize * n };
 
 
   tmpfile.contents = Buffer.allocUnsafe(tmpfile.len);

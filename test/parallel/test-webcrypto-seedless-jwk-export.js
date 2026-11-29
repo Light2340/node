@@ -27,10 +27,12 @@ const { subtle } = globalThis.crypto;
     const file = `${name.toLowerCase().replaceAll('-', '_')}_private_priv_only.pem`;
     const key = createPrivateKey(fixtures.readKey(file)).toCryptoKey(name, true, [usage]);
     await assert.rejects(subtle.exportKey('jwk', key), {
-      name: 'OperationError', constructor: DOMException,
+      name: 'OperationError',
+      constructor: DOMException,
     });
     await assert.rejects(subtle.wrapKey('jwk', key, wrappingKey, algorithm), {
-      name: 'OperationError', constructor: DOMException,
+      name: 'OperationError',
+      constructor: DOMException,
     });
   }
 })().then(common.mustCall());

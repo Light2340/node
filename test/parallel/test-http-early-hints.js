@@ -21,7 +21,8 @@ const testResBody = 'response content\n';
 
   server.listen(0, common.mustCall(() => {
     const req = http.request({
-      port: server.address().port, path: '/'
+      port: server.address().port,
+      path: '/'
     });
 
     debug('Client sending request...');
@@ -69,7 +70,8 @@ const testResBody = 'response content\n';
 
   server.listen(0, common.mustCall(() => {
     const req = http.request({
-      port: server.address().port, path: '/'
+      port: server.address().port,
+      path: '/'
     });
     debug('Client sending request...');
 
@@ -116,7 +118,8 @@ const testResBody = 'response content\n';
 
   server.listen(0, common.mustCall(() => {
     const req = http.request({
-      port: server.address().port, path: '/'
+      port: server.address().port,
+      path: '/'
     });
     debug('Client sending request...');
 
@@ -158,7 +161,8 @@ const testResBody = 'response content\n';
 
   server.listen(0, common.mustCall(() => {
     const req = http.request({
-      port: server.address().port, path: '/'
+      port: server.address().port,
+      path: '/'
     });
     debug('Client sending request...');
 
@@ -209,7 +213,8 @@ const testResBody = 'response content\n';
 
   server.listen(0, common.mustCall(() => {
     const req = http.request({
-      port: server.address().port, path: '/'
+      port: server.address().port,
+      path: '/'
     });
     debug('Client sending request...');
 
@@ -254,7 +259,8 @@ const testResBody = 'response content\n';
 
   server.listen(0, common.mustCall(() => {
     const req = http.request({
-      port: server.address().port, path: '/'
+      port: server.address().port,
+      path: '/'
     });
     debug('Client sending request...');
 

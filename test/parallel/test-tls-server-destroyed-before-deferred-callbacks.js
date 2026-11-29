@@ -54,7 +54,8 @@ async function sendHelloThenClose(server, hello) {
 
   // Repro via oncertcb reaching requestOCSP():
   await sendHelloThenClose(tls.createServer({
-    key, cert,
+    key,
+    cert,
     SNICallback: common.mustNotCall(),
   }), hello);
 

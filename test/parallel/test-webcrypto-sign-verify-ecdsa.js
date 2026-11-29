@@ -13,13 +13,7 @@ const rejectsSha1Signing = hasFIPS(3) && !hasFIPS(3, 5);
 
 const vectors = require('../fixtures/crypto/ecdsa')();
 
-async function testVerify({ name,
-                            hash,
-                            namedCurve,
-                            publicKeyBuffer,
-                            privateKeyBuffer,
-                            signature,
-                            plaintext }) {
+async function testVerify({ name, hash, namedCurve, publicKeyBuffer, privateKeyBuffer, signature, plaintext }) {
   const [
     publicKey,
     noVerifyPublicKey,
@@ -143,13 +137,7 @@ async function testVerify({ name,
     });
 }
 
-async function testSign({ name,
-                          hash,
-                          namedCurve,
-                          publicKeyBuffer,
-                          privateKeyBuffer,
-                          signature,
-                          plaintext }) {
+async function testSign({ name, hash, namedCurve, publicKeyBuffer, privateKeyBuffer, signature, plaintext }) {
   const [
     publicKey,
     privateKey,

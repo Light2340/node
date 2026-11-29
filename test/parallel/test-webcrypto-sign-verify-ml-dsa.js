@@ -16,12 +16,7 @@ const { subtle } = globalThis.crypto;
 
 const vectors = require('../fixtures/crypto/ml-dsa')();
 
-async function testVerify({ name,
-                            context,
-                            publicKeyPem,
-                            privateKeyPem,
-                            signature,
-                            data }) {
+async function testVerify({ name, context, publicKeyPem, privateKeyPem, signature, data }) {
   const [
     publicKey,
     noVerifyPublicKey,
@@ -130,12 +125,7 @@ async function testVerify({ name,
   }
 }
 
-async function testSign({ name,
-                          context,
-                          publicKeyPem,
-                          privateKeyPem,
-                          signature,
-                          data }) {
+async function testSign({ name, context, publicKeyPem, privateKeyPem, signature, data }) {
   const [
     publicKey,
     privateKey,

@@ -662,7 +662,7 @@ const { isBoringSSL } = require('../common/crypto');
       name: 'TypeError',
       code: 'ERR_INVALID_ARG_TYPE',
       message:
-      'The "options.hashAlgorithm" property must be of type string.' +
+        'The "options.hashAlgorithm" property must be of type string.' +
         common.invalidArgTypeHelper(hashValue)
     });
   }

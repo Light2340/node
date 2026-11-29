@@ -443,26 +443,32 @@ assert.throws(
 }
 
 for (const pair of [
-  { private: fixtures.readKey('ed25519_private.pem', 'ascii'),
+  {
+    private: fixtures.readKey('ed25519_private.pem', 'ascii'),
     public: fixtures.readKey('ed25519_public.pem', 'ascii'),
     skip: false,
     algo: null,
     supportsContext: hasOpenSSL(3, 2),
     sigLen: 64,
-    raw: true },
-  { private: fixtures.readKey('ed448_private.pem', 'ascii'),
+    raw: true
+  },
+  {
+    private: fixtures.readKey('ed448_private.pem', 'ascii'),
     public: fixtures.readKey('ed448_public.pem', 'ascii'),
     skip: isBoringSSL,
     algo: null,
     supportsContext: hasOpenSSL(3, 2),
     sigLen: 114,
-    raw: true },
-  { private: fixtures.readKey('rsa_private_2048.pem', 'ascii'),
+    raw: true
+  },
+  {
+    private: fixtures.readKey('rsa_private_2048.pem', 'ascii'),
     public: fixtures.readKey('rsa_public_2048.pem', 'ascii'),
     skip: false,
     algo: signingHash,
     sigLen: 256,
-    raw: false },
+    raw: false
+  },
 ]) {
   if (pair.skip) {
     common.printSkipMessage('Skipping unsupported test case');
@@ -1012,11 +1018,15 @@ if (!isBoringSSL) {
 
 {
   // Ed25519 and Ed448 must use the one-shot methods
-  const keys = [{ privateKey: fixtures.readKey('ed25519_private.pem', 'ascii'),
-                  publicKey: fixtures.readKey('ed25519_public.pem', 'ascii') }];
+  const keys = [{
+    privateKey: fixtures.readKey('ed25519_private.pem', 'ascii'),
+    publicKey: fixtures.readKey('ed25519_public.pem', 'ascii')
+  }];
   if (!isBoringSSL) {
-    keys.push({ privateKey: fixtures.readKey('ed448_private.pem', 'ascii'),
-                publicKey: fixtures.readKey('ed448_public.pem', 'ascii') });
+    keys.push({
+      privateKey: fixtures.readKey('ed448_private.pem', 'ascii'),
+      publicKey: fixtures.readKey('ed448_public.pem', 'ascii')
+    });
   } else {
     common.printSkipMessage('Skipping unsupported Ed448 test case');
   }
@@ -1059,7 +1069,9 @@ if (!isBoringSSL) {
   // Sign with invalid format
   assert.throws(() => {
     crypto.createSign('SHA256').update('test').sign({
-      key: Buffer.alloc(0), format: 'banana', type: 'pkcs8',
+      key: Buffer.alloc(0),
+      format: 'banana',
+      type: 'pkcs8',
     });
   }, {
     code: 'ERR_INVALID_ARG_VALUE',
@@ -1069,7 +1081,9 @@ if (!isBoringSSL) {
   // Sign with invalid type
   assert.throws(() => {
     crypto.createSign('SHA256').update('test').sign({
-      key: Buffer.alloc(0), format: 'der', type: 'banana',
+      key: Buffer.alloc(0),
+      format: 'der',
+      type: 'banana',
     });
   }, {
     code: 'ERR_INVALID_ARG_VALUE',
@@ -1079,7 +1093,9 @@ if (!isBoringSSL) {
   // Verify with invalid format
   assert.throws(() => {
     crypto.createVerify('SHA256').update('test').verify({
-      key: Buffer.alloc(0), format: 'banana', type: 'spki',
+      key: Buffer.alloc(0),
+      format: 'banana',
+      type: 'spki',
     }, Buffer.alloc(0));
   }, {
     code: 'ERR_INVALID_ARG_VALUE',
@@ -1089,7 +1105,9 @@ if (!isBoringSSL) {
   // Verify with invalid type
   assert.throws(() => {
     crypto.createVerify('SHA256').update('test').verify({
-      key: Buffer.alloc(0), format: 'der', type: 'banana',
+      key: Buffer.alloc(0),
+      format: 'der',
+      type: 'banana',
     }, Buffer.alloc(0));
   }, {
     code: 'ERR_INVALID_ARG_VALUE',
@@ -1099,7 +1117,9 @@ if (!isBoringSSL) {
   // crypto.sign with invalid format
   assert.throws(() => {
     crypto.sign('SHA256', Buffer.from('test'), {
-      key: Buffer.alloc(0), format: 'banana', type: 'pkcs8',
+      key: Buffer.alloc(0),
+      format: 'banana',
+      type: 'pkcs8',
     });
   }, {
     code: 'ERR_INVALID_ARG_VALUE',
@@ -1109,7 +1129,9 @@ if (!isBoringSSL) {
   // crypto.verify with invalid format
   assert.throws(() => {
     crypto.verify('SHA256', Buffer.from('test'), {
-      key: Buffer.alloc(0), format: 'banana', type: 'spki',
+      key: Buffer.alloc(0),
+      format: 'banana',
+      type: 'spki',
     }, Buffer.alloc(0));
   }, {
     code: 'ERR_INVALID_ARG_VALUE',
