@@ -525,8 +525,6 @@ was compiled with a pointer size smaller than 64 bits.
 The `ArrayStream` module provides a simple `Stream` that pushes elements from
 a given array.
 
- 
-
 ```js
 const ArrayStream = require('../common/arraystream');
 const stream = new ArrayStream();
@@ -541,8 +539,6 @@ The `Countdown` module provides a simple countdown mechanism for tests that
 require a particular action to be taken after a given number of completed
 tasks (for instance, shutting down an HTTP server after a specific number of
 requests). The Countdown will fail the test if the remainder did not reach 0.
-
- 
 
 ```js
 const Countdown = require('../common/countdown');
@@ -809,8 +805,6 @@ validateSnapshotNodes('TLSWRAP', [
 
 The `hijackstdio` module provides utility functions for temporarily redirecting
 `stdout` and `stderr` output.
-
- 
 
 ```js
 const { hijackStdout, restoreStdout } = require('../common/hijackstdio');
