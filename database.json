@@ -1,0 +1,55 @@
+{
+  "547984693560213524": {
+    "balance": 42000,
+    "cards": [
+      {
+        "id": "BC-HP-03",
+        "idol": "Bang Chan",
+        "group": "Stray Kids",
+        "era": "Hop",
+        "rarity": "DEMO",
+        "weight": 15,
+        "image": "./images/BC-HP-03.png"
+      },
+      {
+        "id": "BC-TT-01",
+        "idol": "Bang Chan",
+        "group": "Stray Kids",
+        "era": "THIS&THAT",
+        "rarity": "REC",
+        "weight": 50,
+        "image": "./images/BC-TT-01.png"
+      },
+      {
+        "id": "HJ-FO-04",
+        "idol": "Hyunjin",
+        "group": "Stray Kids",
+        "era": "Force",
+        "rarity": "PLATINUM",
+        "weight": 5,
+        "image": "./images/HJ-FO-04.png"
+      },
+      {
+        "id": "BC-GI-02",
+        "idol": "Bang Chan",
+        "group": "Stray Kids",
+        "era": "Giant",
+        "rarity": "DRAFT",
+        "weight": 30,
+        "image": "./images/BC-GT-02.png"
+      }
+    ],
+    "cooldowns": {
+      "drop": 1796017669529
+    }
+  },
+  "355820302841675778": {
+    "balance": 21000,
+    "cards": [],
+    "cooldowns": {
+      "daily": 1795897890513,
+      "weekly": 1795897894291,
+      "monthly": 1795897906454
+    }
+  }
+}
