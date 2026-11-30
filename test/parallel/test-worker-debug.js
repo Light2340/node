@@ -156,7 +156,7 @@ async function testBasicWorkerDebug(session, post) {
   await workerSession.waitForBreakAfterCommand(
     'Runtime.runIfWaitingForDebugger', __filename, 1);
   await workerSession.waitForBreakAfterCommand(
-    'Debugger.resume', __filename, 25);  // V8 line number is zero-based
+    'Debugger.resume', __filename, 28);  // V8 line number is zero-based
   const msg = await consolePromise;
   assert.strictEqual(msg, workerMessage);
   workerSession.post('Debugger.resume');
