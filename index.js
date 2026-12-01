@@ -916,7 +916,8 @@ client.on('interactionCreate', async (interaction) => {
         return interaction.editReply({ embeds: [embed], files: [attachment] });
       } catch (err) {
         console.error('Error loading image in /view:', cardToView.image, err);
-        return interaction.editReply(`⚠️ Found **${cardToView.idol}** (\`${cardToView.id}\`), but its image file (\`${cardToView.image}\`) could not be loaded on the server.`);
+        if (interaction.deffered || interaction.replied){       
+       return interaction.editReply(`⚠️ Found **${cardToView.idol}** (\`${cardToView.id}\`), but its image file (\`${cardToView.image}\`) could not be loaded on the server.`);
       }
 
     }
@@ -1052,7 +1053,7 @@ if (interaction.commandName === 'cooldowns') {
 
     return interaction.reply({ embeds: [embed] });
   } // <-- 1. Closes /cooldowns
- // <-- 2. Closes if (interaction.isChatInputCommand())!
+} // <-- 2. Closes if (interaction.isChatInputCommand())!
 // Handle button clicks (1-3 drop claims, trades, & inventory pages)
 if (interaction.isButton()) {
   // 1. Handle 1, 2, 3 drop claim buttons
