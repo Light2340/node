@@ -1202,7 +1202,8 @@ if (interaction.isButton()) {
       const updatedPayload = await buildInventoryPage(invSession.username, ownerId, invSession.cards, targetPage);
       return interaction.editReply(updatedPayload);
     } // <--- Closing brace for invpage_  
-  };
+  }
+});
 process.on('unhandledRejection', (error) => {
   console.error('Unhandled promise rejection:', error);
 });
@@ -1230,5 +1231,4 @@ async function startBot() {
     console.error('❌ Failed to start bot:', err);
   }
 }
-
-startBot()});
+startBot();
