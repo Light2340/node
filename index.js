@@ -187,6 +187,11 @@ function getUser(db, userId) {
   if (!db[userId].cooldowns) db[userId].cooldowns = {};
   if (typeof db[userId].balance !== 'number') db[userId].balance = 0;
   if (db[userId].boost === undefined) db[userId].boost = null;
+   db[userId].cards = db[userId].cards.map(savedCard => {
+    if (!savedCard) return savedCard;
+    const latest = cards.find(c => c.id === savedCard.id);
+    return latest ? { ...savedCard, ...latest } : savedCard;
+  });
   return db[userId];
 }
 
