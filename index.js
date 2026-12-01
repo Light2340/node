@@ -242,7 +242,8 @@ function saveDB(data) {
 const CURRENCY_NAME = 'Tracks';
 
 const COOLDOWNS = {
-  drop: 10 * 60 * 1000,             // 10 minutes
+  drop: 10 * 60 * 1000,  // 10 Minutes
+  claim: 1 * 60 * 1000,           // 1 minute
   daily: 24 * 60 * 60 * 1000,       // 24 hours
   weekly: 7 * 24 * 60 * 60 * 1000,  // 7 days
   monthly: 30 * 24 * 60 * 60 * 1000 // 30 days
@@ -879,6 +880,45 @@ client.on('interactionCreate', async (interaction) => {
       } else if (sub === 'missing') {
         const ownedIds = new Set(user.cards.map(c => c.id));
         const missingCards = cards.filter(c => !ownedIds.has(c.id));
+        if (missingCards.length === 0) {
+          return interaction.editReply('🎉 You own every card in the pool! No missing cards to view.');
+        }
+
+        const cardId = interaction.options.getString('card_id');
+        if (cardId) {
+          cardToView = missingCards.find(c => c.id === cardId);
+          if (!cardToView) {
+            return interaction.editReply(`❌ No missing card found with ID \`${cardId}\`. Use a valid Card ID from \`cards.js\`.`);
+          }
+        } else {
+          cardToView = missingCards[Math.floor(Math.random() * missingCards.length)];
+        }
+        statusLabel = `Unowned Card (${missingCards.length} total missing)`;
+      }
+      try {
+        const fullBuffer = await sharp(cardToView.image)
+          .resize(806, 1095, { fit: 'fill' })
+          .webp({ quality: 90 })
+          .toBuffer();
+
+        const attachment = new AttachmentBuilder(fullBuffer, { name: 'card.webp' });
+        const embed = new EmbedBuilder()
+          .setTitle(`${cardToView.idol} — ${cardToView.group}`)
+          .setDescription(
+            `**Era:** ${cardToView.era}\n` +
+            `**Rarity:** ${cardToView.rarity}\n` +
+            `**Card ID:** \`${cardToView.id}\``
+          )
+          .setImage('attachment://card.webp')
+          .setColor(sub === 'owned' ? 0x9b59b6 : 0x95a5a6)
+          .setFooter({ text: statusLabel });
+
+        return interaction.editReply({ embeds: [embed], files: [attachment] });
+      } catch (err) {
+        console.error('Error loading image in /view:', cardToView.image, err);
+        return interaction.editReply(`⚠️ Found **${cardToView.idol}** (\`${cardToView.id}\`), but its image file (\`${cardToView.image}\`) could not be loaded on the server.`);
+      }
+
     }
     if (interaction.commandName === 'give-tracks') {
       if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
@@ -1011,7 +1051,6 @@ if (interaction.commandName === 'cooldowns') {
 
   return interaction.reply({ embeds: [embed] });
   }
-  }
 
    // Handle button clicks (1-3 drop claims & trades)
   if (interaction.isButton()) {
@@ -1041,12 +1080,17 @@ if (interaction.commandName === 'cooldowns') {
           ephemeral: true
         });
       }
-
+        const claimTimeLeft = COOLDOWNS.claim - (now - (user.cooldowns.claim || 0));
+        if (claimTimeLeft > 0) {
+          return interaction.reply({
+          content: `⏳ Your claim is on cooldown! Wait **${formatTime(claimTimeLeft)}** before claiming another card.`,
+          ephemeral: true
+        });
+      }
       // Check if this specific card slot was already claimed
       if (dropData.claimedBy[slot]) {
         return interaction.reply({ content: `❌ Card **#${slot + 1}** was already claimed!`, ephemeral: true });
       }
-
       // Limit each player to 1 card per drop
       if (dropData.claimedBy.includes(interaction.user.id)) {
         return interaction.reply({ content: '⚠️ You already claimed a card from this drop!', ephemeral: true });
