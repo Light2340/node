@@ -1010,6 +1010,7 @@ client.on('interactionCreate', async (interaction) => {
 
       return interaction.reply({ content: `<@${targetUser.id}>`, embeds: [embed], components: [row] });
     }
+    // INVENTORY
     if (interaction.commandName === 'inventory') {
       const db = loadDB();
       const userCards = db[interaction.user.id] || [];
@@ -1046,91 +1047,97 @@ if (interaction.commandName === 'cooldowns') {
 
   const embed = new EmbedBuilder()
     .setTitle(`⏱️ ${(interaction.member?.displayName || interaction.user.displayName)}'s Cooldowns`)
-    .setDescription(statusList.join('\n'))
+       .setDescription(statusList.join('\n'))
     .setColor(0xe67e22);
 
-  return interaction.reply({ embeds: [embed] });
-  }
+    return interaction.reply({ embeds: [embed] });
+  } // <-- 1. Closes /cooldowns
+ // <-- 2. Closes if (interaction.isChatInputCommand())!
+// Handle button clicks (1-3 drop claims, trades, & inventory pages)
+if (interaction.isButton()) {
+  // 1. Handle 1, 2, 3 drop claim buttons
+  if (interaction.customId.startsWith('dropclaim_')) {
+    const [, dropId, slotStr] = interaction.customId.split('_');
+    const slot = parseInt(slotStr, 10);
+    const dropData = activeDrops.get(dropId);
 
-   // Handle button clicks (1-3 drop claims & trades)
-  if (interaction.isButton()) {
-    // 1. Handle 1, 2, 3 drop claim buttons
-    if (interaction.customId.startsWith('dropclaim_')) {
-      const [, dropId, slotStr] = interaction.customId.split('_');
-      const slot = parseInt(slotStr, 10);
-      const dropData = activeDrops.get(dropId);
+    if (!dropData) {
+      return interaction.reply({ content: '⌛ This drop has already expired!', ephemeral: true });
+    }
 
-      if (!dropData) {
-        return interaction.reply({ content: '⌛ This drop has already expired!', ephemeral: true });
-      }
+    const elapsed = Date.now() - dropData.createdAt;
 
-      const elapsed = Date.now() - dropData.createdAt;
+    // Check 2-minute expiration
+    if (elapsed > 2 * 60 * 1000) {
+      activeDrops.delete(dropId);
+      return interaction.reply({ content: '⌛ Time is up! This drop has expired.', ephemeral: true });
+    }
 
-      // Check 2-minute expiration
-      if (elapsed > 2 * 60 * 1000) {
-        activeDrops.delete(dropId);
-        return interaction.reply({ content: '⌛ Time is up! This drop has expired.', ephemeral: true });
-      }
-
-      // Enforce 5-second priority for the person who ran /drop
-      if (elapsed < 5000 && interaction.user.id !== dropData.dropperId) {
-        const waitSec = Math.ceil((5000 - elapsed) / 1000);
-        return interaction.reply({
-          content: `⏳ Only <@${dropData.dropperId}> can claim during the first 5 seconds! Wait **${waitSec}s**.`,
-          ephemeral: true
-        });
-      }
-        const claimTimeLeft = COOLDOWNS.claim - (now - (user.cooldowns.claim || 0));
-        if (claimTimeLeft > 0) {
-          return interaction.reply({
-          content: `⏳ Your claim is on cooldown! Wait **${formatTime(claimTimeLeft)}** before claiming another card.`,
-          ephemeral: true
-        });
-      }
-      // Check if this specific card slot was already claimed
-      if (dropData.claimedBy[slot]) {
-        return interaction.reply({ content: `❌ Card **#${slot + 1}** was already claimed!`, ephemeral: true });
-      }
-      // Limit each player to 1 card per drop
-      if (dropData.claimedBy.includes(interaction.user.id)) {
-        return interaction.reply({ content: '⚠️ You already claimed a card from this drop!', ephemeral: true });
-      }
-
-      // Award the card to the player
-      const claimedCard = dropData.cards[slot];
-      dropData.claimedBy[slot] = interaction.user.id;
-
-      const db = loadDB();
-      getUser(db, interaction.user.id).cards.push(claimedCard);
-      saveDB(db);
-
-      // Update buttons so claimed slots disable while unclaimed slots stay open
-      const allClaimed = dropData.claimedBy.every(userId => userId !== null);
-      if (allClaimed) activeDrops.delete(dropId);
-
-      const updatedRow = new ActionRowBuilder().addComponents(
-        dropData.cards.map((_, i) =>
-          new ButtonBuilder()
-            .setCustomId(`dropclaim_${dropId}_${i}`)
-            .setLabel(dropData.claimedBy[i] ? `${i + 1} ✓` : `${i + 1}`)
-            .setStyle(dropData.claimedBy[i] ? ButtonStyle.Secondary : ButtonStyle.Primary)
-            .setDisabled(dropData.claimedBy[i] !== null)
-        )
-      );
-
-      await interaction.update({ components: [updatedRow] });
-      return interaction.followUp({
-        content: `🎉 **${(interaction.member?.displayName || interaction.user.displayName)}** claimed **#${slot + 1} — ${claimedCard.idol} (${claimedCard.group}) [${claimedCard.rarity}]**!`
+    // Enforce 5-second priority for the person who ran /drop
+    if (elapsed < 5000 && interaction.user.id !== dropData.dropperId) {
+      const waitSec = Math.ceil((5000 - elapsed) / 1000);
+      return interaction.reply({
+        content: `⏳ Only <@${dropData.dropperId}> can claim during the first 5 seconds! Wait **${waitSec}s**.`,
+        ephemeral: true
       });
     }
 
-    await interaction.update({ components: [disabledRow] });
+    // Load user & check claim cooldown BEFORE claiming
+    const db = loadDB();
+    const user = getUser(db, interaction.user.id);
+    const now = Date.now();
+
+    const claimTimeLeft = COOLDOWNS.claim - (now - (user.cooldowns.claim || 0));
+    if (claimTimeLeft > 0) {
+      return interaction.reply({
+        content: `⏳ Your claim is on cooldown! Wait **${formatTime(claimTimeLeft)}** before claiming another card.`,
+        ephemeral: true
+      });
+    }
+
+    // Check if this specific card slot was already claimed
+    if (dropData.claimedBy[slot]) {
+      return interaction.reply({ content: `❌ Card **#${slot + 1}** was already claimed!`, ephemeral: true });
+    }
+
+    // Limit each player to 1 card per drop
+    if (dropData.claimedBy.includes(interaction.user.id)) {
+      return interaction.reply({ content: '⚠️ You already claimed a card from this drop!', ephemeral: true });
+    }
+
+    // Award the card and save the claim cooldown
+    const claimedCard = dropData.cards[slot];
+    dropData.claimedBy[slot] = interaction.user.id;
+    user.cards.push(claimedCard);
+    user.cooldowns.claim = now;
+    saveDB(db);
+
+    // Update buttons so claimed slots disable while unclaimed slots stay open
+    const allClaimed = dropData.claimedBy.every(userId => userId !== null);
+    if (allClaimed) activeDrops.delete(dropId);
+
+    const updatedRow = new ActionRowBuilder().addComponents(
+      dropData.cards.map((_, i) =>
+        new ButtonBuilder()
+          .setCustomId(`dropclaim_${dropId}_${i}`)
+          .setLabel(dropData.claimedBy[i] ? `${i + 1} ✓` : `${i + 1}`)
+          .setStyle(dropData.claimedBy[i] ? ButtonStyle.Secondary : ButtonStyle.Primary)
+          .setDisabled(dropData.claimedBy[i] !== null)
+      )
+    );
+
+    await interaction.update({ components: [updatedRow] });
+    return interaction.followUp({
+      content: `🎉 **${(interaction.member?.displayName || interaction.user.displayName)}** claimed **#${slot + 1} — ${claimedCard.idol} (${claimedCard.group}) [${claimedCard.rarity}]**!`
+    });
   }
-  if (interaction.isButton() && interaction.customId.startsWith('trade_')) {
-      const parts = interaction.customId.split('_');
-      const action = parts[1];
-      const senderId = parts[2];
-      const receiverId = parts[3];
+
+  // 2. Handle Trade Accept / Decline buttons
+  if (interaction.customId.startsWith('trade_')) {
+    const parts = interaction.customId.split('_');
+    const action = parts[1];
+    const senderId = parts[2];
+    const receiverId = parts[3];
 
       if (interaction.user.id !== receiverId) {
         return interaction.reply({ content: 'Only the person receiving this trade offer can click these buttons!', ephemeral: true });
@@ -1195,7 +1202,7 @@ if (interaction.commandName === 'cooldowns') {
       const updatedPayload = await buildInventoryPage(invSession.username, ownerId, invSession.cards, targetPage);
       return interaction.editReply(updatedPayload);
     } // <--- Closing brace for invpage_  
-  });
+  };
 process.on('unhandledRejection', (error) => {
   console.error('Unhandled promise rejection:', error);
 });
@@ -1224,4 +1231,4 @@ async function startBot() {
   }
 }
 
-startBot();
+startBot()});
