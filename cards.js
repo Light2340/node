@@ -90,7 +90,8 @@ module.exports = [
         weight: 5,
         image: './images/SM-FO-04.png',
     },
-    { id: 'IN-FO-04',
+    { 
+        id: 'IN-FO-04',
         idol: 'I.N.',
         group: 'Stray Kids',
         era: 'Force',
@@ -99,6 +100,142 @@ module.exports = [
         image: './images/IN-FO-04.png',
     },
 // END OF STRAY KIDS CARDS
-// START OF DAILY:DIRECTION CARDS
-
+// START OF ATEEZ CARDS
+    {
+        id: 'HJ-GH-03',
+        idol: 'Hongjoong',
+        group: 'ATEEZ',
+        era: 'GOLDEN HOUR: Part.6',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/HJ-GH-03.png'
+    },
+    { 
+        id: 'SH-GH-03',
+        idol: 'Seonghwa',
+        group: 'ATEEZ',
+        era: 'GOLDEN HOUR: Part.6',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/SH-GH-03.png'
+    },
+     {
+        id: 'YH-GH-03',
+        idol: 'Yonghoon',
+        group: 'ATEEZ',
+        era: 'GOLDEN HOUR: Part.6',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/YH-GH-03.png'
+    },
+     {
+        id: 'YS-GH-03',
+        idol: 'Yeosang',
+        group: 'ATEEZ',
+        era: 'GOLDEN HOUR: Part.6',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/YS-GH-03.png'
+    },
+     {
+        id: 'SN-GH-03',
+        idol: 'San',
+        group: 'ATEEZ',
+        era: 'GOLDEN HOUR: Part.6',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/SN-GH-03.png'
+    },
+     {
+        id: 'MG-GH-03',
+        idol: 'Mingi',
+        group: 'ATEEZ',
+        era: 'GOLDEN HOUR: Part.6',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/MG-GH-03.png'
+    },
+     {
+        id: 'WY-GH-03',
+        idol: 'Wooyoung',
+        group: 'ATEEZ',
+        era: 'GOLDEN HOUR: Part.6',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/WY-GH-03.png'
+    },
+     {
+        id: 'JH-GH-03',
+        idol: 'Jongho',
+        group: 'ATEEZ',
+        era: 'GOLDEN HOUR: Part.6',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/JH-GH-03.png'
+    },
+// END OF ATEEZ CARDS
+// START OF ENHYPEN CARDS
+     {
+        id: 'HS-RU-03',
+        idol: 'Heeseung',
+        group: 'ENHYPEN',
+        era: 'ROMANCE: UNTOLD',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/HS-RU-03.png'
+    }, 
+    {
+        id: 'JA-RU-03',
+        idol: 'Jay',
+        group: 'ENHYPEN',
+        era: 'ROMANCE: UNTOLD',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/JA-RU-03.png'
+    }, 
+    {
+        id: 'JK-RU-03',
+        idol: 'Jake',
+        group: 'ENHYPEN',
+        era: 'ROMANCE: UNTOLD',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/JK-RU-03.png'
+    },
+    {
+        id: 'SH-RU-03',
+        idol: 'Sunghoon',
+        group: 'ENHYPEN',
+        era: 'ROMANCE: UNTOLD',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/SH-RU-03.png'
+    }, 
+    {
+        id: 'SO-RU-03',
+        idol: 'Sunoo',
+        group: 'ENHYPEN',
+        era: 'ROMANCE: UNTOLD',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/SO-RU-03.png'
+    }, 
+    {
+        id: 'JW-RU-03',
+        idol: 'Jungwon',
+        group: 'ENHYPEN',
+        era: 'ROMANCE: UNTOLD',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/JW-RU-03.png'
+    },
+    {
+        id: 'NK-RU-03',
+        idol: 'Ni-ki',
+        group: 'ENHYPEN',
+        era: 'ROMANCE: UNTOLD',
+        rarity: 'DEMO',
+        weight: 15,
+        image: './images/NK-RU-03.png'
+    }
 ];
