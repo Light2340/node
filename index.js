@@ -64,31 +64,51 @@ const invThumbCache = new Map(); // Caches small binder thumbnails in RAM for fa
 const CARDS_PER_PAGE = 10;
 
 // Builds the embed and Prev/Next buttons for a specific inventory page
-async function buildInventoryPage(username, ownerId, filteredCards, page) {
-  const totalPages = Math.ceil(filteredCards.length / CARDS_PER_PAGE);
+async function getStackedThumbBuffer(card, count, thumbW, thumbH) {
+  let baseBuf = invThumbCache.get(card.id);
+  if (!baseBuf) {
+    baseBuf = await sharp(card.image)
+      .resize(thumbW, thumbH, { fit: 'fill' })
+      .webp({ quality: 75, effort: 1 })
+      .toBuffer();
+    invThumbCache.set(card.id, baseBuf);
+  }
+
+  // If the player only owns 1 copy, return the clean thumbnail as-is
+  if (count <= 1) return baseBuf;
+
+  // Draw a crisp dark pill badge with "x#" in the bottom-right corner
+  const badgeSvg = Buffer.from(`
+    <svg width="${thumbW}" height="${thumbH}">
+      <rect x="${thumbW - 62}" y="${thumbH - 36}" width="54" height="28" rx="8" fill="rgba(15, 15, 25, 0.88)" stroke="#ffffff" stroke-width="1.5"/>
+      <text x="${thumbW - 35}" y="${thumbH - 16}" font-family="sans-serif" font-size="18" font-weight="bold" fill="#ffffff" text-anchor="middle">x${count}</text>
+    </svg>
+  `);
+
+  return sharp(baseBuf)
+    .composite([{ input: badgeSvg, top: 0, left: 0 }])
+    .webp({ quality: 75, effort: 1 })
+    .toBuffer();
+}
+
+// IMAGE ONLY AND 'PREV' AND 'NEXT' BUTTONS
+async function buildInventoryPage(username, ownerId, stackedCards, totalOwnedCount, page) {
+  const totalPages = Math.ceil(stackedCards.length / CARDS_PER_PAGE);
   const safePage = Math.max(0, Math.min(page, totalPages - 1));
   const start = safePage * CARDS_PER_PAGE;
-  const pageItems = filteredCards.slice(start, start + CARDS_PER_PAGE);
-  
+  const pageItems = stackedCards.slice(start, start + CARDS_PER_PAGE);
+
   const cols = 5;
   const rows = Math.ceil(pageItems.length / cols);
   const thumbW = 180;
-  const thumbH = 245; // Matches your 806 x 1095 aspect ratio
+  const thumbH = 245;
   const gap = 10;
 
   const gridWidth = cols * thumbW + (cols - 1) * gap;
   const gridHeight = rows * thumbH + (rows - 1) * gap;
 
   const thumbBuffers = await Promise.all(
-    pageItems.map(async ({ card }) => {
-      if (invThumbCache.has(card.id)) return invThumbCache.get(card.id);
-      const buf = await sharp(card.image)
-        .resize(thumbW, thumbH, { fit: 'fill' })
-        .webp({ quality: 75, effort: 1 })
-        .toBuffer();
-      invThumbCache.set(card.id, buf);
-      return buf;
-    })
+    pageItems.map(({ card, count }) => getStackedThumbBuffer(card, count, thumbW, thumbH))
   );
 
   const gridBuffer = await sharp({
@@ -106,25 +126,17 @@ async function buildInventoryPage(username, ownerId, filteredCards, page) {
         top: Math.floor(idx / cols) * (thumbH + gap)
       }))
     )
-    .webp({ quality: 80, effort: 2 })
+    .webp({ quality: 75, effort: 1 })
     .toBuffer();
 
   const attachment = new AttachmentBuilder(gridBuffer, { name: 'binder.webp' });
 
-  // 2. Build the matching slot list below the binder image
-  const list = pageItems
-    .map(({ card, slot }) => {
-      const tag = card.event ? ` 🎉 *(${card.event})*` : card.birthday ? ` 🎂 *(Birthday)*` : '';
-      return `**#${slot}** — ${card.idol} (${card.group}) • *${card.era}* **[${card.rarity}]**${tag}`;
-    })
-    .join('\n');
-
+  // Image-only embed (no text description!)
   const embed = new EmbedBuilder()
-    .setTitle(`📒 ${username}'s Binder (${filteredCards.length} total)`)
-    .setDescription(list)
+    .setTitle(`📒 ${username}'s Binder (${stackedCards.length} unique • ${totalOwnedCount} total)`)
     .setImage('attachment://binder.webp')
     .setColor(0x9b59b6)
-    .setFooter({ text: `Page ${safePage + 1} of ${totalPages} • Use /view owned slot:# to inspect at full 806x1095!` });
+    .setFooter({ text: `Page ${safePage + 1} of ${totalPages}` });
 
   const components = [];
   if (totalPages > 1) {
@@ -381,13 +393,13 @@ const commands = [
     .setDescription(`Check how many ${CURRENCY_NAME} you have.`),
   new SlashCommandBuilder()
     .setName('daily')
-    .setDescription(`Claim your daily ${CURRENCY_NAME} reward!`),
+    .setDescription(`Claim your daily ${CURRENCY_NAME} and 1 Random Card reward!`),
   new SlashCommandBuilder()
     .setName('weekly')
-    .setDescription(`Claim your weekly ${CURRENCY_NAME} reward!`),
+    .setDescription(`Claim your weekly ${CURRENCY_NAME} and 3 Random Cards reward!`),
   new SlashCommandBuilder()
     .setName('monthly')
-    .setDescription(`Claim your monthly ${CURRENCY_NAME} reward!`),
+    .setDescription(`Claim your monthly ${CURRENCY_NAME} and 5 Random Cards reward!`),
   new SlashCommandBuilder()
     .setName('cooldowns')
     .setDescription('Check your cooldown timers.'),
@@ -537,9 +549,10 @@ client.on('interactionCreate', async (interaction) => {
   
 
       // Automatically expire unclaimed buttons after 2 minutes
-      setTimeout(async () => {
+         setTimeout(async () => {
         const dropData = activeDrops.get(dropId);
-        if (!dropData) return;
+        if (!dropData) return; // Already finished & summarized if all 3 cards were claimed early
+        activeDrops.delete(dropId);
 
         const expiredRow = new ActionRowBuilder().addComponents(
           dropData.cards.map((_, i) =>
@@ -551,11 +564,28 @@ client.on('interactionCreate', async (interaction) => {
           )
         );
 
-        activeDrops.delete(dropId);
         await replyMessage.edit({
           content: '⌛ This drop has expired!',
           components: [expiredRow]
         }).catch(() => {});
+
+        const claimedLines = dropData.cards
+          .map((card, i) => {
+            if (!dropData.claimedBy[i]) return null;
+            return `**Card #${i + 1}: ${card.idol}** (<@${dropData.claimedBy[i]}>)\n**Era:** ${card.era}\n'${card.rarity}'`;
+          })
+          .filter(Boolean);
+
+        const summaryEmbed = new EmbedBuilder()
+          .setTitle('⌛ Drop Expired — Claim Summary')
+          .setDescription(
+            claimedLines.length > 0
+              ? claimedLines.join('\n\n')
+              : '*No cards were claimed from this drop.*'
+          )
+          .setColor(0x95a5a6);
+
+        await interaction.channel.send({ embeds: [summaryEmbed] }).catch(() => {});
       }, 2 * 60 * 1000);
 
       return;
@@ -574,28 +604,50 @@ client.on('interactionCreate', async (interaction) => {
 
     // /DAILY, /WEEKLY, /MONTHLY
     if (['daily', 'weekly', 'monthly'].includes(interaction.commandName)) {
+      const rewardConfig = {
+        daily:   { tracks: 100,  cardCount: 1, label: 'Daily' },
+        weekly:  { tracks: 500,  cardCount: 3, label: 'Weekly' },
+        monthly: { tracks: 1500, cardCount: 6, label: 'Monthly' }
+      };
+
+      const cmd = interaction.commandName;
+      const cfg = rewardConfig[cmd];
       const db = loadDB();
       const user = getUser(db, interaction.user.id);
-      const type = interaction.commandName;
       const now = Date.now();
-      const timeLeft = COOLDOWNS[type] - (now - (user.cooldowns[type] || 0));
+      const timeLeft = COOLDOWNS[cmd] - (now - (user.cooldowns[cmd] || 0));
 
       if (timeLeft > 0) {
         return interaction.reply({
-          content: `⏳ You already claimed your **${type}** reward! Come back in **${formatTime(timeLeft)}**.`,
+          content: `⏳ Your **${cfg.label}** reward is on cooldown! Come back in **${formatTime(timeLeft)}**.`,
           ephemeral: true
         });
       }
 
-      const amount = REWARDS[type];
-      user.balance += amount;
-      user.cooldowns[type] = now;
+           const pulledCards = [];
+      for (let i = 0; i < cfg.cardCount; i++) {
+        const card = getRandomCard(user);
+        if (card) {
+          pulledCards.push(card);
+          user.cards.push(card);
+        }
+      }
+
+      user.balance += cfg.tracks;
+      user.cooldowns[cmd] = now;
       saveDB(db);
 
+      const cardLines = pulledCards
+        .map((c, i) => `**${i + 1}.** ${c.idol} (${c.group}) — *${c.era}* **[${c.rarity}]**`)
+        .join('\n');
+
       const embed = new EmbedBuilder()
-        .setTitle(`${type.charAt(0).toUpperCase() + type.slice(1)} Reward Claimed!`)
-        .setDescription(`You earned **+${amount} ${CURRENCY_NAME}**!\nBank Balance: **${user.balance} ${CURRENCY_NAME}**`)
-        .setColor(0x2ecc71);
+        .setTitle(`🎁 ${cfg.label} Reward Claimed!`)
+        .setDescription(
+          `**+${cfg.tracks} ${CURRENCY_NAME}** *(Balance: ${user.balance})*\n\n` +
+          `**🎴 Cards Obtained (${cfg.cardCount}):**\n${cardLines}`
+        )
+        .setColor(0xf1c40f);
 
       return interaction.reply({ embeds: [embed] });
     }
@@ -681,7 +733,7 @@ client.on('interactionCreate', async (interaction) => {
       });
     }
     // /INVENTORY
-       if (interaction.commandName === 'inventory') {
+      if (interaction.commandName === 'inventory') {
       await interaction.deferReply();
 
       const db = loadDB();
@@ -696,29 +748,42 @@ client.on('interactionCreate', async (interaction) => {
       const rarityFilter = interaction.options.getString('rarity');
       const eventFilter = interaction.options.getString('event')?.toLowerCase();
 
-      const filtered = user.cards
-        .map((card, index) => ({ card, slot: index + 1 }))
-        .filter(({ card }) => {
-          if (groupFilter && !card.group.toLowerCase().includes(groupFilter)) return false;
-          if (idolFilter && !card.idol.toLowerCase().includes(idolFilter)) return false;
-          if (rarityFilter && card.rarity !== rarityFilter) return false;
-          if (eventFilter) {
-            if (!card.event) return false;
-            if (eventFilter !== 'any' && !card.event.toLowerCase().includes(eventFilter)) return false;
-          }
-          return true;
-        });
+      // Filter first, then stack duplicates by card.id
+      const stackedMap = new Map();
+      for (const card of user.cards) {
+        if (!card) continue;
+        if (groupFilter && !card.group.toLowerCase().includes(groupFilter)) continue;
+        if (idolFilter && !card.idol.toLowerCase().includes(idolFilter)) continue;
+        if (rarityFilter && card.rarity !== rarityFilter) continue;
+        if (eventFilter) {
+          if (!card.event) continue;
+          if (eventFilter !== 'any' && !card.event.toLowerCase().includes(eventFilter)) continue;
+        }
 
-      if (filtered.length === 0) {
+        if (stackedMap.has(card.id)) {
+          stackedMap.get(card.id).count += 1;
+        } else {
+          stackedMap.set(card.id, { card, count: 1 });
+        }
+      }
+
+      const stackedCards = Array.from(stackedMap.values());
+
+      if (stackedCards.length === 0) {
         return interaction.editReply('🔍 No cards in your binder matched those filters.');
       }
 
+      const totalOwnedCount = stackedCards.reduce((sum, item) => sum + item.count, 0);
+      const displayName = interaction.member?.displayName || interaction.user.displayName;
+
+      // Save stacked list in memory for ◀️ Prev and Next ▶️ buttons
       activeInventories.set(interaction.user.id, {
-        username: (interaction.member?.displayName || interaction.user.displayName),
-        cards: filtered
+        username: displayName,
+        cards: stackedCards,
+        totalOwnedCount
       });
 
-      const pagePayload = await buildInventoryPage((interaction.member?.displayName || interaction.user.displayName), interaction.user.id, filtered, 0);
+      const pagePayload = await buildInventoryPage(displayName, interaction.user.id, stackedCards, totalOwnedCount, 0);
       return interaction.editReply(pagePayload);
     }
 
@@ -1062,81 +1127,93 @@ if (interaction.commandName === 'cooldowns') {
 // Handle button clicks (1-3 drop claims, trades, & inventory pages)
 if (interaction.isButton()) {
   // 1. Handle 1, 2, 3 drop claim buttons
-  if (interaction.customId.startsWith('dropclaim_')) {
-    const [, dropId, slotStr] = interaction.customId.split('_');
-    const slot = parseInt(slotStr, 10);
-    const dropData = activeDrops.get(dropId);
+if (interaction.customId.startsWith('dropclaim_')) {
+   const [, dropId, slotStr] = interaction.customId.split('_');
+   const slot = parseInt(slotStr, 10);
+   const dropData = activeDrops.get(dropId);
 
-    if (!dropData) {
-      return interaction.reply({ content: '⌛ This drop has already expired!', ephemeral: true });
-    }
+   if (!dropData) {
+     return interaction.reply({ content: '⌛ This drop has already expired!', ephemeral: true });
+   }
 
-    const elapsed = Date.now() - dropData.createdAt;
+   const elapsed = Date.now() - dropData.createdAt;
 
-    // Check 2-minute expiration
-    if (elapsed > 2 * 60 * 1000) {
-      activeDrops.delete(dropId);
-      return interaction.reply({ content: '⌛ Time is up! This drop has expired.', ephemeral: true });
-    }
+   if (elapsed > 2 * 60 * 1000) {
+     activeDrops.delete(dropId);
+     return interaction.reply({ content: '⌛ Time is up! This drop has expired.', ephemeral: true });
+   }
 
-    // Enforce 5-second priority for the person who ran /drop
-    if (elapsed < 5000 && interaction.user.id !== dropData.dropperId) {
-      const waitSec = Math.ceil((5000 - elapsed) / 1000);
-      return interaction.reply({
-        content: `⏳ Only <@${dropData.dropperId}> can claim during the first 5 seconds! Wait **${waitSec}s**.`,
-        ephemeral: true
-      });
-    }
+   if (elapsed < 5000 && interaction.user.id !== dropData.dropperId) {
+     const waitSec = Math.ceil((5000 - elapsed) / 1000);
+     return interaction.reply({
+       content: `⏳ Only <@${dropData.dropperId}> can claim during the first 5 seconds! Wait **${waitSec}s**.`,
+       ephemeral: true
+     });
+   }
 
-    // Load user & check claim cooldown BEFORE claiming
-    const db = loadDB();
-    const user = getUser(db, interaction.user.id);
-    const now = Date.now();
+   const db = loadDB();
+   const user = getUser(db, interaction.user.id);
+   const now = Date.now();
 
-    const claimTimeLeft = COOLDOWNS.claim - (now - (user.cooldowns.claim || 0));
-    if (claimTimeLeft > 0) {
-      return interaction.reply({
-        content: `⏳ Your claim is on cooldown! Wait **${formatTime(claimTimeLeft)}** before claiming another card.`,
-        ephemeral: true
-      });
-    }
+   const claimTimeLeft = COOLDOWNS.claim - (now - (user.cooldowns.claim || 0));
+   if (claimTimeLeft > 0) {
+     return interaction.reply({
+       content: `⏳ Your claim is on cooldown! Wait **${formatTime(claimTimeLeft)}** before claiming another card.`,
+       ephemeral: true
+     });
+   }
 
-    // Check if this specific card slot was already claimed
-    if (dropData.claimedBy[slot]) {
-      return interaction.reply({ content: `❌ Card **#${slot + 1}** was already claimed!`, ephemeral: true });
-    }
+   if (dropData.claimedBy[slot]) {
+     return interaction.reply({ content: `❌ Card **#${slot + 1}** was already claimed!`, ephemeral: true });
+   }
 
-    // Limit each player to 1 card per drop
-    if (dropData.claimedBy.includes(interaction.user.id)) {
-      return interaction.reply({ content: '⚠️ You already claimed a card from this drop!', ephemeral: true });
-    }
+   if (dropData.claimedBy.includes(interaction.user.id)) {
+     return interaction.reply({ content: '⚠️ You already claimed a card from this drop!', ephemeral: true });
+   }
 
-    // Award the card and save the claim cooldown
-    const claimedCard = dropData.cards[slot];
-    dropData.claimedBy[slot] = interaction.user.id;
-    user.cards.push(claimedCard);
-    user.cooldowns.claim = now;
-    saveDB(db);
+   // Award the card and save cooldown
+   const claimedCard = dropData.cards[slot];
+   dropData.claimedBy[slot] = interaction.user.id;
+   user.cards.push(claimedCard);
+   user.cooldowns.claim = now;
+   saveDB(db);
 
-    // Update buttons so claimed slots disable while unclaimed slots stay open
-    const allClaimed = dropData.claimedBy.every(userId => userId !== null);
-    if (allClaimed) activeDrops.delete(dropId);
+   const allClaimed = dropData.claimedBy.every(userId => userId !== null);
+   if (allClaimed) activeDrops.delete(dropId);
 
-    const updatedRow = new ActionRowBuilder().addComponents(
-      dropData.cards.map((_, i) =>
-        new ButtonBuilder()
-          .setCustomId(`dropclaim_${dropId}_${i}`)
-          .setLabel(dropData.claimedBy[i] ? `${i + 1} ✓` : `${i + 1}`)
-          .setStyle(dropData.claimedBy[i] ? ButtonStyle.Secondary : ButtonStyle.Primary)
-          .setDisabled(dropData.claimedBy[i] !== null)
-      )
-    );
+   const updatedRow = new ActionRowBuilder().addComponents(
+     dropData.cards.map((_, i) =>
+       new ButtonBuilder()
+         .setCustomId(`dropclaim_${dropId}_${i}`)
+         .setLabel(dropData.claimedBy[i] ? `${i + 1} ✓` : `${i + 1}`)
+         .setStyle(dropData.claimedBy[i] ? ButtonStyle.Secondary : ButtonStyle.Primary)
+         .setDisabled(dropData.claimedBy[i] !== null)
+     )
+   );
 
-    await interaction.update({ components: [updatedRow] });
-    return interaction.followUp({
-      content: `🎉 **${(interaction.member?.displayName || interaction.user.displayName)}** claimed **#${slot + 1} — ${claimedCard.idol} (${claimedCard.group}) [${claimedCard.rarity}]**!`
-    });
-  }
+   await interaction.update({ components: [updatedRow] });
+
+   // Dismissible confirmation message for the claimer only
+   await interaction.followUp({
+     content: `You have claimed "${claimedCard.idol}"`,
+     ephemeral: true
+   });
+
+   // If all 3 cards were claimed early, send the summary embed right away
+   if (allClaimed) {
+     const claimedLines = dropData.cards.map((card, i) =>
+       `**Card #${i + 1}: ${card.idol}** (<@${dropData.claimedBy[i]}>)\n**Era:** ${card.era}\n'${card.rarity}'`
+     );
+
+     const summaryEmbed = new EmbedBuilder()
+       .setTitle('✨ Drop Complete — Claim Summary')
+       .setDescription(claimedLines.join('\n\n'))
+       .setColor(0x2ecc71);
+
+     await interaction.channel.send({ embeds: [summaryEmbed] }).catch(() => {});
+   }
+   return;
+ }
 
   // 2. Handle Trade Accept / Decline buttons
   if (interaction.customId.startsWith('trade_')) {
@@ -1177,6 +1254,9 @@ if (interaction.isButton()) {
       saveDB(db);
 
       return interaction.update({ content: '✅ **Trade successful!** Both binders have been updated.', components: [disabledRow] });
+    }
+
+    // 3. Handle Inventory Page buttons
       if (interaction.customId.startsWith('invpage_')) {
       const [, ownerId, targetPageStr] = interaction.customId.split('_');
        if (interaction.user.id !== ownerId) {
@@ -1208,8 +1288,7 @@ if (interaction.isButton()) {
       const updatedPayload = await buildInventoryPage(invSession.username, ownerId, invSession.cards, targetPage);
       return interaction.editReply(updatedPayload);
     } // <--- Closing brace for invpage_  
-  }
-});
+  });
 process.on('unhandledRejection', (error) => {
   console.error('Unhandled promise rejection:', error);
 });
