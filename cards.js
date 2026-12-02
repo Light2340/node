@@ -121,7 +121,7 @@ module.exports = [
     },
      {
         id: 'YH-GH-03',
-        idol: 'Yonghoon',
+        idol: 'Yunho',
         group: 'ATEEZ',
         era: 'GOLDEN HOUR: Part.6',
         rarity: 'DEMO',
