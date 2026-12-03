@@ -296,7 +296,7 @@ module.exports = [
         weight: 50,
         image: './images/YS-FD-03.png',
     
-    }
+    },
 // End of DAILY:DIRECTION cards
 // Start of Soloist cards
     {
@@ -306,6 +306,6 @@ module.exports = [
         era: 'Cosmos',
         rarity: 'DRAFT',
         weight: 30,
-        image: './images/BI-CO-02.png'
+        image: './images/BI-CO-02.png',
     }
 ];
