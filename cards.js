@@ -19,13 +19,13 @@ module.exports = [
         image: './images/BC-GT-02.png',
     },
     {
-        id: 'BG-HP-03',
+        id: 'BC-HP-03',
         idol: 'Bang Chan',
         group: 'Stray Kids',
         era: 'HOP',
         rarity: 'DEMO',
         weight: 15,
-        image: './images/BG-HP-03.png',
+        image: './images/BC-HP-03.png',
     },
     {
         id: 'BC-FO-04',
