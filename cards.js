@@ -242,59 +242,59 @@ module.exports = [
     // End of ENHYPEN cards
     // Start of DAILY:DIRECTION cards
     {
-        id: 'EK-FD-03',
+        id: 'EK-FD-01',
         idol: 'En-Kim',
         group: 'DAILY:DIRECTION',
         era: 'FIRST:DELIVERY',
         rarity: 'REC',
         weight: 50,
-        image: './images/EK-FD-03.png'
+        image: './images/EK-FD-01.png'
     },
     {
-        id: 'EV-FD-03',
+        id: 'EV-FD-01',
         idol: 'E-Van',
         group: 'DAILY:DIRECTION',
         era: 'FIRST:DELIVERY',
         rarity: 'REC',
         weight: 50,
-        image: './images/EV-FD-03.png'
+        image: './images/EV-FD-01.png'
     },
     {
-        id: 'JH-FD-03',
+        id: 'JH-FD-01',
         idol: 'Joohyoung',
         group: 'DAILY:DIRECTION',
         era: 'FIRST:DELIVERY',
         rarity: 'REC',
         weight: 50,
-        image: './images/JH-FD-03.png'
+        image: './images/JH-FD-01.png'
     },
     {
-        id: 'JW-FD-03',
+        id: 'JW-FD-01',
         idol: 'Jihwan',
         group: 'DAILY:DIRECTION',
         era: 'FIRST:DELIVERY',
         rarity: 'REC',
         weight: 50,
-        image: './images/JW-FD-03.png',    
+        image: './images/JW-FD-01.png',    
     },
     {
-        id: 'WW-FD-03',
+        id: 'WW-FD-01',
         idol: 'Wonwoo',
         group: 'DAILY:DIRECTION',
         era: 'FIRST:DELIVERY',
         rarity: 'REC',
         weight: 50,
-        image: './images/WW-FD-03.png'
+        image: './images/WW-FD-01.png'
     
     },
     {
-        id: 'YS-FD-03',
+        id: 'YS-FD-01',
         idol: 'Yoonseok',
         group: 'DAILY:DIRECTION',
         era: 'FIRST:DELIVERY',
         rarity: 'REC',
         weight: 50,
-        image: './images/YS-FD-03.png',
+        image: './images/YS-FD-01.png',
     
     },
 // End of DAILY:DIRECTION cards
