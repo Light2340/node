@@ -237,5 +237,73 @@ module.exports = [
         rarity: 'DEMO',
         weight: 15,
         image: './images/NK-RU-03.png'
+    },
+// END OF ENHYPEN CARDS
+// START OF DAILY:DIRECTION CARDS
+    {
+        id: 'EK-FD-01',
+        idol: 'En-Kim',
+        group: 'DAILY:DIRECTION',
+        era: 'FIRST:DELIVERY',
+        rarity: 'REC',
+        weight: 50,
+        image: './images/EK-FD-01.png'
+    },
+    {
+        id: 'EV-FD-01',
+        idol: 'E-Van',
+        group: 'DAILY:DIRECTION',
+        era: 'FIRST:DELIVERY',
+        rarity: 'REC',
+        weight: 50,
+        image: './images/EV-FD-01.png'
+    },
+    {
+        id: 'JH-FD-01',
+        idol: 'Joohyoung',
+        group: 'DAILY:DIRECTION',
+        era: 'FIRST:DELIVERY',
+        rarity: 'REC',
+        weight: 50,
+        image: './images/JH-FD-01.png'
+    },
+    {
+        id: 'JW-FD-01',
+        idol: 'Jihwan',
+        group: 'DAILY:DIRECTION',
+        era: "FIRST:DELIVERY",
+        rarity: 'REC',
+        weight: 50,
+        image: './images/JW-FD-01.png'
+    },
+    {
+        id: 'WW-FD-01',
+        idol: 'Wonwoo',
+        group: 'DAILY:DIRECTION',
+        era: "FIRST:DELIVERY",
+        rarity: 'REC',
+        weight: 50,
+        image: './images/WW-FD-01.png'
+    },
+    {
+        id: 'YS-FD-01',
+        idol: 'Yoonseok',
+        group: 'DAILY:DIRECTION',
+        era: "FIRST:DELIVERY",
+        rarity: 'REC',
+        weight: 50,
+        image: './images/YS-FD-01.png'
+    },
+// END OF DAILY:DIRECTION CARDS
+// START OF SOLOIST CARDS
+    {
+        id: 'BI-CO-02',
+        idol: 'B.I',
+        group: 'Soloist',
+        era: 'Cosmos',
+        rarity: 'DRAFT',
+        weight: 30,
+        image: './images/BI-CO-02.png'
     }
+
 ];
