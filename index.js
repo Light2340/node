@@ -435,17 +435,6 @@ const REWARDS = {
 };
 
 // Automatically upgrades old user entries so existing cards stay safe
-function getUser(db, userId) {
-  if (!db[userId]) {
-    db[userId] = { balance: 0, cards: [], cooldowns: {} };
-  } else if (Array.isArray(db[userId])) {
-    db[userId] = { balance: 0, cards: db[userId], cooldowns: {} };
-  }
-  if (!db[userId].cooldowns) db[userId].cooldowns = {};
-  if (typeof db[userId].balance !== 'number') db[userId].balance = 0;
-  return db[userId];
-}
-
 function formatTime(ms) {
   const seconds = Math.floor((ms / 1000) % 60);
   const minutes = Math.floor((ms / (1000 * 60)) % 60);
@@ -836,6 +825,8 @@ client.on('interactionCreate', async (interaction) => {
       await interaction.deferReply();
 
       user.cooldowns.drop = now;
+      if (!user.reminders) user.reminders = { enabled: {}, notified: {}, channelId: null };
+      if (!user.reminders.notified) user.reminders.notified = {};
       user.reminders.notified.drop = false;
       user.reminders.channelId = interaction.channelId;
       saveDB(db);
