@@ -349,6 +349,7 @@ function getUser(db, userId) {
   if (!db[userId] || Array.isArray(db[userId])) {
     db[userId] = { balance: 0, cards: [], bag: [], cooldowns: {}, boost: null };
   }
+  if (!Array.isArray(db[userId].bag)) db[userId].bag = [];
   if (!db[userId].cooldowns) db[userId].cooldowns = {};
   if (typeof db[userId].balance !== 'number') db[userId].balance = 0;
   if (db[userId].boost === undefined) db[userId].boost = null;
@@ -1303,8 +1304,8 @@ client.on('interactionCreate', async (interaction) => {
       return interaction.editReply(pagePayload);
     }
 
-    // /SHOP
-    if (interaction.commandName === 'shop') {
+    // /MUSIC-SHOP
+    if (interaction.commandName === 'music-shop') {
       const eventStatus = activeEvent.active
         ? `🟢 **ACTIVE EVENT:** ${activeEvent.name}`
         : `🔴 **No Active Event** *(Event items locked until an event starts)*`;
@@ -1701,6 +1702,143 @@ client.on('interactionCreate', async (interaction) => {
         .setFooter({ text: 'Make sure your server DMs are open to receive reminder messages!' });
 
       return interaction.reply({ embeds: [embed], ephemeral: true });
+    }
+        if (interaction.commandName === 'use-boost') {
+      const db = loadDB();
+      const user = getUser(db, interaction.user.id);
+      const boostKey = interaction.options.getString('boost');
+      const overrideTarget = interaction.options.getString('target')?.trim();
+
+      // Check if they already have an active boost running
+      const activeLeft = user.boost ? (user.boost.remaining ?? user.boost.dropsLeft ?? 0) : 0;
+      if (activeLeft > 0) {
+        return interaction.reply({
+          content: `⚡ You already have an active boost (**${user.boost.name || user.boost.target}** — **${activeLeft}** drops left)! Finish those drops before activating another one.`,
+          ephemeral: true
+        });
+      }
+
+      // Find the matching boost in their bag
+      const bagIndex = user.bag.findIndex(b => b.type === 'boost' && b.itemKey === boostKey);
+      if (bagIndex === -1) {
+        return interaction.reply({
+          content: `❌ You don't have a **${BOOST_NAMES[boostKey]}** in your bag! Buy one from \`/music-shop\` first.`,
+          ephemeral: true
+        });
+      }
+
+      const bagItem = user.bag[bagIndex];
+      const chosenTarget = overrideTarget || bagItem.target;
+
+      if ((boostKey === 'boost_group' || boostKey === 'boost_idol') && !chosenTarget) {
+        return interaction.reply({
+          content: `⚠️ Please specify a **target** (${boostKey === 'boost_group' ? 'group name' : 'idol name'}) when running \`/use-boost\`!`,
+          ephemeral: true
+        });
+      }
+
+      if (boostKey === 'boost_event' && !activeEvent.active) {
+        return interaction.reply({
+          content: '🔴 You can only activate an Event Boost while an event is active!',
+          ephemeral: true
+        });
+      }
+
+      // Remove 1 boost from bag & activate using BOOST_DURATION
+      const shortType = boostKey === 'boost_group' ? 'group' : boostKey === 'boost_idol' ? 'idol' : 'event';
+      user.bag.splice(bagIndex, 1);
+      user.boost = {
+        type: shortType,
+        itemKey: boostKey,
+        name: BOOST_NAMES[boostKey],
+        target: chosenTarget || activeEvent.name,
+        multiplier: boostKey === 'boost_idol' ? 4 : boostKey === 'boost_group' ? 3 : 2,
+        remaining: BOOST_DURATION,
+        dropsLeft: BOOST_DURATION
+      };
+      saveDB(db);
+
+      return interaction.reply({
+        content: `⚡ Activated **${user.boost.name}**${chosenTarget ? ` for **${chosenTarget}**` : ''}! Your rate boost is active for your next **${BOOST_DURATION}** \`/drop\` commands.`
+      });
+    }
+
+    // /OPEN-BOX (Unbox a purchased box from user.bag)
+    if (interaction.commandName === 'open-box') {
+      const db = loadDB();
+      const user = getUser(db, interaction.user.id);
+      const boxKey = interaction.options.getString('box');
+      const overrideTarget = interaction.options.getString('target')?.trim();
+
+      // Find the matching box in their bag
+      const bagIndex = user.bag.findIndex(b => b.type === 'box' && b.itemKey === boxKey);
+      if (bagIndex === -1) {
+        return interaction.reply({
+          content: `❌ You don't have a **${BOX_NAMES[boxKey]}** in your bag! Buy one from \`/music-shop\` first.`,
+          ephemeral: true
+        });
+      }
+
+      const bagItem = user.bag[bagIndex];
+      const chosenTarget = overrideTarget || bagItem.target;
+      let pool = cards;
+      let pullCount = 5;
+
+      if (boxKey === 'box_random5') {
+        pool = cards;
+        pullCount = 5;
+      } else if (boxKey === 'box_group5') {
+        if (!chosenTarget) {
+          return interaction.reply({ content: '⚠️ Please enter a **target** group name to open this box!', ephemeral: true });
+        }
+        pool = cards.filter(c => c.group.toLowerCase().includes(chosenTarget.toLowerCase()));
+        pullCount = 5;
+      } else if (boxKey === 'box_idol5') {
+        if (!chosenTarget) {
+          return interaction.reply({ content: '⚠️ Please enter a **target** idol name to open this box!', ephemeral: true });
+        }
+        pool = cards.filter(c => c.idol.toLowerCase().includes(chosenTarget.toLowerCase()));
+        pullCount = 5;
+      } else if (boxKey === 'box_bday3') {
+        pool = cards.filter(c => c.birthday === true);
+        pullCount = 3;
+      } else if (boxKey === 'box_event2') {
+        if (!activeEvent.active) {
+          return interaction.reply({ content: '🔴 You can only open an Event Box while an event is active!', ephemeral: true });
+        }
+        pool = cards.filter(c => c.event && c.event.toLowerCase() === activeEvent.name.toLowerCase());
+        pullCount = 2;
+      }
+
+      if (pool.length === 0) {
+        return interaction.reply({
+          content: `❌ No cards matched that box's pool${chosenTarget ? ` (**${chosenTarget}**)` : ''}! Your box was not consumed.`,
+          ephemeral: true
+        });
+      }
+
+      // Remove 1 box from bag and pull the cards
+      user.bag.splice(bagIndex, 1);
+      const pulled = [];
+      for (let i = 0; i < pullCount; i++) {
+        const card = getRandomCard(null, pool);
+        if (card) {
+          pulled.push(card);
+          user.cards.push(card);
+        }
+      }
+      saveDB(db);
+
+      const cardList = pulled
+        .map((c, i) => `**${i + 1}.** ${c.idol} (${c.group}) — *${c.era}* **[${c.rarity}]**`)
+        .join('\n');
+
+      const embed = new EmbedBuilder()
+        .setTitle(`📦 ${BOX_NAMES[boxKey]} Opened!`)
+        .setDescription(cardList)
+        .setColor(0x2ecc71);
+
+      return interaction.reply({ embeds: [embed] });
     }
     // /COOLDOWNS
 if (interaction.commandName === 'cooldowns') {
