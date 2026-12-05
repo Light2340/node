@@ -816,6 +816,7 @@ client.once('clientReady', async () => {
 
 // 2. Handle slash commands and button clicks
 client.on('interactionCreate', async (interaction) => {
+   try {
   if (interaction.isChatInputCommand()) {
        if (interaction.commandName === 'drop') {
       const db = loadDB();
@@ -1916,8 +1917,7 @@ if (interaction.customId.startsWith('dropclaim_')) {
       const updatedPayload = await buildInventoryPage(invSession.username, ownerId, invSession.cards, targetPage);
       return interaction.editReply(updatedPayload);
     }
-  
-      if (interaction.user.id !== ownerId) {
+     if (interaction.user.id !== ownerId) {
         return interaction.reply({ content: 'Run `/inventory` yourself to browse your own binder!', ephemeral: true });
       }
 
@@ -1926,18 +1926,40 @@ if (interaction.customId.startsWith('dropclaim_')) {
         return interaction.reply({ content: '⌛ This inventory session expired—run `/inventory` again!', ephemeral: true });
       }
 
+      await interaction.deferUpdate();
       const targetPage = parseInt(targetPageStr, 10);
-      const updatedPayload = await buildInventoryPage(invSession.username, ownerId, invSession.cards, targetPage);
+      const updatedPayload = await buildInventoryPage(
+        invSession.username,
+        ownerId,
+        invSession.cards,
+        invSession.totalOwnedCount,
+        targetPage
+      );
       return interaction.editReply(updatedPayload);
-    } // <--- Closing brace for invpage_  
-  });
+    } // <-- Closes invpage_ (if (interaction.isButton()) is already closed!)
+  } catch (err) { // <-- Closes try { and starts catch (err)
+    console.error('Interaction error:', err);
+    if (interaction.isRepliable() && !interaction.replied && !interaction.deferred) {
+      await interaction.reply({ content: `⚠️ Error: \`${err.message}\``, ephemeral: true }).catch(() => {});
+    } else if (interaction.deferred && !interaction.replied) {
+      await interaction.editReply(`⚠️ Error: \`${err.message}\``).catch(() => {});
+    }
+  } // <-- Closes catch (err)
+}); // <-- Closes c
+// Error & Keep-Alive Listeners (OUTSIDE interactionCreate)
+client.on('error', (error) => {
+  console.error('Discord client error:', error);
+});
+
 process.on('unhandledRejection', (error) => {
   console.error('Unhandled promise rejection:', error);
 });
+
 const express = require('express');
 const app = express();
 app.get('/', (req, res) => res.send('Chris Bot is awake!'));
 app.listen(process.env.PORT || 3000, () => console.log('Keep-alive server ready'));
+
 async function startBot() {
   try {
     await mongoose.connect(process.env.MONGO_URI);
