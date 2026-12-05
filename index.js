@@ -157,6 +157,159 @@ async function buildInventoryPage(username, ownerId, stackedCards, totalOwnedCou
 
   return { embeds: [embed], files: [attachment], components };
 }
+const activeCollections = new Map(); // Stores open /collection pages in memory
+const bwThumbCache = new Map();      // Caches black-and-white thumbnails for unowned cards
+
+// Helper to get either a full-color thumbnail (owned) or black-and-white thumbnail (missing)
+async function getCollectionThumbBuffer(card, isOwned, thumbW, thumbH) {
+  let colorBuf = invThumbCache.get(card.id);
+  if (!colorBuf) {
+    colorBuf = await sharp(card.image)
+      .resize(thumbW, thumbH, { fit: 'fill' })
+      .webp({ quality: 75, effort: 1 })
+      .toBuffer();
+    invThumbCache.set(card.id, colorBuf);
+  }
+
+  // Return full-color image if owned
+  if (isOwned) return colorBuf;
+
+  // Return cached black-and-white image if unowned
+  let bwBuf = bwThumbCache.get(card.id);
+  if (!bwBuf) {
+    bwBuf = await sharp(colorBuf)
+      .grayscale()
+      .modulate({ brightness: 0.85 }) // Slightly dimmed so unowned cards stand out clearly
+      .webp({ quality: 75, effort: 1 })
+      .toBuffer();
+    bwThumbCache.set(card.id, bwBuf);
+  }
+  return bwBuf;
+}
+
+// Builds the visual color + B&W collection grid and Prev/Next buttons
+async function buildCollectionPage(username, ownerId, collectionItems, ownedCount, page) {
+  const totalPages = Math.ceil(collectionItems.length / CARDS_PER_PAGE); // 10 cards per page (5x2)
+  const safePage = Math.max(0, Math.min(page, totalPages - 1));
+  const start = safePage * CARDS_PER_PAGE;
+  const pageItems = collectionItems.slice(start, start + CARDS_PER_PAGE);
+
+  const cols = 5;
+  const rows = Math.ceil(pageItems.length / cols);
+  const thumbW = 180;
+  const thumbH = 245;
+  const gap = 10;
+
+  const gridWidth = cols * thumbW + (cols - 1) * gap;
+  const gridHeight = rows * thumbH + (rows - 1) * gap;
+
+  const thumbBuffers = await Promise.all(
+    pageItems.map(({ card, isOwned }) => getCollectionThumbBuffer(card, isOwned, thumbW, thumbH))
+  );
+
+  const gridBuffer = await sharp({
+    create: {
+      width: gridWidth,
+      height: gridHeight,
+      channels: 4,
+      background: { r: 0, g: 0, b: 0, alpha: 0 }
+    }
+  })
+    .composite(
+      thumbBuffers.map((input, idx) => ({
+        input,
+        left: (idx % cols) * (thumbW + gap),
+        top: Math.floor(idx / cols) * (thumbH + gap)
+      }))
+    )
+    .webp({ quality: 75, effort: 1 })
+    .toBuffer();
+
+  const attachment = new AttachmentBuilder(gridBuffer, { name: 'collection.webp' });
+  const pct = Math.round((ownedCount / collectionItems.length) * 100);
+
+  // Clean list below the grid showing ✅ (color) vs ⬛ (black & white) + Card IDs
+  const list = pageItems
+    .map(({ card, isOwned }) => {
+      const statusIcon = isOwned ? '✅' : '⬛';
+      const eventTag = card.event ? ` 🎉 *(${card.event})*` : '';
+      return `${statusIcon} \`${card.id}\` — **${card.idol}** (${card.group}) • *${card.era}* **[${card.rarity}]**${eventTag}`;
+    })
+    .join('\n');
+
+  const embed = new EmbedBuilder()
+    .setTitle(`📚 ${username}'s Collection (${ownedCount} / ${collectionItems.length} • ${pct}%)`)
+    .setDescription(list)
+    .setImage('attachment://collection.webp')
+    .setColor(0x9b59b6)
+    .setFooter({ text: `Page ${safePage + 1} of ${totalPages} • Color = Owned | Black & White = Missing` });
+
+  const components = [];
+  if (totalPages > 1) {
+    const row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`colpage_${ownerId}_${safePage - 1}`)
+        .setLabel('◀️ Prev')
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(safePage === 0),
+      new ButtonBuilder()
+        .setCustomId(`colpage_${ownerId}_${safePage + 1}`)
+        .setLabel('Next ▶️')
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(safePage >= totalPages - 1)
+    );
+    components.push(row);
+  }
+
+  return { embeds: [embed], files: [attachment], components };
+}
+const activeMissingViews = new Map(); // Stores open /view missing sessions in memory
+
+// Builds a single full-resolution missing card page with Prev/Next buttons
+async function buildMissingViewPage(ownerId, missingCards, index) {
+  const total = missingCards.length;
+  const safeIndex = Math.max(0, Math.min(index, total - 1));
+  const card = missingCards[safeIndex];
+
+  const fullBuffer = await sharp(card.image)
+    .resize(806, 1095, { fit: 'fill' })
+    .webp({ quality: 90 })
+    .toBuffer();
+
+  const attachment = new AttachmentBuilder(fullBuffer, { name: 'missing-card.webp' });
+
+  const eventLine = card.event ? `\n**Event:** 🎉 ${card.event}` : card.birthday ? `\n**Special:** 🎂 Birthday` : '';
+
+  const embed = new EmbedBuilder()
+    .setTitle(`${card.idol} — ${card.group}`)
+    .setDescription(
+      `**Era:** ${card.era}\n` +
+      `**Rarity:** ${card.rarity}\n` +
+      `**Card ID:** \`${card.id}\`${eventLine}`
+    )
+    .setImage('attachment://missing-card.webp')
+    .setColor(0x95a5a6)
+    .setFooter({ text: `Missing Card ${safeIndex + 1} of ${total}` });
+
+  const components = [];
+  if (total > 1) {
+    const row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`missview_${ownerId}_${safeIndex - 1}`)
+        .setLabel('◀️ Prev')
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(safeIndex === 0),
+      new ButtonBuilder()
+        .setCustomId(`missview_${ownerId}_${safeIndex + 1}`)
+        .setLabel('Next ▶️')
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(safeIndex >= total - 1)
+    );
+    components.push(row);
+  }
+
+  return { embeds: [embed], files: [attachment], components };
+}
 let activeEvent = {
   active: false,
   name: 'None'
@@ -164,10 +317,10 @@ let activeEvent = {
 
 // Shop Prices in Tracks (adjust numbers anytime!)
 const SHOP_PRICES = {
-  rarity_1: 200,      // Random 1★ card
-  rarity_2: 350,      // Random 2★ card
-  rarity_3: 750,      // Random 3★ card
-  rarity_4: 1500,     // Random 4★ card
+  rarity_1: 200,      // Random REC card
+  rarity_2: 350,      // Random DRAFT card
+  rarity_3: 750,      // Random DEMO card
+  rarity_4: 1500,     // Random PLATINUM card
   event_card: 5000,   // Random card from active event
   boost_group: 500,   // 3x drop rate for a chosen group (lasts 5 drops)
   boost_idol: 600,    // 4x drop rate for a chosen idol (lasts 5 drops)
@@ -186,7 +339,7 @@ const BOX_NAMES = {
   box_event2: 'SurprISE' // 2 active event cards
 };
 const BOOST_NAMES = {
-  boost_group: '8 Makes 1', // 3x drop rate for a chosen group (lasts 5 drops)
+  boost_group: '8 is FATE', // 3x drop rate for a chosen group (lasts 5 drops)
   boost_idol: "CB97's Choice", // 4x drop rate for a chosen idol (lasts 5 drops)
   boost_event: "WolfChan's Magic Touch" // 2x drop rate for an active event (lasts 5 drops)
 };
@@ -194,11 +347,18 @@ const BOOST_DURATION = 5; // Number of drops a boost lasts
 // Upgrade getUser to track active power-up boosts
 function getUser(db, userId) {
   if (!db[userId] || Array.isArray(db[userId])) {
-    db[userId] = { balance: 0, cards: [], cooldowns: {}, boost: null };
+    db[userId] = { balance: 0, cards: [], bag: [], cooldowns: {}, boost: null };
   }
   if (!db[userId].cooldowns) db[userId].cooldowns = {};
   if (typeof db[userId].balance !== 'number') db[userId].balance = 0;
   if (db[userId].boost === undefined) db[userId].boost = null;
+  if (typeof db[userId].bio !== 'string') db[userId].bio = '';
+  if (db[userId].favoriteCard === undefined) db[userId].favoriteCard = null;
+  if (!db[userId].reminders) {
+    db[userId].reminders = { enabled: {}, notified: {}, channelId: null };
+  }
+  if (!db[userId].reminders.enabled) db[userId].reminders.enabled = {};
+  if (!db[userId].reminders.notified) db[userId].reminders.notified = {};
    db[userId].cards = db[userId].cards.map(savedCard => {
     if (!savedCard) return savedCard;
     const latest = cards.find(c => c.id === savedCard.id);
@@ -260,8 +420,9 @@ const CURRENCY_NAME = 'Tracks';
 
 const COOLDOWNS = {
   drop: 10 * 60 * 1000,  // 10 Minutes
-  claim: 1 * 60 * 1000,           // 1 minute
-  daily: 24 * 60 * 60 * 1000,       // 24 hours
+  claim: 1 * 60 * 1000,  // 1 Minute
+  produce: 30 * 60 * 1000,  // 30 Minutes
+  daily: 24 * 60 * 60 * 1000,  // 24 hours
   weekly: 7 * 24 * 60 * 60 * 1000,  // 7 days
   monthly: 30 * 24 * 60 * 60 * 1000 // 30 days
 };
@@ -308,12 +469,11 @@ function getRandomCard() {
   return cards[0];
 }
 
-// 1. Register your slash commands
+// EVERYONE COMMANDS
 const commands = [
   new SlashCommandBuilder()
     .setName('drop')
     .setDescription('Drop 3 random K-pop photocards claim 1 and other players can claim the others!'),
-  //Inventory command with optional filters for group, idol, rarity, and event
     new SlashCommandBuilder()
     .setName('inventory')
     .setDescription('View all the photocards in your collection.')
@@ -329,7 +489,7 @@ const commands = [
     .addStringOption(opt => opt.setName('event').setDescription('Filter by event name (or type "any")')),
     // /shop
   new SlashCommandBuilder()
-    .setName('shop')
+    .setName('music-shop')
     .setDescription('View all cards, power-ups, and boxes available for Tracks.'),
 
   // /buy
@@ -373,20 +533,22 @@ const commands = [
         .setDescription('View a card from your own /inventory')
         .addIntegerOption(opt => opt.setName('slot').setDescription('Slot number from your /inventory').setRequired(true))
     )
-    .addSubcommand(sub =>
+     .addSubcommand(sub =>
       sub
         .setName('missing')
-        .setDescription('Browse or inspect a card you do NOT own yet')
-        .addStringOption(opt => opt.setName('card_id').setDescription('Optional specific Card ID to preview (leave blank for random missing card)'))
+        .setDescription('Browse all cards you are missing with Prev/Next buttons')
+        .addStringOption(opt => opt.setName('group').setDescription('Filter missing cards by group'))
+        .addStringOption(opt => opt.setName('idol').setDescription('Filter missing cards by idol'))
+        .addStringOption(opt =>
+          opt.setName('rarity').setDescription('Filter missing cards by rarity').addChoices(
+            { name: 'DRAFT', value: 'DRAFT' },
+            { name: 'DEMO', value: 'DEMO' },
+            { name: 'REC', value: 'REC' },
+            { name: 'PLATINUM', value: 'PLATINUM' }
+          )
+        )
+        .addStringOption(opt => opt.setName('card_id').setDescription('Jump directly to a specific missing Card ID'))
     ),
-
-  // STAFF: Toggle active event on or off
-  new SlashCommandBuilder()
-    .setName('set-event')
-    .setDescription('[Staff] Turn a shop/drop event on or off.')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addBooleanOption(opt => opt.setName('active').setDescription('True to turn event ON, False to turn OFF').setRequired(true))
-    .addStringOption(opt => opt.setName('name').setDescription('Event name matching cards.js (e.g., Halloween 2026)')),
     //Bank command to check how many Tracks a user has
   new SlashCommandBuilder()
     .setName('bank')
@@ -415,7 +577,126 @@ const commands = [
     .addIntegerOption(opt =>
       opt.setName('their_card').setDescription('Card number from their /inventory').setRequired(true)
     ),
-    new SlashCommandBuilder()
+  new SlashCommandBuilder()
+    .setName('profile')
+    .setDescription('View your profile.')
+    .addSubcommand(sub =>
+      sub
+       .setName('view')
+       .setDescription('View your your profile or a friends profile.')
+       .addUserOption(opt => opt.setName('user').setDescription('User whose profile to view. (leave blank to view your own)').setRequired(false))
+    )
+    .addSubcommand(sub =>
+      sub
+        .setName('bio')
+        .setDescription('Set a bio for your profile.')
+        .addStringOption(opt => 
+          opt
+          .setName('text')
+          .setDescription('Your new bio text (max 200 characters)')
+          .setMaxLength(200)
+          .setRequired(true)
+        )
+      )
+      .addSubcommand(sub =>
+      sub
+        .setName('favorite')
+        .setDescription('Set your favorite owned card to display on your profile')
+        .addStringOption(opt =>
+          opt
+            .setName('card_id')
+            .setDescription('Card ID of a card you own (e.g., BC-TT-01)')
+            .setRequired(true)
+        )
+   ),
+
+
+  new SlashCommandBuilder()
+    .setName('collection')
+    .setDescription('View your collection of cards. Filter them by group, idol, rarity, or event.')
+    .addStringOption(opt => opt.setName('group').setDescription('Filter by group name'))
+    .addStringOption(opt => opt.setName('idol').setDescription('Filter by idol name'))
+    .addStringOption(opt =>
+      opt.setName('rarity').setDescription('Filter by rarity').addChoices(
+        { name: 'REC', value: 'REC' },
+        { name: 'DRAFT', value: 'DRAFT' },
+        { name: 'DEMO', value: 'DEMO' },
+        { name: 'PLATINUM', value: 'PLATINUM' }
+      )
+    )
+    .addStringOption(opt => opt.setName('event').setDescription('Filter by event name (or type "any")')),
+  new SlashCommandBuilder()
+    .setName('produce')
+    .setDescription(`Produce a song in the studio and earn ${CURRENCY_NAME} every 30 minutes!`),
+  new SlashCommandBuilder()
+    .setName('use-boost')
+    .setDescription(`Use a boost to increase your chances of getting rare cards.`)
+     .addStringOption(opt =>
+      opt
+        .setName('boost')
+        .setDescription('Which boost from your bag do you want to activate?')
+        .setRequired(true)
+        .addChoices(
+          { name: `${BOOST_NAMES.boost_group} (3x Group Rate)`, value: 'boost_group' },
+          { name: `${BOOST_NAMES.boost_idol} (4x Idol Rate)`, value: 'boost_idol' },
+          { name: `${BOOST_NAMES.boost_event} (2x Event Rate)`, value: 'boost_event' }
+        )
+    )
+    .addStringOption(opt =>
+      opt
+        .setName('target')
+        .setDescription('Group or Idol name (if you did not pick one when buying)')
+        .setRequired(false)
+    ),
+  new SlashCommandBuilder()
+    .setName('open-box')
+    .setDescription(`Open a box you purchased from the /music-shop.`)
+    .addStringOption(opt =>
+      opt
+        .setName('box')
+        .setDescription('Which box from your bag do you want to open?')
+        .setRequired(true)
+        .addChoices(
+          { name: `${BOX_NAMES.box_random5} (5 Random Cards)`, value: 'box_random5' },
+          { name: `${BOX_NAMES.box_group5} (5 Group Cards)`, value: 'box_group5' },
+          { name: `${BOX_NAMES.box_idol5} (5 Idol Cards)`, value: 'box_idol5' },
+          { name: `${BOX_NAMES.box_bday3} (3 Birthday Cards)`, value: 'box_bday3' },
+          { name: `${BOX_NAMES.box_event2} (2 Event Cards)`, value: 'box_event2' }
+        )
+    )
+    .addStringOption(opt =>
+      opt
+        .setName('target')
+        .setDescription('Group or Idol name (if you did not pick one when buying)')
+        .setRequired(false)
+    ),
+  new SlashCommandBuilder()
+    .setName('reminders')
+    .setDescription('Toggle DM reminders for /drop, /daily, /weekly, /monthly, /claim, and /produce are ready.')
+    .addStringOption(opt =>
+      opt
+        .setName('command')
+        .setDescription('Choose which reminder to toggle (or "all" / "status")')
+        .setRequired(true)
+        .addChoices(
+          { name: 'All Cooldowns (Toggle All On/Off)', value: 'all' },
+          { name: '/drop', value: 'drop' },
+          { name: '/claim', value: 'claim' },
+          { name: '/produce', value: 'produce' },
+          { name: '/daily', value: 'daily' },
+          { name: '/weekly', value: 'weekly' },
+          { name: '/monthly', value: 'monthly' },
+          { name: 'View Reminder Status', value: 'status' }
+        )
+    ),
+      // STAFF Commands
+  new SlashCommandBuilder()
+    .setName('set-event')
+    .setDescription('[Staff] Turn a shop/drop event on or off.')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addBooleanOption(opt => opt.setName('active').setDescription('True to turn event ON, False to turn OFF').setRequired(true))
+    .addStringOption(opt => opt.setName('name').setDescription('Event name matching cards.js (e.g., Halloween 2026)')),
+   new SlashCommandBuilder()
     .setName('give-tracks')
     .setDescription('[Staff] Give Tracks to a player.')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild) // Hides from normal members
@@ -452,8 +733,6 @@ const commands = [
           { name: '/monthly', value: 'monthly' }
         )
     ),
-
-  // STAFF: Add a card directly to a player's inventory by Card ID
   new SlashCommandBuilder()
     .setName('add-card')
     .setDescription("[Staff] Add a specific card directly to a player's inventory.")
@@ -464,8 +743,6 @@ const commands = [
     .addStringOption(opt =>
       opt.setName('card_id').setDescription('Card ID from cards.js (e.g., bangchan-01)').setRequired(true)
     ),
-
-  // STAFF: Remove a card from a player's inventory by slot number
   new SlashCommandBuilder()
     .setName('remove-card')
     .setDescription("[Staff] Remove a card from a player's inventory by slot number.")
@@ -483,6 +760,58 @@ client.once('clientReady', async () => {
   const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
   await rest.put(Routes.applicationCommands(client.user.id), { body: commands });
   console.log('Commands (/drop, /inventory) registered!');
+   setInterval(async () => {
+    const db = loadDB();
+    const now = Date.now();
+    const reminderLabels = {
+      drop: '🎴 Your **`/drop`** is ready!',
+      claim: '✨ Your card **`/claim`** cooldown is over!',
+      produce: '🎛️ Your **`/produce`** studio session is ready!',
+      daily: '🎁 Your **`/daily`** reward is ready to claim!',
+      weekly: '📦 Your **`/weekly`** reward is ready to claim!',
+      monthly: '🏆 Your **`/monthly`** reward is ready to claim!'
+    };
+
+    let changed = false;
+
+    for (const [userId, userData] of Object.entries(db)) {
+      if (!userData || !userData.reminders || !userData.reminders.enabled) continue;
+      if (!userData.cooldowns) continue;
+
+      const readyMessages = [];
+
+      for (const [cmd, duration] of Object.entries(COOLDOWNS)) {
+        if (!userData.reminders.enabled[cmd]) continue;
+        if (userData.reminders.notified?.[cmd]) continue;
+
+        const lastUsed = userData.cooldowns[cmd] || 0;
+        if (lastUsed > 0 && now - lastUsed >= duration) {
+          readyMessages.push(reminderLabels[cmd] || `✅ **/${cmd}** is ready!`);
+          if (!userData.reminders.notified) userData.reminders.notified = {};
+          userData.reminders.notified[cmd] = true;
+          changed = true;
+        }
+      }
+
+      if (readyMessages.length > 0) {
+        const alertText = `🔔 **Chris Bot Reminder:**\n${readyMessages.join('\n')}`;
+        try {
+          const discordUser = await client.users.fetch(userId);
+          await discordUser.send(alertText);
+        } catch {
+          // Fallback to pinging in their last-used channel if their DMs are closed
+          if (userData.reminders.channelId) {
+            const channel = await client.channels.fetch(userData.reminders.channelId).catch(() => null);
+            if (channel && channel.isTextBased()) {
+              await channel.send(`<@${userId}> ${readyMessages.join(' • ')}`).catch(() => {});
+            }
+          }
+        }
+      }
+    }
+
+    if (changed) saveDB(db);
+  }, 30 * 1000);
 });
 
 // 2. Handle slash commands and button clicks
@@ -505,6 +834,8 @@ client.on('interactionCreate', async (interaction) => {
       await interaction.deferReply();
 
       user.cooldowns.drop = now;
+      user.reminders.notified.drop = false;
+      user.reminders.channelId = interaction.channelId;
       saveDB(db);
 
       const droppedCards = [getRandomCard(), getRandomCard(), getRandomCard()];
@@ -590,6 +921,96 @@ client.on('interactionCreate', async (interaction) => {
 
       return;
     }
+    if (interaction.commandName === 'produce') {
+      const db = loadDB();
+      const user = getUser(db, interaction.user.id);
+      const now = Date.now();
+
+      const timeLeft = COOLDOWNS.produce - (now - (user.cooldowns.produce || 0));
+      if (timeLeft > 0) {
+        return interaction.reply({
+          content: `⏳ Your studio equipment is cooling down! Come back in **${formatTime(timeLeft)}** to produce again.`,
+          ephemeral: true
+        });
+      }
+
+      // Random reward between 100 and 1500 Tracks (adjust anytime!)
+      const minReward = 100;
+      const maxReward = 1500;
+      const earned = Math.floor(Math.random() * (maxReward - minReward + 1)) + minReward;
+
+      const studioPrompts = [
+        "you and Chan layered heavy 808s and synth leads on a late-night demo track",
+        'Chris recorded crisp vocal harmonies and polished the final master',
+        'CB97 chopped up a sample and built an energetic chorus drop',
+        'mixed a moody R&B beat in the studio with 3RACHA',
+        'you helped Chan write a catchy bridge and finalized the guide vocal'
+      ];
+      const action = studioPrompts[Math.floor(Math.random() * studioPrompts.length)];
+      const displayName = interaction.member?.displayName || interaction.user.displayName;
+
+      user.balance += earned;
+      user.cooldowns.produce = now;
+      user.reminders.notified.produce = false;
+      user.reminders.channelId = interaction.channelId;
+      saveDB(db);
+
+      const embed = new EmbedBuilder()
+        .setTitle('🎛️ Studio Session Complete!')
+        .setDescription(
+          `**${displayName}** ${action} and earned **+${earned} ${CURRENCY_NAME}**!\n\n` +
+          `**Current Balance:** **${user.balance} ${CURRENCY_NAME}**`
+        )
+        .setColor(0x3498db)
+        .setFooter({ text: 'Come back in 30 minutes for your next session!' });
+
+      return interaction.reply({ embeds: [embed] });
+    }
+    if (interaction.commandName === 'collection') {
+      await interaction.deferReply();
+
+      const db = loadDB();
+      const user = getUser(db, interaction.user.id);
+
+      const groupFilter = interaction.options.getString('group')?.toLowerCase();
+      const idolFilter = interaction.options.getString('idol')?.toLowerCase();
+      const rarityFilter = interaction.options.getString('rarity');
+      const eventFilter = interaction.options.getString('event')?.toLowerCase();
+
+      const matchingPool = cards.filter(card => {
+        if (!card) return false;
+        if (groupFilter && !card.group.toLowerCase().includes(groupFilter)) return false;
+        if (idolFilter && !card.idol.toLowerCase().includes(idolFilter)) return false;
+        if (rarityFilter && card.rarity !== rarityFilter) return false;
+        if (eventFilter) {
+          if (!card.event) return false;
+          if (eventFilter !== 'any' && !card.event.toLowerCase().includes(eventFilter)) return false;
+        }
+        return true;
+      });
+
+      if (matchingPool.length === 0) {
+        return interaction.editReply('🔍 No cards exist in the bot matching those filters.');
+      }
+
+      const ownedIds = new Set(user.cards.filter(Boolean).map(c => c.id));
+      const collectionItems = matchingPool.map(card => ({
+        card,
+        isOwned: ownedIds.has(card.id)
+      }));
+
+      const ownedCount = collectionItems.filter(item => item.isOwned).length;
+      const displayName = interaction.member?.displayName || interaction.user.displayName;
+
+      activeCollections.set(interaction.user.id, {
+        username: displayName,
+        items: collectionItems,
+        ownedCount
+      });
+
+      const pagePayload = await buildCollectionPage(displayName, interaction.user.id, collectionItems, ownedCount, 0);
+      return interaction.editReply(pagePayload);
+    }
     if (interaction.commandName === 'bank') {
       const db = loadDB();
       const user = getUser(db, interaction.user.id);
@@ -600,6 +1021,98 @@ client.on('interactionCreate', async (interaction) => {
         .setColor(0x3498db);
 
       return interaction.reply({ embeds: [embed] });
+    }
+        // /PROFILE (View, Bio, Favorite Card)
+    if (interaction.commandName === 'profile') {
+      const db = loadDB();
+      const sub = interaction.options.getSubcommand();
+
+      // --- SET BIO ---
+      if (sub === 'bio') {
+        const user = getUser(db, interaction.user.id);
+        const bioText = interaction.options.getString('text').trim();
+        user.bio = bioText;
+        saveDB(db);
+
+        return interaction.reply({
+          content: `📝 **Profile bio updated!**\n> "${bioText}"`,
+          ephemeral: true
+        });
+      }
+
+      // --- SET FAVORITE CARD ---
+      if (sub === 'favorite') {
+        const user = getUser(db, interaction.user.id);
+        const inputId = interaction.options.getString('card_id').trim();
+
+        // Check that the player owns this card
+        const ownedMatch = user.cards.find(c => c && c.id.toLowerCase() === inputId.toLowerCase());
+        if (!ownedMatch) {
+          return interaction.reply({
+            content: `❌ You don't own a card with ID \`${inputId}\`! Check your \`/inventory\` or \`/view owned\` first.`,
+            ephemeral: true
+          });
+        }
+
+        user.favoriteCard = ownedMatch.id;
+        saveDB(db);
+
+        return interaction.reply({
+          content: `💖 Set your favorite card to **${ownedMatch.idol} (${ownedMatch.group}) — ${ownedMatch.era} [${ownedMatch.rarity}]** (\`${ownedMatch.id}\`)!`,
+          ephemeral: true
+        });
+      }
+
+      // --- VIEW PROFILE ---
+      if (sub === 'view') {
+        await interaction.deferReply();
+
+        const targetUser = interaction.options.getUser('user') || interaction.user;
+        const targetMember = interaction.options.getMember('user') || (targetUser.id === interaction.user.id ? interaction.member : null);
+        const displayName = targetMember?.displayName || targetUser.displayName;
+
+        const profileData = getUser(db, targetUser.id);
+        const validCards = profileData.cards.filter(Boolean);
+        const totalCards = validCards.length;
+        const uniqueCards = new Set(validCards.map(c => c.id)).size;
+
+        // Resolve favorite card details + thumbnail if set
+        let favText = '*None set yet* (`/profile favorite`)';
+        const files = [];
+
+        if (profileData.favoriteCard) {
+          const favObj = cards.find(c => c.id === profileData.favoriteCard);
+          if (favObj) {
+            favText = `**${favObj.idol}** (${favObj.group}) — *${favObj.era}* **[${favObj.rarity}]** (\`${favObj.id}\`)`;
+            try {
+              const favThumb = await sharp(favObj.image)
+                .resize(260, 353, { fit: 'fill' })
+                .webp({ quality: 85 })
+                .toBuffer();
+              files.push(new AttachmentBuilder(favThumb, { name: 'favcard.webp' }));
+            } catch (err) {
+              console.error('Could not load favorite card image:', favObj.image, err);
+            }
+          }
+        }
+
+        const embed = new EmbedBuilder()
+          .setTitle(`🎧 ${displayName}'s Studio Profile`)
+          .setThumbnail(targetUser.displayAvatarURL({ size: 256 }))
+          .setDescription(
+            `**Bio:** ${profileData.bio ? `"${profileData.bio}"` : '*No bio set yet*'}\n\n` +
+            `**💖 Favorite Card:**\n${favText}\n\n` +
+            `**🎴 Cards Collected:** **${totalCards}** total (**${uniqueCards} / ${cards.length}** unique)\n` +
+            `**🎵 ${CURRENCY_NAME}:** **${profileData.balance}**`
+          )
+          .setColor(0x5dade2);
+
+        if (files.length > 0) {
+          embed.setImage('attachment://favcard.webp');
+        }
+
+        return interaction.editReply({ embeds: [embed], files });
+      }
     }
 
     // /DAILY, /WEEKLY, /MONTHLY
@@ -635,6 +1148,8 @@ client.on('interactionCreate', async (interaction) => {
 
       user.balance += cfg.tracks;
       user.cooldowns[cmd] = now;
+      user.reminders.notified[cmd] = false;
+      user.reminders.channelId = interaction.channelId;
       saveDB(db);
 
       const cardLines = pulledCards
@@ -859,6 +1374,7 @@ client.on('interactionCreate', async (interaction) => {
 
       // --- HANDLE RARITY CARDS ---
       if (item.startsWith('rarity_')) {
+        const tierMap = { '1': 'DRAFT', '2': 'DEMO', '3': 'REC', '4': 'PLATINUM' };
         const tier = `${item.split('_')[1]}★`;
         const pool = cards.filter(c => c.rarity === tier);
         if (pool.length === 0) return interaction.reply({ content: `No **${tier}** cards exist in the pool yet!`, ephemeral: true });
@@ -880,45 +1396,58 @@ client.on('interactionCreate', async (interaction) => {
         rewardSummary = `🎉 Event Pull: **${wonCard.idol} (${wonCard.group}) — ${wonCard.era} [${wonCard.rarity}]**!`;
       }
 
-      // --- HANDLE POWER-UPS ---
-      else if (item === 'boost_group' || item === 'boost_idol') {
-        const type = item === 'boost_group' ? 'group' : 'idol';
-        const exists = cards.some(c => c[type].toLowerCase() === target.toLowerCase());
-        if (!exists) return interaction.reply({ content: `❌ Couldn't find any cards matching ${type} **"${target}"**.`, ephemeral: true });
-
-        user.balance -= price;
-        user.boost = { type, target, remaining: 5 };
-        rewardSummary = `⚡ Activated **${target}** (${type}) drop rate boost for your next **5 `/drop` commands**!`;
-      }
-
-      // --- HANDLE BOXES ---
-      else if (item.startsWith('box_')) {
-        let pulled = [];
-
-        if (item === 'box_random5') {
-          pulled = pullMultiple(cards, 5);
-        } else if (item === 'box_group5') {
-          const pool = cards.filter(c => c.group.toLowerCase() === target.toLowerCase());
-          if (pool.length === 0) return interaction.reply({ content: `❌ No cards found for group **"${target}"**.`, ephemeral: true });
-          pulled = pullMultiple(pool, 5);
-        } else if (item === 'box_idol5') {
-          const pool = cards.filter(c => c.idol.toLowerCase() === target.toLowerCase());
-          if (pool.length === 0) return interaction.reply({ content: `❌ No cards found for idol **"${target}"**.`, ephemeral: true });
-          pulled = pullMultiple(pool, 5);
-        } else if (item === 'box_bday3') {
-          const pool = cards.filter(c => c.birthday === true);
-          if (pool.length === 0) return interaction.reply({ content: '🎂 No birthday cards are in the card pool yet!', ephemeral: true });
-          pulled = pullMultiple(pool, 3);
-        } else if (item === 'box_event2') {
-          const pool = cards.filter(c => c.event && c.event.toLowerCase() === activeEvent.name.toLowerCase());
-          if (pool.length === 0) return interaction.reply({ content: `🎉 No event cards found for **${activeEvent.name}**!`, ephemeral: true });
-          pulled = pullMultiple(pool, 2);
+ // --- HANDLE POWER-UPS (Store in player's bag for /use-boost) ---
+      else if (item.startsWith('boost_')) {
+        if (item === 'boost_group' || item === 'boost_idol') {
+          const type = item === 'boost_group' ? 'group' : 'idol';
+          if (!target) {
+            return interaction.reply({ content: `⚠️ Please enter a **target** (${type} name) when buying this boost!`, ephemeral: true });
+          }
+          const exists = cards.some(c => c[type].toLowerCase() === target.toLowerCase());
+          if (!exists) {
+            return interaction.reply({ content: `❌ Couldn't find any cards matching ${type} **"${target}"**.`, ephemeral: true });
+          }
+        } else if (item === 'boost_event' && !activeEvent.active) {
+          return interaction.reply({ content: '🔴 There is no active event right now!', ephemeral: true });
         }
 
         user.balance -= price;
-        user.cards.push(...pulled);
-        rewardSummary = `📦 **Box Opened!** You received:\n` +
-          pulled.map((c, i) => `**${i + 1}.** ${c.idol} (${c.group}) — *${c.era}* **[${c.rarity}]**`).join('\n');
+        user.bag.push({
+          type: 'boost',
+          itemKey: item,
+          name: BOOST_NAMES[item],
+          target: target || null
+        });
+        rewardSummary = `🎒 Added **${BOOST_NAMES[item]}**${target ? ` (**${target}**)` : ''} to your bag! Use \`/use-boost\` whenever you're ready to activate it.`;
+      }
+
+      // --- HANDLE BOXES (Store in player's bag for /open-box) ---
+      else if (item.startsWith('box_')) {
+        if (item === 'box_group5') {
+          if (!target) return interaction.reply({ content: '⚠️ Please enter a **target** group name!', ephemeral: true });
+          const pool = cards.filter(c => c.group.toLowerCase() === target.toLowerCase());
+          if (pool.length === 0) return interaction.reply({ content: `❌ No cards found for group **"${target}"**.`, ephemeral: true });
+        } else if (item === 'box_idol5') {
+          if (!target) return interaction.reply({ content: '⚠️ Please enter a **target** idol name!', ephemeral: true });
+          const pool = cards.filter(c => c.idol.toLowerCase() === target.toLowerCase());
+          if (pool.length === 0) return interaction.reply({ content: `❌ No cards found for idol **"${target}"**.`, ephemeral: true });
+        } else if (item === 'box_bday3') {
+          const pool = cards.filter(c => c.birthday === true);
+          if (pool.length === 0) return interaction.reply({ content: '🎂 No birthday cards are in the card pool yet!', ephemeral: true });
+        } else if (item === 'box_event2') {
+          if (!activeEvent.active) return interaction.reply({ content: '🔴 There is no active event right now!', ephemeral: true });
+          const pool = cards.filter(c => c.event && c.event.toLowerCase() === activeEvent.name.toLowerCase());
+          if (pool.length === 0) return interaction.reply({ content: `🎉 No event cards found for **${activeEvent.name}**!`, ephemeral: true });
+        }
+
+        user.balance -= price;
+        user.bag.push({
+          type: 'box',
+          itemKey: item,
+          name: BOX_NAMES[item],
+          target: target || null
+        });
+        rewardSummary = `🎒 Added **${BOX_NAMES[item]}**${target ? ` (**${target}**)` : ''} to your bag! Use \`/open-box\` whenever you're ready to open it.`;
       }
 
       saveDB(db);
@@ -947,24 +1476,42 @@ client.on('interactionCreate', async (interaction) => {
           return interaction.editReply(`❌ You don't have a card at slot **#${slot}** in your \`/inventory\`.`);
         }
         statusLabel = `Owned • Binder Slot #${slot}`;
-      } else if (sub === 'missing') {
-        const ownedIds = new Set(user.cards.map(c => c.id));
-        const missingCards = cards.filter(c => !ownedIds.has(c.id));
-        if (missingCards.length === 0) {
-          return interaction.editReply('🎉 You own every card in the pool! No missing cards to view.');
-        }
+} else if (sub === 'missing') {
+          const ownedIds = new Set(user.cards.filter(Boolean).map(c => c.id));
+          let missingCards = cards.filter(c => c && !ownedIds.has(c.id));
 
-        const cardId = interaction.options.getString('card_id');
-        if (cardId) {
-          cardToView = missingCards.find(c => c.id === cardId);
-          if (!cardToView) {
-            return interaction.editReply(`❌ No missing card found with ID \`${cardId}\`. Use a valid Card ID from \`cards.js\`.`);
+          if (missingCards.length === 0) {
+            return interaction.editReply('🏆 You already own every single card in the bot!');
           }
-        } else {
-          cardToView = missingCards[Math.floor(Math.random() * missingCards.length)];
+
+          const groupFilter = interaction.options.getString('group')?.toLowerCase();
+          const idolFilter = interaction.options.getString('idol')?.toLowerCase();
+          const rarityFilter = interaction.options.getString('rarity');
+          const requestedId = interaction.options.getString('card_id')?.trim();
+
+          if (groupFilter) missingCards = missingCards.filter(c => c.group.toLowerCase().includes(groupFilter));
+          if (idolFilter) missingCards = missingCards.filter(c => c.idol.toLowerCase().includes(idolFilter));
+          if (rarityFilter) missingCards = missingCards.filter(c => c.rarity === rarityFilter);
+
+          if (missingCards.length === 0) {
+            return interaction.editReply('🔍 You are not missing any cards matching those filters!');
+          }
+
+          let startIndex = 0;
+          if (requestedId) {
+            const foundIdx = missingCards.findIndex(c => c.id.toLowerCase() === requestedId.toLowerCase());
+            if (foundIdx === -1) {
+              return interaction.editReply(`❌ Either \`${requestedId}\` doesn't exist in \`cards.js\` or you already own it!`);
+            }
+            startIndex = foundIdx;
+          }
+
+          // Save session in memory so ◀️ Prev and Next ▶️ can flip through every missing card
+          activeMissingViews.set(interaction.user.id, missingCards);
+
+          const pagePayload = await buildMissingViewPage(interaction.user.id, missingCards, startIndex);
+          return interaction.editReply(pagePayload);
         }
-        statusLabel = `Unowned Card (${missingCards.length} total missing)`;
-      }
       try {
         const fullBuffer = await sharp(cardToView.image)
           .resize(806, 1095, { fit: 'fill' })
@@ -1102,6 +1649,58 @@ client.on('interactionCreate', async (interaction) => {
       await interaction.reply({ embeds: [embed] });
     }
   }
+   if (interaction.commandName === 'reminders') {
+      const db = loadDB();
+      const user = getUser(db, interaction.user.id);
+      const choice = interaction.options.getString('command');
+      const allTypes = ['drop', 'claim', 'produce', 'daily', 'weekly', 'monthly'];
+
+      user.reminders.channelId = interaction.channelId;
+
+      if (choice === 'all') {
+        const anyOff = allTypes.some(type => !user.reminders.enabled[type]);
+        for (const type of allTypes) {
+          user.reminders.enabled[type] = anyOff;
+          user.reminders.notified[type] = false;
+        }
+        saveDB(db);
+
+        return interaction.reply({
+          content: anyOff
+            ? '🔔 **All cooldown reminders turned ON!** I will DM you whenever `/drop`, `/claim`, `/produce`, `/daily`, `/weekly`, or `/monthly` is ready.'
+            : '🔕 **All cooldown reminders turned OFF.**',
+          ephemeral: true
+        });
+      }
+
+      if (choice !== 'status') {
+        const newState = !user.reminders.enabled[choice];
+        user.reminders.enabled[choice] = newState;
+        user.reminders.notified[choice] = false;
+        saveDB(db);
+
+        return interaction.reply({
+          content: newState
+            ? `🔔 **/${choice}** reminder turned **ON**!`
+            : `🔕 **/${choice}** reminder turned **OFF**.`,
+          ephemeral: true
+        });
+      }
+
+      // Show current status for all 6 commands
+      const statusLines = allTypes.map(type => {
+        const isOn = user.reminders.enabled[type];
+        return `${isOn ? '🔔' : '🔕'} **/${type}**: ${isOn ? '**ON**' : 'Off'}`;
+      });
+
+      const embed = new EmbedBuilder()
+        .setTitle(`🔔 ${interaction.member?.displayName || interaction.user.displayName}'s Reminders`)
+        .setDescription(statusLines.join('\n'))
+        .setColor(0x3498db)
+        .setFooter({ text: 'Make sure your server DMs are open to receive reminder messages!' });
+
+      return interaction.reply({ embeds: [embed], ephemeral: true });
+    }
     // /COOLDOWNS
 if (interaction.commandName === 'cooldowns') {
   const db = loadDB();
@@ -1176,6 +1775,8 @@ if (interaction.customId.startsWith('dropclaim_')) {
    dropData.claimedBy[slot] = interaction.user.id;
    user.cards.push(claimedCard);
    user.cooldowns.claim = now;
+   user.reminders.notified.claim = false;
+   user.reminders.channelId = interaction.channelId;
    saveDB(db);
 
    const allClaimed = dropData.claimedBy.every(userId => userId !== null);
@@ -1214,6 +1815,47 @@ if (interaction.customId.startsWith('dropclaim_')) {
    }
    return;
  }
+    if (interaction.customId.startsWith('colpage_')) {
+      const [, ownerId, targetPageStr] = interaction.customId.split('_');
+
+      if (interaction.user.id !== ownerId) {
+        return interaction.reply({ content: 'Run `/collection` yourself to browse your own collection!', ephemeral: true });
+      }
+
+      const colSession = activeCollections.get(ownerId);
+      if (!colSession) {
+        return interaction.reply({ content: '⌛ This collection session expired—run `/collection` again!', ephemeral: true });
+      }
+
+      await interaction.deferUpdate();
+      const targetPage = parseInt(targetPageStr, 10);
+      const updatedPayload = await buildCollectionPage(
+        colSession.username,
+        ownerId,
+        colSession.items,
+        colSession.ownedCount,
+        targetPage
+      );
+      return interaction.editReply(updatedPayload);
+    }
+// Missing View!
+  if (interaction.customId.startsWith('missview_')) {
+      const [, ownerId, targetIndexStr] = interaction.customId.split('_');
+
+      if (interaction.user.id !== ownerId) {
+        return interaction.reply({ content: 'Run `/view missing` yourself to browse your missing cards!', ephemeral: true });
+      }
+
+      const missingList = activeMissingViews.get(ownerId);
+      if (!missingList) {
+        return interaction.reply({ content: '⌛ This session expired—run `/view missing` again!', ephemeral: true });
+      }
+
+      await interaction.deferUpdate();
+      const targetIndex = parseInt(targetIndexStr, 10);
+      const updatedPayload = await buildMissingViewPage(ownerId, missingList, targetIndex);
+      return interaction.editReply(updatedPayload);
+    }
 
   // 2. Handle Trade Accept / Decline buttons
   if (interaction.customId.startsWith('trade_')) {
@@ -1268,7 +1910,7 @@ if (interaction.customId.startsWith('dropclaim_')) {
         return interaction.reply({ content: '⌛ This inventory session expired—run `/inventory` again!', ephemeral: true });
       }
 
-      // UPDATE THESE 4 LINES INSIDE INVPAGE_:
+  
       await interaction.deferUpdate();
       const targetPage = parseInt(targetPageStr, 10);
       const updatedPayload = await buildInventoryPage(invSession.username, ownerId, invSession.cards, targetPage);
