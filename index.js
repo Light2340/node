@@ -404,6 +404,7 @@ const botDataSchema = new mongoose.Schema({
 const BotData = mongoose.model('BotData', botDataSchema);
 
 let dbCache = {}; // Fast in-memory copy synced to MongoDB
+let earlySupporterOpen = true;
 
 function loadDB() {
   return dbCache;
@@ -743,6 +744,16 @@ const commands = [
     .addIntegerOption(opt =>
       opt.setName('slot').setDescription('Card slot number from their /inventory (e.g., 1)').setRequired(true)
     ),
+  // Admin Commands
+    new SlashCommandBuilder()
+    .setName('role-panel')
+    .setDescription('Post all 6 permanent self-assignable role embeds in this channel (Admin only)')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+
+  new SlashCommandBuilder()
+    .setName('toggle-early')
+    .setDescription('Open or close the limited-time Early Supporter role button (Admin only)')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 ].map(cmd => cmd.toJSON());
 
 client.once('clientReady', async () => {
@@ -1367,7 +1378,7 @@ client.on('interactionCreate', async (interaction) => {
 
       // --- HANDLE RARITY CARDS ---
       if (item.startsWith('rarity_')) {
-        const tierMap = { '1': 'DRAFT', '2': 'DEMO', '3': 'REC', '4': 'PLATINUM' };
+        const tierMap = { '1': 'REC', '2': 'DRAFT', '3': 'DEMO', '4': 'PLATINUM' };
         const tier = `${item.split('_')[1]}★`;
         const pool = cards.filter(c => c.rarity === tier);
         if (pool.length === 0) return interaction.reply({ content: `No **${tier}** cards exist in the pool yet!`, ephemeral: true });
@@ -1694,6 +1705,167 @@ client.on('interactionCreate', async (interaction) => {
 
       return interaction.reply({ embeds: [embed], ephemeral: true });
     }
+        if (interaction.commandName === 'role-panel') {
+      await interaction.deferReply({ ephemeral: true });
+
+      // PASTE YOUR EXACT DISCORD ROLE IDs HERE:
+      const ROLES = {
+        // Embed 1: DMs & Pings
+        dmsOpen: 'PASTE_ROLE_ID_HERE',
+        dmsClosed: 'PASTE_ROLE_ID_HERE',
+        pingsOkay: 'PASTE_ROLE_ID_HERE',
+        noPings: 'PASTE_ROLE_ID_HERE',
+
+        // Embed 2: Age
+        age18Plus: 'PASTE_ROLE_ID_HERE',
+        age13to17: 'PASTE_ROLE_ID_HERE',
+
+        // Embed 3: Pronouns
+        she: 'PASTE_ROLE_ID_HERE',
+        he: 'PASTE_ROLE_ID_HERE',
+        they: 'PASTE_ROLE_ID_HERE',
+        them: 'PASTE_ROLE_ID_HERE',
+        any: 'PASTE_ROLE_ID_HERE',
+        ask: 'PASTE_ROLE_ID_HERE',
+        other: 'PASTE_ROLE_ID_HERE',
+
+        // Embed 4: Inventory & Trading
+        invOpen: 'PASTE_ROLE_ID_HERE',
+        invClosed: 'PASTE_ROLE_ID_HERE',
+        trading: 'PASTE_ROLE_ID_HERE',
+        notTrading: 'PASTE_ROLE_ID_HERE',
+
+        // Embed 5: Server & Bot Pings
+        cardDrop: 'PASTE_ROLE_ID_HERE',
+        announcements: 'PASTE_ROLE_ID_HERE',
+        botStatus: 'PASTE_ROLE_ID_HERE',
+        newRegs: 'PASTE_ROLE_ID_HERE',
+        newEvent: 'PASTE_ROLE_ID_HERE',
+        sneakPeek: 'PASTE_ROLE_ID_HERE',
+
+        // Embed 6: Early Supporter (Limited Time)
+        earlySupporter: 'PASTE_ROLE_ID_HERE'
+      };
+
+      // --- EMBED 1: DMs & Pings (4 buttons -> 1 row) ---
+      const dmEmbed = new EmbedBuilder()
+        .setTitle('💬 DM & Ping Preferences')
+        .setDescription('Let other members know whether your DMs and pings are open!')
+        .setColor(0x5dade2);
+
+      const dmRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.dmsOpen}`).setLabel('DMs Open').setEmoji('📬').setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId(`role_${ROLES.dmsClosed}`).setLabel('DMs Closed').setEmoji('📪').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.pingsOkay}`).setLabel('Pings Okay').setEmoji('🔔').setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId(`role_${ROLES.noPings}`).setLabel('No Pings').setEmoji('🔕').setStyle(ButtonStyle.Secondary)
+      );
+
+      // --- EMBED 2: Age Range (2 buttons -> 1 row) ---
+      const ageEmbed = new EmbedBuilder()
+        .setTitle('🎂 Age Roles')
+        .setDescription('Select your age bracket below.')
+        .setColor(0x5dade2);
+
+      const ageRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.age18Plus}`).setLabel('18+').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.age13to17}`).setLabel('13-17').setStyle(ButtonStyle.Primary)
+      );
+
+      // --- EMBED 3: Pronouns (7 buttons -> 2 rows: 4 + 3) ---
+      const pronounEmbed = new EmbedBuilder()
+        .setTitle('✨ Pronouns')
+        .setDescription('Pick as many pronoun roles as you use!')
+        .setColor(0x5dade2);
+
+      const pronounRow1 = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.she}`).setLabel('She').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.he}`).setLabel('He').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.they}`).setLabel('They').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.them}`).setLabel('Them').setStyle(ButtonStyle.Secondary)
+      );
+
+      const pronounRow2 = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.any}`).setLabel('Any').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.ask}`).setLabel('Ask').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.other}`).setLabel('Other').setStyle(ButtonStyle.Secondary)
+      );
+
+      // --- EMBED 4: Inventory & Trading Status (4 buttons -> 1 row) ---
+      const tradeEmbed = new EmbedBuilder()
+        .setTitle('🎴 Inventory & Trading Status')
+        .setDescription('Let collectors know if your binder is open for offers and trades!')
+        .setColor(0x5dade2);
+
+      const tradeRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.invOpen}`).setLabel('Inventory Open').setEmoji('📖').setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId(`role_${ROLES.invClosed}`).setLabel('Inventory Closed').setEmoji('📕').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.trading}`).setLabel('Trading').setEmoji('🔄').setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId(`role_${ROLES.notTrading}`).setLabel('Not Trading').setEmoji('⛔').setStyle(ButtonStyle.Secondary)
+      );
+
+      // --- EMBED 5: Notification Pings (6 buttons -> 2 rows: 3 + 3) ---
+      const pingEmbed = new EmbedBuilder()
+        .setTitle('📣 Notification Pings')
+        .setDescription('Choose which updates and alerts you want to be pinged for!')
+        .setColor(0x5dade2);
+
+      const pingRow1 = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.cardDrop}`).setLabel('Card Drop Ping').setEmoji('🎴').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.announcements}`).setLabel('Announcements').setEmoji('📢').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.botStatus}`).setLabel('Bot Status Ping').setEmoji('🤖').setStyle(ButtonStyle.Primary)
+      );
+
+      const pingRow2 = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.newRegs}`).setLabel('New Regs').setEmoji('🆕').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.newEvent}`).setLabel('New Event').setEmoji('🎉').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.sneakPeek}`).setLabel('Sneak Peek').setEmoji('👀').setStyle(ButtonStyle.Primary)
+      );
+
+      // --- EMBED 6: Early Supporter (Limited Time) ---
+      const earlyEmbed = new EmbedBuilder()
+        .setTitle('🌟 Limited-Time Early Supporter Role')
+        .setDescription(
+          'Thank you for joining **Chris\' Studio** early!\n' +
+          'Click the button below while it is still active to claim your exclusive **Early Supporter** role.'
+        )
+        .setColor(0xf1c40f);
+
+      const earlyRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`earlyrole_${ROLES.earlySupporter}`)
+          .setLabel('Claim Early Supporter')
+          .setEmoji('🌟')
+          .setStyle(ButtonStyle.Success)
+      );
+
+      // Send all 6 embeds cleanly in order
+      await interaction.channel.send({ embeds: [dmEmbed], components: [dmRow] });
+      await interaction.channel.send({ embeds: [ageEmbed], components: [ageRow] });
+      await interaction.channel.send({ embeds: [pronounEmbed], components: [pronounRow1, pronounRow2] });
+      await interaction.channel.send({ embeds: [tradeEmbed], components: [tradeRow] });
+      await interaction.channel.send({ embeds: [pingEmbed], components: [pingRow1, pingRow2] });
+      await interaction.channel.send({ embeds: [earlyEmbed], components: [earlyRow] });
+
+      return interaction.editReply('✅ Posted all 6 role embeds!');
+    }
+
+    // /TOGGLE-EARLY (Admin command to deactivate or re-open Early Supporter claiming anytime)
+    if (interaction.commandName === 'toggle-early') {
+      earlySupporterOpen = !earlySupporterOpen;
+      await BotData.findOneAndUpdate(
+        { key: 'early_supporter_open' },
+        { data: earlySupporterOpen },
+        { upsert: true }
+      );
+
+      return interaction.reply({
+        content: earlySupporterOpen
+          ? '🟢 **Early Supporter** role claiming is now **OPEN**!'
+          : '🔴 **Early Supporter** role claiming has been **DEACTIVATED**! Anyone clicking the button will now see a closed message.',
+        ephemeral: true
+      });
+    }
+    // Use Boost
         if (interaction.commandName === 'use-boost') {
       const db = loadDB();
       const user = getUser(db, interaction.user.id);
@@ -1752,6 +1924,7 @@ client.on('interactionCreate', async (interaction) => {
       return interaction.reply({
         content: `⚡ Activated **${user.boost.name}**${chosenTarget ? ` for **${chosenTarget}**` : ''}! Your rate boost is active for your next **${BOOST_DURATION}** \`/drop\` commands.`
       });
+      
     }
 
     // /OPEN-BOX (Unbox a purchased box from user.bag)
@@ -1855,6 +2028,70 @@ if (interaction.commandName === 'cooldowns') {
 } // <-- 2. Closes if (interaction.isChatInputCommand())!
 // Handle button clicks (1-3 drop claims, trades, & inventory pages)
 if (interaction.isButton()) {
+  // Handle standard self-assign role buttons (works 24/7 across restarts)
+    if (interaction.customId.startsWith('role_')) {
+      const roleId = interaction.customId.split('_')[1];
+      const role = interaction.guild.roles.cache.get(roleId);
+
+      if (!role) {
+        return interaction.reply({ content: '❌ That role could not be found—check that the Role ID was pasted properly.', ephemeral: true });
+      }
+
+      const member = interaction.member;
+      const hasRole = member.roles.cache.has(roleId);
+
+      try {
+        if (hasRole) {
+          await member.roles.remove(roleId);
+          return interaction.reply({ content: `➖ Removed the **${role.name}** role!`, ephemeral: true });
+        } else {
+          await member.roles.add(roleId);
+          return interaction.reply({ content: `➕ Added the **${role.name}** role!`, ephemeral: true });
+        }
+      } catch (err) {
+        console.error('Role toggle error:', err);
+        return interaction.reply({
+          content: '⚠️ I could not update that role—make sure my bot role is dragged **above** it in Server Settings -> Roles!',
+          ephemeral: true
+        });
+      }
+    }
+
+    // Handle limited-time Early Supporter button
+    if (interaction.customId.startsWith('earlyrole_')) {
+      if (!earlySupporterOpen) {
+        return interaction.reply({
+          content: '🔒 The limited-time **Early Supporter** role is no longer available to claim!',
+          ephemeral: true
+        });
+      }
+
+      const roleId = interaction.customId.split('_')[1];
+      const role = interaction.guild.roles.cache.get(roleId);
+
+      if (!role) {
+        return interaction.reply({ content: '❌ Early Supporter role not found—check the Role ID.', ephemeral: true });
+      }
+
+      const member = interaction.member;
+      if (member.roles.cache.has(roleId)) {
+        return interaction.reply({ content: `🌟 You already have the **${role.name}** role!`, ephemeral: true });
+      }
+
+      try {
+        await member.roles.add(roleId);
+        return interaction.reply({
+          content: `🌟 Thank you for being here early! You claimed the **${role.name}** role!`,
+          ephemeral: true
+        });
+      } catch (err) {
+        console.error('Early Supporter role error:', err);
+        return interaction.reply({
+          content: '⚠️ Make sure my bot role is dragged **above** the Early Supporter role in Server Settings -> Roles!',
+          ephemeral: true
+        });
+      }
+    }
   // 1. Handle 1, 2, 3 drop claim buttons
 if (interaction.customId.startsWith('dropclaim_')) {
    const [, dropId, slotStr] = interaction.customId.split('_');
@@ -2098,6 +2335,10 @@ async function startBot() {
     if (savedDoc && savedDoc.data && Object.keys(savedDoc.data).length > 0) {
       dbCache = savedDoc.data;
       console.log('📦 Loaded saved player data from MongoDB!');
+      const earlyDoc = await BotData.findOne({ key: 'early_supporter_open' });
+ if (earlyDoc && typeof earlyDoc.data === 'boolean') {
+   earlySupporterOpen = earlyDoc.data;
+ }
     } else if (fs.existsSync('./database.json')) {
       dbCache = JSON.parse(fs.readFileSync('./database.json', 'utf8'));
       saveDB(dbCache);
