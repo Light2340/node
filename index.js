@@ -1711,40 +1711,39 @@ client.on('interactionCreate', async (interaction) => {
       // PASTE YOUR EXACT DISCORD ROLE IDs HERE:
       const ROLES = {
         // Embed 1: DMs & Pings
-        dmsOpen: 'PASTE_ROLE_ID_HERE',
-        dmsClosed: 'PASTE_ROLE_ID_HERE',
-        pingsOkay: 'PASTE_ROLE_ID_HERE',
-        noPings: 'PASTE_ROLE_ID_HERE',
+        dmsOpen: '1578501676640501914',
+        dmsClosed: '1578501717371125861',
+        pingsOkay: '1578501517298892941',
+        noPings: '1578501576103043132',
 
         // Embed 2: Age
-        age18Plus: 'PASTE_ROLE_ID_HERE',
-        age13to17: 'PASTE_ROLE_ID_HERE',
+        age18Plus: '1578502223674212464',
+        age13to17: '1578502145332748340',
 
         // Embed 3: Pronouns
-        she: 'PASTE_ROLE_ID_HERE',
-        he: 'PASTE_ROLE_ID_HERE',
-        they: 'PASTE_ROLE_ID_HERE',
-        them: 'PASTE_ROLE_ID_HERE',
-        any: 'PASTE_ROLE_ID_HERE',
-        ask: 'PASTE_ROLE_ID_HERE',
-        other: 'PASTE_ROLE_ID_HERE',
+        she: '1579046412400857109',
+        he: '1579047973403361280',
+        they: '1579048006660006009',
+        any: '1579048118840725514',
+        ask: '1579048102248185876',
+        other: '1579048151367553024',
 
         // Embed 4: Inventory & Trading
-        invOpen: 'PASTE_ROLE_ID_HERE',
-        invClosed: 'PASTE_ROLE_ID_HERE',
-        trading: 'PASTE_ROLE_ID_HERE',
-        notTrading: 'PASTE_ROLE_ID_HERE',
+        invOpen: '1578502976434208868',
+        invClosed: '1578502969169678640',
+        trading: '1578501819964063974',
+        notTrading: '1578501993683746957',
 
         // Embed 5: Server & Bot Pings
-        cardDrop: 'PASTE_ROLE_ID_HERE',
-        announcements: 'PASTE_ROLE_ID_HERE',
-        botStatus: 'PASTE_ROLE_ID_HERE',
-        newRegs: 'PASTE_ROLE_ID_HERE',
-        newEvent: 'PASTE_ROLE_ID_HERE',
-        sneakPeek: 'PASTE_ROLE_ID_HERE',
+        cardDrop: '1579048832166268938',
+        announcements: '1579048871181426749',
+        botStatus: '1579048895428694056',
+        newRegs: '1579048987623690280',
+        newEvent: '1579049041474625536',
+        sneakPeek: '1579049078296154262',
 
         // Embed 6: Early Supporter (Limited Time)
-        earlySupporter: 'PASTE_ROLE_ID_HERE'
+        earlySupporter: '1578253474867580959'
       };
 
       // --- EMBED 1: DMs & Pings (4 buttons -> 1 row) ---
@@ -1781,7 +1780,6 @@ client.on('interactionCreate', async (interaction) => {
         new ButtonBuilder().setCustomId(`role_${ROLES.she}`).setLabel('She').setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId(`role_${ROLES.he}`).setLabel('He').setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId(`role_${ROLES.they}`).setLabel('They').setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId(`role_${ROLES.them}`).setLabel('Them').setStyle(ButtonStyle.Secondary)
       );
 
       const pronounRow2 = new ActionRowBuilder().addComponents(
