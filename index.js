@@ -93,8 +93,9 @@ async function getStackedThumbBuffer(card, count, thumbW, thumbH) {
 
 // IMAGE ONLY AND 'PREV' AND 'NEXT' BUTTONS
 async function buildInventoryPage(username, ownerId, stackedCards, totalOwnedCount, page) {
-  const totalPages = Math.ceil(stackedCards.length / CARDS_PER_PAGE);
-  const safePage = Math.max(0, Math.min(page, totalPages - 1));
+  const totalPages = Math.max(1, Math.ceil(stackedCards.length / CARDS_PER_PAGE));
+  const parsedPage = Number.isFinite(Number(page)) ? Number(page) : 0;
+  const safePage = Math.max(0, Math.min(parsedPage, totalPages - 1));
   const start = safePage * CARDS_PER_PAGE;
   const pageItems = stackedCards.slice(start, start + CARDS_PER_PAGE);
 
@@ -2271,14 +2272,20 @@ if (interaction.customId.startsWith('dropclaim_')) {
       }
 
       const invSession = activeInventories.get(ownerId);
-      if (!invSession) {
+      if (!invSession || !Array.isArray(invSession.cards) || invSession.cards.length === 0) {
         return interaction.reply({ content: '⌛ This inventory session expired—run `/inventory` again!', ephemeral: true });
       }
 
   
       await interaction.deferUpdate();
-      const targetPage = parseInt(targetPageStr, 10);
-      const updatedPayload = await buildInventoryPage(invSession.username, ownerId, invSession.cards, targetPage);
+      const targetPage = parseInt(targetPageStr, 10) || 0;
+      const updatedPayload = await buildInventoryPage(
+        invSession.username, 
+        ownerId, 
+        invSession.cards, 
+        invSession.totalOwnedCount ?? inSession.cards.length,
+        targetPage
+      );
       return interaction.editReply(updatedPayload);
     }
      if (interaction.user.id !== ownerId) {
