@@ -363,7 +363,8 @@ function getUser(db, userId) {
   if (!db[userId].reminders.notified) db[userId].reminders.notified = {};
    db[userId].cards = db[userId].cards.map(savedCard => {
     if (!savedCard) return savedCard;
-    const latest = cards.find(c => c.id === savedCard.id);
+    const targetId = savedCard.id === 'JH-FD-03' ? 'JH-FD-01' : savedCard.id;
+    const latest = cards.find(c => c.id === targetId);
     return latest ? { ...savedCard, ...latest } : savedCard;
   });
   return db[userId];
