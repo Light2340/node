@@ -67,17 +67,30 @@ const CARDS_PER_PAGE = 10;
 async function getStackedThumbBuffer(card, count, thumbW, thumbH) {
   let baseBuf = invThumbCache.get(card.id);
   if (!baseBuf) {
-    baseBuf = await sharp(card.image)
-      .resize(thumbW, thumbH, { fit: 'fill' })
-      .webp({ quality: 75, effort: 1 })
-      .toBuffer();
+    try {
+      baseBuf = await sharp(card.image)
+        .resize(thumbW, thumbH, { fit: 'fill' })
+        .webp({ quality: 75, effort: 1 })
+        .toBuffer();
+    } catch (err) {
+      console.error(`Missing image for ${card.id} (${card.image}):`, err.message);
+      // Clean dark placeholder card so the binder still renders without crashing
+      const safeId = String(card.id || 'UNKNOWN').replace(/[<>&'"]/g, '');
+      const safeIdol = String(card.idol || 'Legacy Card').replace(/[<>&'"]/g, '');
+      const fallbackSvg = Buffer.from(`
+        <svg width="${thumbW}" height="${thumbH}">
+          <rect width="100%" height="100%" rx="12" fill="#2c3e50"/>
+          <text x="50%" y="46%" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ecf0f1" text-anchor="middle">${safeIdol}</text>
+          <text x="50%" y="58%" font-family="sans-serif" font-size="13" fill="#bdc3c7" text-anchor="middle">${safeId}</text>
+        </svg>
+      `);
+      baseBuf = await sharp(fallbackSvg).webp({ quality: 75 }).toBuffer();
+    }
     invThumbCache.set(card.id, baseBuf);
   }
 
-  // If the player only owns 1 copy, return the clean thumbnail as-is
   if (count <= 1) return baseBuf;
 
-  // Draw a crisp dark pill badge with "x#" in the bottom-right corner
   const badgeSvg = Buffer.from(`
     <svg width="${thumbW}" height="${thumbH}">
       <rect x="${thumbW - 62}" y="${thumbH - 36}" width="54" height="28" rx="8" fill="rgba(15, 15, 25, 0.88)" stroke="#ffffff" stroke-width="1.5"/>
@@ -361,12 +374,63 @@ function getUser(db, userId) {
   }
   if (!db[userId].reminders.enabled) db[userId].reminders.enabled = {};
   if (!db[userId].reminders.notified) db[userId].reminders.notified = {};
-   db[userId].cards = db[userId].cards.map(savedCard => {
+  const LEGACY_CARD_MAP = {
+    'BC-TT-01': 'SKZBCRE.01',
+    'BC-GT-02': 'SKZBCDR.01',
+    'BC-HP-03': 'SKZBCDE.01',
+    'BC-FO-04': 'SKZBCPL.01',
+    'LK-FO-04': 'SKZLKPL.01',
+    'CB-FO-04': 'SKZCBPL.01',
+    'HJ-FO-04': 'SKZHJPL.01',
+    'HN-FO-04': 'SKZHNPL.01',
+    'FX-FO-04': 'SKZFXPL.01',
+    'SM-FO-04': 'SKZSMPL.01',
+    'IN-FO-04': 'SKZINPL.01',
+    'HJ-GH-03': 'ATZHJDE.01',
+    'SH-GH-03': 'ATZSHDE.01',
+    'JH-GH-03': 'ATZJHDE.01',
+    'SN-GH-03': 'ATZSNDE.01',
+    'MG-GH-03': 'ATZMGDE.01',
+    'WY-GH-03': 'ATZWYDE.01',
+    'YS-GH-03': 'ATZYSDE.01',
+    'YH-GH-03': 'ATZYHDE.01',
+    'HS-RU-03': 'ENHSDE.01',
+    'SH-RU-03': 'ENSHDE.01',
+    'SO-RU-03': 'ENSODE.01',
+    'NK-RU-03': 'ENNKDE.01',
+    'JW-RU-03': 'ENJWDE.01',
+    'JA-RU-03': 'ENJADE.01',
+    'JK-RU-03': 'ENJKDE.01',
+    'EK-FD-01': 'DDEKRE.01',
+    'EV-FD-01': 'DDEVRE.01',
+    'JH-FD-01': 'DDJHRE.01',
+    'JW-FD-01': 'DDJWRE.01',
+    'YS-FD-01': 'DDYSRE.01',
+    'BI-CO-01': 'SOBIRE.01',
+  };
+
+  if (db[userId].favoriteCard && LEGACY_CARD_MAP[db[userId].favoriteCard]) {
+    db[userId].favoriteCard = LEGACY_CARD_MAP[db[userId].favoriteCard];
+  }
+
+  db[userId].cards = db[userId].cards.map(savedCard => {
     if (!savedCard) return savedCard;
-    const targetId = savedCard.id === 'JH-FD-03' ? 'JH-FD-01' : savedCard.id;
-    const latest = cards.find(c => c.id === targetId);
-    return latest ? { ...savedCard, ...latest } : savedCard;
+
+    const mappedId = LEGACY_CARD_MAP[savedCard.id] || savedCard.id;
+    const latestById = cards.find(c => c.id === mappedId);
+    if (latestById) return { ...latestById };
+
+    if (savedCard.image) {
+      const latestByImage = cards.find(c => c.image === savedCard.image);
+      if (latestByImage) return { ...latestByImage };
+    }
+
+    const sameIdolAndRarity = cards.find(
+      c => c.idol.toLowerCase() === String(savedCard.idol || '').toLowerCase() && c.rarity === savedCard.rarity
+    );
+    return sameIdolAndRarity ? { ...sameIdolAndRarity } : savedCard;
   });
+
   return db[userId];
 }
 
