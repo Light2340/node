@@ -406,7 +406,7 @@ function getUser(db, userId) {
     'JH-FD-01': 'DDJHRE.01',
     'JW-FD-01': 'DDJWRE.01',
     'YS-FD-01': 'DDYSRE.01',
-    'BI-CO-01': 'SOBIRE.01',
+    'BI-CO-02': 'SOBIDR.01',
   };
 
   if (db[userId].favoriteCard && LEGACY_CARD_MAP[db[userId].favoriteCard]) {

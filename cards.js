@@ -290,12 +290,12 @@ module.exports = [
 // End of DAILY:DIRECTION cards
 // Start of Soloist cards
     {
-        id: 'SOBIRE.01',
+        id: 'SOBIDR.01',
         idol: 'B.I',
         group: 'SOLOIST',
         era: 'Cosmos',
         rarity: 'DRAFT',
         weight: 30,
-        image: './images/SOBIRE.01.png',
+        image: './images/SOBIDR.01.png',
     }
 ];
