@@ -6,7 +6,7 @@ module.exports = [
         group: 'Stray Kids',
         era: 'THIS&THAT',
         rarity: 'REC',
-        weight: 50,
+        weight: 45,
         image: './images/SKZBCRE.01.png',
     },
     {
@@ -15,7 +15,7 @@ module.exports = [
         group: 'Stray Kids',
         era: 'Giant',
         rarity: 'DRAFT',
-        weight: 30,
+        weight: 35,
         image: './images/SKZBCDR.01.png',
     },
     {
@@ -24,7 +24,7 @@ module.exports = [
         group: 'Stray Kids',
         era: 'HOP',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/SKZBCDE.01.png',
     },
     {
@@ -33,7 +33,7 @@ module.exports = [
         group: 'Stray Kids',
         era: 'FORCE',
         rarity: 'PLATINUM',
-        weight: 5,
+        weight: 10,
         image: './images/SKZBCPL.01.png',
     },
     {
@@ -42,7 +42,7 @@ module.exports = [
         group: 'Stray Kids',
         era: 'FORCE',
         rarity: 'PLATINUM',
-        weight: 5,
+        weight: 10,
         image: './images/SKZLKPL.01.png',
     },
     {
@@ -51,7 +51,7 @@ module.exports = [
         group: 'Stray Kids',
         era: 'FORCE',
         rarity: 'PLATINUM',
-        weight: 5,
+        weight: 10,
         image: './images/SKZCBPL.01.png',
     },
     {
@@ -60,7 +60,7 @@ module.exports = [
         group: 'Stray Kids',
         era: 'FORCE',
         rarity: 'PLATINUM',
-        weight: 5,
+        weight: 10,
         image: './images/SKZHJPL.01.png',
     },
     {
@@ -69,7 +69,7 @@ module.exports = [
         group: 'Stray Kids',
         era: 'FORCE',
         rarity: 'PLATINUM',
-        weight: 5,
+        weight: 10,
         image: './images/SKZHNPL.01.png',
     },
     {
@@ -78,7 +78,7 @@ module.exports = [
         group: 'Stray Kids',
         era: 'FORCE',
         rarity: 'PLATINUM',
-        weight: 5,
+        weight: 10,
         image: './images/SKZFXPL.01.png',
     },
     {
@@ -87,7 +87,7 @@ module.exports = [
         group: 'Stray Kids',
         era: 'FORCE',
         rarity: 'PLATINUM',
-        weight: 5,
+        weight: 10,
         image: './images/SKZSMPL.01.png',
     },
     {
@@ -96,7 +96,7 @@ module.exports = [
         group: 'Stray Kids',
         era: 'FORCE',
         rarity: 'PLATINUM',
-        weight: 5,
+        weight: 10,
         image: './images/SKZINPL.01.png',
     },
 //End of SKZ cards
@@ -107,7 +107,7 @@ module.exports = [
         group: 'ATEEZ',
         era: 'GOLDEN HOUR: PART.6',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ATZHJDE.01.png',
     },
     {
@@ -116,7 +116,7 @@ module.exports = [
         group: 'ATEEZ',
         era: 'GOLDEN HOUR: PART.6',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ATZSHDE.01.png',
     },
     {
@@ -125,7 +125,7 @@ module.exports = [
         group: 'ATEEZ',
         era: 'GOLDEN HOUR: PART.6',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ATZJHDE.01.png', 
     },
     {
@@ -134,7 +134,7 @@ module.exports = [
         group: 'ATEEZ',
         era: 'GOLDEN HOUR: PART.6',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ATZSNDE.01.png',
     },
     {
@@ -143,7 +143,7 @@ module.exports = [
         group: 'ATEEZ',
         era: 'GOLDEN HOUR: PART.6',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ATZMGDE.01.png',
     },
     {
@@ -152,7 +152,7 @@ module.exports = [
         group: 'ATEEZ',
         era: 'GOLDEN HOUR: PART.6',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ATZWYDE.01.png',
     },
     {
@@ -161,7 +161,7 @@ module.exports = [
         group: 'ATEEZ',
         era: 'GOLDEN HOUR: PART.6',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ATZYSDE.01.png',
     },
     {
@@ -170,7 +170,7 @@ module.exports = [
         group: 'ATEEZ',
         era: 'GOLDEN HOUR: PART.6',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ATZYHDE.01.png',
     },
 // End of ATEEZ cards
@@ -181,7 +181,7 @@ module.exports = [
         group: 'ENHYPEN',
         era: 'ROMANCE: UNTOLD',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ENHSDE.01.png',
     },
     {
@@ -190,7 +190,7 @@ module.exports = [
         group: 'ENHYPEN',
         era: 'ROMANCE: UNTOLD',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ENSHDE.01.png',
     },
     {
@@ -199,7 +199,7 @@ module.exports = [
         group: 'ENHYPEN',
         era: 'ROMANCE: UNTOLD',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ENSODE.01.png',
     },
     {
@@ -208,7 +208,7 @@ module.exports = [
         group: 'ENHYPEN',
         era: 'ROMANCE: UNTOLD',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ENNKDE.01.png',
     },
     {
@@ -217,7 +217,7 @@ module.exports = [
         group: 'ENHYPEN',
         era: 'ROMANCE: UNTOLD',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ENJWDE.01.png',
     },
     {
@@ -226,7 +226,7 @@ module.exports = [
         group: 'ENHYPEN',
         era: 'ROMANCE: UNTOLD',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ENJADE.01.png',
     },
     {
@@ -235,7 +235,7 @@ module.exports = [
         group: 'ENHYPEN',
         era: 'ROMANCE: UNTOLD',
         rarity: 'DEMO',
-        weight: 15,
+        weight: 20,
         image: './images/ENJKDE.01.png',
     
     },
@@ -247,7 +247,7 @@ module.exports = [
         group: 'DAILY:DIRECTION',
         era: 'FIRST:DELIVERY',
         rarity: 'REC',
-        weight: 50,
+        weight: 45,
         image: './images/DDEKRE.01.png'
     },
     {
@@ -256,7 +256,7 @@ module.exports = [
         group: 'DAILY:DIRECTION',
         era: 'FIRST:DELIVERY',
         rarity: 'REC',
-        weight: 50,
+        weight: 45,
         image: './images/DDEVRE.01.png'
     },
     {
@@ -265,7 +265,7 @@ module.exports = [
         group: 'DAILY:DIRECTION',
         era: 'FIRST:DELIVERY',
         rarity: 'REC',
-        weight: 50,
+        weight: 45,
         image: './images/DDJHRE.01.png'
     },
     {
@@ -274,7 +274,7 @@ module.exports = [
         group: 'DAILY:DIRECTION',
         era: 'FIRST:DELIVERY',
         rarity: 'REC',
-        weight: 50,
+        weight: 45,
         image: './images/DDJWRE.01.png',    
     },
     {
@@ -283,7 +283,7 @@ module.exports = [
         group: 'DAILY:DIRECTION',
         era: 'FIRST:DELIVERY',
         rarity: 'REC',
-        weight: 50,
+        weight: 45,
         image: './images/DDYSRE.01.png',
     
     },
@@ -295,7 +295,7 @@ module.exports = [
         group: 'SOLOIST',
         era: 'Cosmos',
         rarity: 'DRAFT',
-        weight: 30,
+        weight: 35,
         image: './images/SOBIDR.01.png',
     }
 ];

@@ -1969,7 +1969,7 @@ if (interaction.commandName === 'cooldowns') {
         return interaction.editReply(`❌ A card with ID \`${id}\` already exists! Choose a unique Card ID.`);
       }
 
-      const weightMap = { DRAFT: 50, DEMO: 25, REC: 10, PLATINUM: 5 };
+      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10 };
 
       const newCard = {
         id,
