@@ -1644,8 +1644,8 @@ client.on('interactionCreate', async (interaction) => {
         if (interaction.deffered || interaction.replied){       
        return interaction.editReply(`⚠️ Found **${cardToView.idol}** (\`${cardToView.id}\`), but its image file (\`${cardToView.image}\`) could not be loaded on the server.`);
       }
-
     }
+  }  
     if (interaction.commandName === 'give-tracks') {
       await interaction.deferReply({ephemeral: true});
       if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
@@ -2287,7 +2287,6 @@ if (interaction.commandName === 'cooldowns') {
           : '🔴 **Early Supporter** role claiming has been **DEACTIVATED**! Anyone clicking the button will now see a closed message.',
         ephemeral: true
       });
-    }
 } // <-- 2. Closes if (interaction.isChatInputCommand())!
 // Handle button clicks (1-3 drop claims, trades, & inventory pages)
 if (interaction.isButton()) {
