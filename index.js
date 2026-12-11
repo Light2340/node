@@ -837,9 +837,9 @@ const commands = [
         .setDescription('Card rarity')
         .setRequired(true)
         .addChoices(
-          { name: 'DRAFT (Common - Weight 50)', value: 'DRAFT' },
-          { name: 'DEMO (Uncommon - Weight 25)', value: 'DEMO' },
-          { name: 'REC (Rare - Weight 10)', value: 'REC' },
+          { name: 'REC (Common - Weight 50)', value: 'REC' },
+          { name: 'DRAFT (Uncommon - Weight 25)', value: 'DRAFT' },
+          { name: 'DEMO (Rare - Weight 10)', value: 'DEMO' },
           { name: 'PLATINUM (Ultra Rare - Weight 5)', value: 'PLATINUM' }
         )
     )
