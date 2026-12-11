@@ -82,7 +82,8 @@ async function getStackedThumbBuffer(card, count, thumbW, thumbH) {
   let baseBuf = invThumbCache.get(card.id);
   if (!baseBuf) {
     try {
-      baseBuf = await sharp(card.image)
+      const imgSource = await loadCardImageSource(card.image);
+      baseBuf = await sharp(imgSource)
         .resize(thumbW, thumbH, { fit: 'fill' })
         .webp({ quality: 75, effort: 1 })
         .toBuffer();
@@ -206,10 +207,25 @@ const bwThumbCache = new Map();      // Caches black-and-white thumbnails for un
 async function getCollectionThumbBuffer(card, isOwned, thumbW, thumbH) {
   let colorBuf = invThumbCache.get(card.id);
   if (!colorBuf) {
-    colorBuf = await sharp(card.image)
-      .resize(thumbW, thumbH, { fit: 'fill' })
-      .webp({ quality: 75, effort: 1 })
-      .toBuffer();
+    try {
+      const imgSource = await loadCardImageSource(card.image);
+      colorBuf = await sharp(imgSource)
+        .resize(thumbW, thumbH, { fit: 'fill' })
+        .webp({ quality: 75, effort: 1 })
+        .toBuffer();
+    } catch (err) {
+      console.error(`Collection image error for ${card.id}:`, err.message);
+      const safeId = String(card.id || 'UNKNOWN').replace(/[<>&'"]/g, '');
+      const safeIdol = String(card.idol || 'Card').replace(/[<>&'"]/g, '');
+      const fallbackSvg = Buffer.from(`
+        <svg width="${thumbW}" height="${thumbH}">
+          <rect width="100%" height="100%" rx="12" fill="#2c3e50"/>
+          <text x="50%" y="46%" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ecf0f1" text-anchor="middle">${safeIdol}</text>
+          <text x="50%" y="58%" font-family="sans-serif" font-size="13" fill="#bdc3c7" text-anchor="middle">${safeId}</text>
+        </svg>
+      `);
+      colorBuf = await sharp(fallbackSvg).webp({ quality: 75 }).toBuffer();
+    }
     invThumbCache.set(card.id, colorBuf);
   }
 
@@ -453,10 +469,7 @@ function getUser(db, userId) {
       if (latestByImage) return { ...latestByImage };
     }
 
-    const sameIdolAndRarity = cards.find(
-      c => c.idol.toLowerCase() === String(savedCard.idol || '').toLowerCase() && c.rarity === savedCard.rarity
-    );
-    return sameIdolAndRarity ? { ...sameIdolAndRarity } : savedCard;
+    return savedCard;
   });
 
   return db[userId];
@@ -1229,13 +1242,14 @@ client.on('interactionCreate', async (interaction) => {
           if (favObj) {
             favText = `**${favObj.idol}** (${favObj.group}) — *${favObj.era}* **[${favObj.rarity}]** (\`${favObj.id}\`)`;
             try {
-              const favThumb = await sharp(favObj.image)
+              const imgSource = await loadCardImageSource(favObj.image);
+              const favThumb = await sharp(imgSource)
                 .resize(260, 353, { fit: 'fill' })
                 .webp({ quality: 85 })
                 .toBuffer();
               files.push(new AttachmentBuilder(favThumb, { name: 'favcard.webp' }));
             } catch (err) {
-              console.error('Could not load favorite card image:', favObj.image, err);
+              console.error('Could not load favorite card image:', err.message);
             }
           }
         }
@@ -1601,7 +1615,8 @@ client.on('interactionCreate', async (interaction) => {
           return interaction.editReply(pagePayload);
         }
       try {
-        const fullBuffer = await sharp(cardToView.image)
+          const imgSource = await loadCardImageSource(cardToView.image);
+        const fullBuffer = await sharp(imgSource)
           .resize(806, 1095, { fit: 'fill' })
           .webp({ quality: 90 })
           .toBuffer();
