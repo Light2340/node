@@ -22,19 +22,26 @@ async function createDropCollage(droppedCards) {
   const gap = 20;
   const totalWidth = cardWidth * 3 + gap * 2;
 
-  const cardBuffers = await Promise.all(
-    droppedCards.map(async (card) => {
-      if (resizedCardCache.has(card.id)) {
-        return resizedCardCache.get(card.id);
-      }
-      const buf = await sharp(card.image)
-        .resize(cardWidth, cardHeight, { fit: 'fill' })
-        .png()
-        .toBuffer();
-      resizedCardCache.set(card.id, buf);
-      return buf;
-    })
-  );
+ const cardBuffers = await Promise.all(
+        droppedCards.map(async (card) => {
+          try {
+            const imgSource = await loadCardImageSource(card.image);
+            return await sharp(imgSource)
+              .resize(400, 543, { fit: 'fill' })
+              .toBuffer();
+          } catch (err) {
+            console.error(`Drop image error for ${card.id}:`, err.message);
+            const fallbackSvg = Buffer.from(`
+              <svg width="400" height="543">
+                <rect width="100%" height="100%" rx="20" fill="#2c3e50"/>
+                <text x="50%" y="46%" font-family="sans-serif" font-size="28" font-weight="bold" fill="#ecf0f1" text-anchor="middle">${card.idol}</text>
+                <text x="50%" y="54%" font-family="sans-serif" font-size="22" fill="#bdc3c7" text-anchor="middle">${card.id}</text>
+              </svg>
+            `);
+            return sharp(fallbackSvg).png().toBuffer();
+          }
+        })
+      );
 
   // 2. Stitch all 3 cards side-by-side and encode as fast, lightweight WebP
   return await sharp({
@@ -107,6 +114,20 @@ async function getStackedThumbBuffer(card, count, thumbW, thumbH) {
 }
 
 // IMAGE ONLY AND 'PREV' AND 'NEXT' BUTTONS
+async function loadCardImageSource(imagePathOrData) {
+  if (typeof imagePathOrData === 'string') {
+    if (imagePathOrData.startsWith('data:image/')) {
+      const base64Part = imagePathOrData.split(',')[1];
+      return Buffer.from(base64Part, 'base64');
+    }
+    if (imagePathOrData.startsWith('http')) {
+      const res = await fetch(imagePathOrData);
+      if (!res.ok) throw new Error(`HTTP ${res.status} fetching image URL`);
+      return Buffer.from(await res.arrayBuffer());
+    }
+  }
+  return imagePathOrData;
+}
 async function buildInventoryPage(username, ownerId, stackedCards, totalOwnedCount, page) {
   const totalPages = Math.max(1, Math.ceil(stackedCards.length / CARDS_PER_PAGE));
   const parsedPage = Number.isFinite(Number(page)) ? Number(page) : 0;
@@ -837,10 +858,10 @@ const commands = [
         .setDescription('Card rarity')
         .setRequired(true)
         .addChoices(
-          { name: 'REC (Common - Weight 50)', value: 'REC' },
-          { name: 'DRAFT (Uncommon - Weight 25)', value: 'DRAFT' },
-          { name: 'DEMO (Rare - Weight 10)', value: 'DEMO' },
-          { name: 'PLATINUM (Ultra Rare - Weight 5)', value: 'PLATINUM' }
+          { name: 'REC (Common)', value: 'REC' },
+          { name: 'DRAFT (Uncommon)', value: 'DRAFT' },
+          { name: 'DEMO (Rare)', value: 'DEMO' },
+          { name: 'PLATINUM (Ultra Rare)', value: 'PLATINUM' }
         )
     )
     .addStringOption(opt =>
@@ -1971,6 +1992,21 @@ if (interaction.commandName === 'cooldowns') {
 
       const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10 };
 
+      // Download the attached PNG from Discord immediately while the link is fresh
+      const imgRes = await fetch(attachment.url);
+      if (!imgRes.ok) {
+        return interaction.editReply('❌ Could not download that attached image from Discord—please try again.');
+      }
+      const rawBuffer = Buffer.from(await imgRes.arrayBuffer());
+
+      // Convert PNG to crisp WebP base64 so it never expires in MongoDB
+      const webpBuffer = await sharp(rawBuffer)
+        .resize(500, 679, { fit: 'fill' })
+        .webp({ quality: 85 })
+        .toBuffer();
+
+      const permanentImageData = `data:image/webp;base64,${webpBuffer.toString('base64')}`;
+
       const newCard = {
         id,
         idol,
@@ -1978,7 +2014,7 @@ if (interaction.commandName === 'cooldowns') {
         era,
         rarity,
         weight: weightMap[rarity] || 25,
-        image: attachment.url
+        image: permanentImageData
       };
       if (eventName) newCard.event = eventName;
       if (isBirthday) newCard.birthday = true;
@@ -2538,24 +2574,36 @@ async function startBot() {
     await mongoose.connect(process.env.MONGO_URI);
     console.log('✅ Connected to MongoDB Atlas!');
 
-    const savedDoc = await BotData.findOne({ key: 'main_db' });
-    if (savedDoc && savedDoc.data && Object.keys(savedDoc.data).length > 0) {
-      dbCache = savedDoc.data;
-      console.log('📦 Loaded saved player data from MongoDB!');
-      const earlyDoc = await BotData.findOne({ key: 'early_supporter_open' });
- if (earlyDoc && typeof earlyDoc.data === 'boolean') {
-   earlySupporterOpen = earlyDoc.data;
- }
- const customCardsDoc = await BotData.findOne({ key: 'custom_cards' });
- if (customCardsDoc && Array.isArray(customCardsDoc.data)) {
-   customCards = customCardsDoc.data;
-   cards = [...staticCards, ...customCards];
-   console.log(`🃏 Loaded ${customCards.length} uploaded cards from MongoDB!`);
- }
-    } else if (fs.existsSync('./database.json')) {
-      dbCache = JSON.parse(fs.readFileSync('./database.json', 'utf8'));
-      saveDB(dbCache);
-      console.log('🚚 Migrated local database.json to MongoDB!');
+    const customCardsDoc = await BotData.findOne({ key: 'custom_cards' });
+    if (customCardsDoc && Array.isArray(customCardsDoc.data)) {
+      const validCustomCards = [];
+      let removedCount = 0;
+
+      for (const c of customCardsDoc.data) {
+        try {
+          const src = await loadCardImageSource(c.image);
+          // Test that sharp can actually decode the image
+          await sharp(src).metadata();
+          validCustomCards.push(c);
+        } catch (err) {
+          console.warn(`⚠️ Removing broken uploaded card "${c.id}" (${c.idol}): ${err.message}`);
+          removedCount++;
+        }
+      }
+
+      customCards = validCustomCards;
+      cards = [...staticCards, ...customCards];
+      console.log(`🃏 Loaded ${customCards.length} uploaded cards from MongoDB!`);
+
+      // Save cleaned list back to MongoDB if any broken URLs were removed
+      if (removedCount > 0) {
+        await BotData.findOneAndUpdate(
+          { key: 'custom_cards' },
+          { data: customCards },
+          { upsert: true }
+        );
+        console.log(`🧹 Cleaned ${removedCount} broken card(s) from custom_cards.`);
+      }
     }
 
     await client.login(process.env.DISCORD_TOKEN);
