@@ -55,7 +55,9 @@ async function createDropCollage(droppedCards) {
     .webp({ quality: 90 })
     .toBuffer();
 }
-const cards = require('./cards');
+const staticCards = require('./cards.js');
+let customCards = []; // Cards uploaded via /add-card (saved in MongoDB)
+let cards = [...staticCards];
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 const activeDrops = new Map();
@@ -810,6 +812,51 @@ const commands = [
     .addIntegerOption(opt =>
       opt.setName('slot').setDescription('Card slot number from their /inventory (e.g., 1)').setRequired(true)
     ),
+     new SlashCommandBuilder()
+    .setName('upload-card')
+    .setDescription('Upload a new card directly to the bot (Admin only)')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addAttachmentOption(opt =>
+      opt.setName('image').setDescription('Upload the card PNG/WebP image').setRequired(true)
+    )
+    .addStringOption(opt =>
+      opt.setName('id').setDescription('Unique Card ID (e.g., SKZBCDE.02)').setRequired(true)
+    )
+    .addStringOption(opt =>
+      opt.setName('idol').setDescription('Idol name (e.g., Bang Chan)').setRequired(true)
+    )
+    .addStringOption(opt =>
+      opt.setName('group').setDescription('Group name (e.g., Stray Kids)').setRequired(true)
+    )
+    .addStringOption(opt =>
+      opt.setName('era').setDescription('Era / Album name').setRequired(true)
+    )
+    .addStringOption(opt =>
+      opt
+        .setName('rarity')
+        .setDescription('Card rarity')
+        .setRequired(true)
+        .addChoices(
+          { name: 'DRAFT (Common - Weight 50)', value: 'DRAFT' },
+          { name: 'DEMO (Uncommon - Weight 25)', value: 'DEMO' },
+          { name: 'REC (Rare - Weight 10)', value: 'REC' },
+          { name: 'PLATINUM (Ultra Rare - Weight 5)', value: 'PLATINUM' }
+        )
+    )
+    .addStringOption(opt =>
+      opt.setName('event').setDescription('Optional Event Name (leave blank for regular card)').setRequired(false)
+    )
+    .addBooleanOption(opt =>
+      opt.setName('birthday').setDescription('Is this a Birthday Box card?').setRequired(false)
+    ),
+
+  new SlashCommandBuilder()
+    .setName('delete-card')
+    .setDescription('Remove an uploaded card by Card ID (Admin only)')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addStringOption(opt =>
+      opt.setName('id').setDescription('Exact Card ID to remove').setRequired(true)
+    ),
   // Admin Commands
     new SlashCommandBuilder()
     .setName('role-panel')
@@ -885,6 +932,7 @@ client.once('clientReady', async () => {
 client.on('interactionCreate', async (interaction) => {
    try {
   if (interaction.isChatInputCommand()) {
+    // PLAYER COMMANDS
        if (interaction.commandName === 'drop') {
       const db = loadDB();
       const user = getUser(db, interaction.user.id);
@@ -924,7 +972,7 @@ client.on('interactionCreate', async (interaction) => {
         .setTitle(`✨ ${(interaction.member?.displayName || interaction.user.displayName)}'s Song Drop`)
         .setDescription(description)
         .setImage('attachment://drop.webp')
-        .setColor(0xff69b4)
+        .setColor(0xffffff)
         .setFooter({ text: 'Dropper gets first 5s • Expires in 2 minutes' });
 
       const row = new ActionRowBuilder().addComponents(
@@ -984,7 +1032,7 @@ client.on('interactionCreate', async (interaction) => {
               ? claimedLines.join('\n\n')
               : '*No cards were claimed from this drop.*'
           )
-          .setColor(0x95a5a6);
+          .setColor(0xffffff);
 
         await interaction.channel.send({ embeds: [summaryEmbed] }).catch(() => {});
       }, 2 * 60 * 1000);
@@ -1031,7 +1079,7 @@ client.on('interactionCreate', async (interaction) => {
           `**${displayName}** ${action} and earned **+${earned} ${CURRENCY_NAME}**!\n\n` +
           `**Current Balance:** **${user.balance} ${CURRENCY_NAME}**`
         )
-        .setColor(0x3498db)
+        .setColor(0xffffff)
         .setFooter({ text: 'Come back in 30 minutes for your next session!' });
 
       return interaction.reply({ embeds: [embed] });
@@ -1088,7 +1136,7 @@ client.on('interactionCreate', async (interaction) => {
       const embed = new EmbedBuilder()
         .setTitle(`🎧 ${(interaction.member?.displayName || interaction.user.displayName)}'s Bank`)
         .setDescription(`You currently have **${user.balance} ${CURRENCY_NAME}**.`)
-        .setColor(0x3498db);
+        .setColor(0xffffff);
 
       return interaction.reply({ embeds: [embed] });
     }
@@ -1175,7 +1223,7 @@ client.on('interactionCreate', async (interaction) => {
             `**🎴 Cards Collected:** **${totalCards}** total (**${uniqueCards} / ${cards.length}** unique)\n` +
             `**🎵 ${CURRENCY_NAME}:** **${profileData.balance}**`
           )
-          .setColor(0x5dade2);
+          .setColor(0xffffff);
 
         if (files.length > 0) {
           embed.setImage('attachment://favcard.webp');
@@ -1232,7 +1280,7 @@ client.on('interactionCreate', async (interaction) => {
           `**+${cfg.tracks} ${CURRENCY_NAME}** *(Balance: ${user.balance})*\n\n` +
           `**🎴 Cards Obtained (${cfg.cardCount}):**\n${cardLines}`
         )
-        .setColor(0xf1c40f);
+        .setColor(0xffffff);
 
       return interaction.reply({ embeds: [embed] });
     }
@@ -1262,63 +1310,7 @@ client.on('interactionCreate', async (interaction) => {
         ephemeral: true
       });
     }
-
-    // /ADD-CARD (Staff Only)
-    if (interaction.commandName === 'add-card') {
-      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-        return interaction.reply({ content: '🚫 Only server staff can use this command.', ephemeral: true });
-      }
-
-      const targetUser = interaction.options.getUser('user');
-      const cardId = interaction.options.getString('card_id');
-      const card = cards.find(c => c.id === cardId);
-
-      if (!card) {
-        return interaction.reply({
-          content: `❌ No card found with ID \`${cardId}\`. Double-check your \`cards.js\` file.`,
-          ephemeral: true
-        });
-      }
-
-      const db = loadDB();
-      const targetProfile = getUser(db, targetUser.id);
-      targetProfile.cards.push(card);
-      saveDB(db);
-
-      return interaction.reply({
-        content: `✅ Added **${card.idol} (${card.group}) [${card.rarity}]** to **${targetUser.username}**'s inventory!`
-      });
-    }
-
-    // /REMOVE-CARD (Staff Only)
-    if (interaction.commandName === 'remove-card') {
-      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-        return interaction.reply({ content: '🚫 Only server staff can use this command.', ephemeral: true });
-      }
-
-      const targetUser = interaction.options.getUser('user');
-      const slot = interaction.options.getInteger('slot');
-      const index = slot - 1;
-
-      const db = loadDB();
-      const targetProfile = getUser(db, targetUser.id);
-
-      if (index < 0 || index >= targetProfile.cards.length) {
-        return interaction.reply({
-          content: `❌ **${targetUser.username}** does not have a card at slot **#${slot}** (they have ${targetProfile.cards.length} cards).`,
-          ephemeral: true
-        });
-      }
-
-      const [removedCard] = targetProfile.cards.splice(index, 1);
-      saveDB(db);
-
-      return interaction.reply({
-        content: `🗑️ Removed **#${slot} — ${removedCard.idol} (${removedCard.group}) [${removedCard.rarity}]** from **${targetUser.username}**'s inventory.`
-      });
-    }
-    // /INVENTORY
-      if (interaction.commandName === 'inventory') {
+    if (interaction.commandName === 'inventory') {
       await interaction.deferReply();
 
       const db = loadDB();
@@ -1399,7 +1391,7 @@ client.on('interactionCreate', async (interaction) => {
           `• **${BOX_NAMES.box_bday3}:** ${SHOP_PRICES.box_bday3} ${CURRENCY_NAME}\n` +
           `• **${BOX_NAMES.box_event2}:** ${SHOP_PRICES.box_event2} ${CURRENCY_NAME} *(Active event only)*`
         )
-        .setColor(0x1abc9c);
+        .setColor(0xffffff);
 
       return interaction.reply({ embeds: [embed] });
     }
@@ -1525,7 +1517,7 @@ client.on('interactionCreate', async (interaction) => {
       const embed = new EmbedBuilder()
         .setTitle('🛍️ Purchase Successful!')
         .setDescription(`${rewardSummary}\n\n**Remaining Balance:** ${user.balance} ${CURRENCY_NAME}`)
-        .setColor(0x2ecc71);
+        .setColor(0xffffff);
 
       return interaction.reply({ embeds: [embed] });
     }
@@ -1625,36 +1617,7 @@ client.on('interactionCreate', async (interaction) => {
         content: `✅ Gave **${amount} ${CURRENCY_NAME}** to **${targetUser.username}** (New Balance: **${targetProfile.balance} ${CURRENCY_NAME}**).`
       });
     }
-
-    // /SPAWN-CARD (Staff Only)
-    if (interaction.commandName === 'spawn-card') {
-      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-        return interaction.reply({ content: '🚫 Only server staff can use this command.', ephemeral: true });
-      }
-
-      const cardId = interaction.options.getString('card_id');
-      const card = cards.find(c => c.id === cardId);
-
-      if (!card) {
-        return interaction.reply({ content: `❌ No card found with ID \`${cardId}\`.`, ephemeral: true });
-      }
-
-      const embed = new EmbedBuilder()
-        .setTitle(`✨ Event Drop: ${card.idol} — ${card.group}`)
-        .setDescription(`**Era:** ${card.era}\n**Rarity:** ${card.rarity}`)
-        .setImage(card.image)
-        .setColor(0xf1c40f);
-
-      const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-          .setCustomId(`claim_${card.id}`)
-          .setLabel('Claim Card')
-          .setStyle(ButtonStyle.Primary)
-      );
-
-      return interaction.reply({ embeds: [embed], components: [row] });
-    }
-    // /TRADE
+        // /TRADE
     if (interaction.commandName === 'trade') {
       const db = loadDB();
       const sender = getUser(db, interaction.user.id);
@@ -1683,7 +1646,7 @@ client.on('interactionCreate', async (interaction) => {
           `**${(interaction.member?.displayName || interaction.user.displayName)}** offers:\n> ${offeredCard.idol} (${offeredCard.group}) [${offeredCard.rarity}]\n\n` +
           `In exchange for **${(targetUser.member?.displayName || targetUser.displayName)}**'s:\n> ${requestedCard.idol} (${requestedCard.group}) [${requestedCard.rarity}]`
         )
-        .setColor(0xf1c40f);
+        .setColor(0xffffff);
 
       const row = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
@@ -1714,7 +1677,7 @@ client.on('interactionCreate', async (interaction) => {
       const embed = new EmbedBuilder()
         .setTitle(`${(interaction.member?.displayName || interaction.user.displayName)}'s Photocard Binder`)
         .setDescription(cardList)
-        .setColor(0x9b59b6);
+        .setColor(0xffffff);
 
       await interaction.reply({ embeds: [embed] });
     }
@@ -1766,170 +1729,12 @@ client.on('interactionCreate', async (interaction) => {
       const embed = new EmbedBuilder()
         .setTitle(`🔔 ${interaction.member?.displayName || interaction.user.displayName}'s Reminders`)
         .setDescription(statusLines.join('\n'))
-        .setColor(0x3498db)
+        .setColor(0xffffff)
         .setFooter({ text: 'Make sure your server DMs are open to receive reminder messages!' });
 
       return interaction.reply({ embeds: [embed], ephemeral: true });
     }
-        if (interaction.commandName === 'role-panel') {
-      await interaction.deferReply({ ephemeral: true });
-
-      // PASTE YOUR EXACT DISCORD ROLE IDs HERE:
-      const ROLES = {
-        // Embed 1: DMs & Pings
-        dmsOpen: '1578501676640501914',
-        dmsClosed: '1578501717371125861',
-        pingsOkay: '1578501517298892941',
-        noPings: '1578501576103043132',
-
-        // Embed 2: Age
-        age18Plus: '1578502223674212464',
-        age13to17: '1578502145332748340',
-
-        // Embed 3: Pronouns
-        she: '1579046412400857109',
-        he: '1579047973403361280',
-        they: '1579048006660006009',
-        any: '1579048118840725514',
-        ask: '1579048102248185876',
-        other: '1579048151367553024',
-
-        // Embed 4: Inventory & Trading
-        invOpen: '1578502976434208868',
-        invClosed: '1578502969169678640',
-        trading: '1578501819964063974',
-        notTrading: '1578501993683746957',
-
-        // Embed 5: Server & Bot Pings
-        cardDrop: '1579048832166268938',
-        announcements: '1579048871181426749',
-        botStatus: '1579048895428694056',
-        newRegs: '1579048987623690280',
-        newEvent: '1579049041474625536',
-        sneakPeek: '1579049078296154262',
-
-        // Embed 6: Early Supporter (Limited Time)
-        earlySupporter: '1578253474867580959'
-      };
-
-      // --- EMBED 1: DMs & Pings (4 buttons -> 1 row) ---
-      const dmEmbed = new EmbedBuilder()
-        .setTitle('💬 DM & Ping Preferences')
-        .setDescription('Let other members know whether your DMs and pings are open!')
-        .setColor(0x5dade2);
-
-      const dmRow = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`role_${ROLES.dmsOpen}`).setLabel('DMs Open').setEmoji('📬').setStyle(ButtonStyle.Success),
-        new ButtonBuilder().setCustomId(`role_${ROLES.dmsClosed}`).setLabel('DMs Closed').setEmoji('📪').setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId(`role_${ROLES.pingsOkay}`).setLabel('Pings Okay').setEmoji('🔔').setStyle(ButtonStyle.Success),
-        new ButtonBuilder().setCustomId(`role_${ROLES.noPings}`).setLabel('No Pings').setEmoji('🔕').setStyle(ButtonStyle.Secondary)
-      );
-
-      // --- EMBED 2: Age Range (2 buttons -> 1 row) ---
-      const ageEmbed = new EmbedBuilder()
-        .setTitle('🎂 Age Roles')
-        .setDescription('Select your age bracket below.')
-        .setColor(0x5dade2);
-
-      const ageRow = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`role_${ROLES.age18Plus}`).setLabel('18+').setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId(`role_${ROLES.age13to17}`).setLabel('13-17').setStyle(ButtonStyle.Primary)
-      );
-
-      // --- EMBED 3: Pronouns (7 buttons -> 2 rows: 4 + 3) ---
-      const pronounEmbed = new EmbedBuilder()
-        .setTitle('✨ Pronouns')
-        .setDescription('Pick as many pronoun roles as you use!')
-        .setColor(0x5dade2);
-
-      const pronounRow1 = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`role_${ROLES.she}`).setLabel('She').setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId(`role_${ROLES.he}`).setLabel('He').setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId(`role_${ROLES.they}`).setLabel('They').setStyle(ButtonStyle.Secondary),
-      );
-
-      const pronounRow2 = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`role_${ROLES.any}`).setLabel('Any').setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId(`role_${ROLES.ask}`).setLabel('Ask').setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId(`role_${ROLES.other}`).setLabel('Other').setStyle(ButtonStyle.Secondary)
-      );
-
-      // --- EMBED 4: Inventory & Trading Status (4 buttons -> 1 row) ---
-      const tradeEmbed = new EmbedBuilder()
-        .setTitle('🎴 Inventory & Trading Status')
-        .setDescription('Let collectors know if your binder is open for offers and trades!')
-        .setColor(0x5dade2);
-
-      const tradeRow = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`role_${ROLES.invOpen}`).setLabel('Inventory Open').setEmoji('📖').setStyle(ButtonStyle.Success),
-        new ButtonBuilder().setCustomId(`role_${ROLES.invClosed}`).setLabel('Inventory Closed').setEmoji('📕').setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId(`role_${ROLES.trading}`).setLabel('Trading').setEmoji('🔄').setStyle(ButtonStyle.Success),
-        new ButtonBuilder().setCustomId(`role_${ROLES.notTrading}`).setLabel('Not Trading').setEmoji('⛔').setStyle(ButtonStyle.Secondary)
-      );
-
-      // --- EMBED 5: Notification Pings (6 buttons -> 2 rows: 3 + 3) ---
-      const pingEmbed = new EmbedBuilder()
-        .setTitle('📣 Notification Pings')
-        .setDescription('Choose which updates and alerts you want to be pinged for!')
-        .setColor(0x5dade2);
-
-      const pingRow1 = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`role_${ROLES.cardDrop}`).setLabel('Card Drop Ping').setEmoji('🎴').setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId(`role_${ROLES.announcements}`).setLabel('Announcements').setEmoji('📢').setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId(`role_${ROLES.botStatus}`).setLabel('Bot Status Ping').setEmoji('🤖').setStyle(ButtonStyle.Primary)
-      );
-
-      const pingRow2 = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`role_${ROLES.newRegs}`).setLabel('New Regs').setEmoji('🆕').setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId(`role_${ROLES.newEvent}`).setLabel('New Event').setEmoji('🎉').setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId(`role_${ROLES.sneakPeek}`).setLabel('Sneak Peek').setEmoji('👀').setStyle(ButtonStyle.Primary)
-      );
-
-      // --- EMBED 6: Early Supporter (Limited Time) ---
-      const earlyEmbed = new EmbedBuilder()
-        .setTitle('🌟 Limited-Time Early Supporter Role')
-        .setDescription(
-          'Thank you for joining **Chris\' Studio** early!\n' +
-          'Click the button below while it is still active to claim your exclusive **Early Supporter** role.'
-        )
-        .setColor(0xf1c40f);
-
-      const earlyRow = new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-          .setCustomId(`earlyrole_${ROLES.earlySupporter}`)
-          .setLabel('Claim Early Supporter')
-          .setEmoji('🌟')
-          .setStyle(ButtonStyle.Success)
-      );
-
-      // Send all 6 embeds cleanly in order
-      await interaction.channel.send({ embeds: [dmEmbed], components: [dmRow] });
-      await interaction.channel.send({ embeds: [ageEmbed], components: [ageRow] });
-      await interaction.channel.send({ embeds: [pronounEmbed], components: [pronounRow1, pronounRow2] });
-      await interaction.channel.send({ embeds: [tradeEmbed], components: [tradeRow] });
-      await interaction.channel.send({ embeds: [pingEmbed], components: [pingRow1, pingRow2] });
-      await interaction.channel.send({ embeds: [earlyEmbed], components: [earlyRow] });
-
-      return interaction.editReply('✅ Posted all 6 role embeds!');
-    }
-
-    // /TOGGLE-EARLY (Admin command to deactivate or re-open Early Supporter claiming anytime)
-    if (interaction.commandName === 'toggle-early') {
-      earlySupporterOpen = !earlySupporterOpen;
-      await BotData.findOneAndUpdate(
-        { key: 'early_supporter_open' },
-        { data: earlySupporterOpen },
-        { upsert: true }
-      );
-
-      return interaction.reply({
-        content: earlySupporterOpen
-          ? '🟢 **Early Supporter** role claiming is now **OPEN**!'
-          : '🔴 **Early Supporter** role claiming has been **DEACTIVATED**! Anyone clicking the button will now see a closed message.',
-        ephemeral: true
-      });
-    }
-    // Use Boost
+     // Use Boost
         if (interaction.commandName === 'use-boost') {
       const db = loadDB();
       const user = getUser(db, interaction.user.id);
@@ -2064,7 +1869,7 @@ client.on('interactionCreate', async (interaction) => {
       const embed = new EmbedBuilder()
         .setTitle(`📦 ${BOX_NAMES[boxKey]} Opened!`)
         .setDescription(cardList)
-        .setColor(0x2ecc71);
+        .setColor(0xffffff);
 
       return interaction.reply({ embeds: [embed] });
     }
@@ -2085,10 +1890,342 @@ if (interaction.commandName === 'cooldowns') {
   const embed = new EmbedBuilder()
     .setTitle(`⏱️ ${(interaction.member?.displayName || interaction.user.displayName)}'s Cooldowns`)
        .setDescription(statusList.join('\n'))
-    .setColor(0xe67e22);
+    .setColor(0xffffff);
 
     return interaction.reply({ embeds: [embed] });
   } // <-- 1. Closes /cooldowns
+// STAFF COMMANDS
+    // /ADD-CARD (Staff Only)
+    if (interaction.commandName === 'add-card') {
+      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+        return interaction.reply({ content: '🚫 Only server staff can use this command.', ephemeral: true });
+      }
+
+      const targetUser = interaction.options.getUser('user');
+      const cardId = interaction.options.getString('card_id');
+      const card = cards.find(c => c.id === cardId);
+
+      if (!card) {
+        return interaction.reply({
+          content: `❌ No card found with ID \`${cardId}\`. Double-check your \`cards.js\` file.`,
+          ephemeral: true
+        });
+      }
+
+      const db = loadDB();
+      const targetProfile = getUser(db, targetUser.id);
+      targetProfile.cards.push(card);
+      saveDB(db);
+
+      return interaction.reply({
+        content: `✅ Added **${card.idol} (${card.group}) [${card.rarity}]** to **${targetUser.username}**'s inventory!`
+      });
+    }
+
+    // /REMOVE-CARD (Staff Only)
+    if (interaction.commandName === 'remove-card') {
+      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+        return interaction.reply({ content: '🚫 Only server staff can use this command.', ephemeral: true });
+      }
+
+      const targetUser = interaction.options.getUser('user');
+      const slot = interaction.options.getInteger('slot');
+      const index = slot - 1;
+
+      const db = loadDB();
+      const targetProfile = getUser(db, targetUser.id);
+
+      if (index < 0 || index >= targetProfile.cards.length) {
+        return interaction.reply({
+          content: `❌ **${targetUser.username}** does not have a card at slot **#${slot}** (they have ${targetProfile.cards.length} cards).`,
+          ephemeral: true
+        });
+      }
+
+      const [removedCard] = targetProfile.cards.splice(index, 1);
+      saveDB(db);
+
+      return interaction.reply({
+        content: `🗑️ Removed **#${slot} — ${removedCard.idol} (${removedCard.group}) [${removedCard.rarity}]** from **${targetUser.username}**'s inventory.`
+      });
+    }
+    if (interaction.commandName === 'upload-card') {
+      await interaction.deferReply({ ephemeral: true });
+
+      const attachment = interaction.options.getAttachment('image');
+      const id = interaction.options.getString('id').trim();
+      const idol = interaction.options.getString('idol').trim();
+      const group = interaction.options.getString('group').trim();
+      const era = interaction.options.getString('era').trim();
+      const rarity = interaction.options.getString('rarity');
+      const eventName = interaction.options.getString('event')?.trim() || null;
+      const isBirthday = interaction.options.getBoolean('birthday') || false;
+
+      if (!attachment.contentType?.startsWith('image/')) {
+        return interaction.editReply('❌ Please attach a valid image file (`.png`, `.jpg`, or `.webp`).');
+      }
+
+      if (cards.some(c => c.id.toLowerCase() === id.toLowerCase())) {
+        return interaction.editReply(`❌ A card with ID \`${id}\` already exists! Choose a unique Card ID.`);
+      }
+
+      const weightMap = { DRAFT: 50, DEMO: 25, REC: 10, PLATINUM: 5 };
+
+      const newCard = {
+        id,
+        idol,
+        group,
+        era,
+        rarity,
+        weight: weightMap[rarity] || 25,
+        image: attachment.url
+      };
+      if (eventName) newCard.event = eventName;
+      if (isBirthday) newCard.birthday = true;
+
+      // Save to MongoDB and add to live card pool immediately
+      customCards.push(newCard);
+      cards = [...staticCards, ...customCards];
+
+      await BotData.findOneAndUpdate(
+        { key: 'custom_cards' },
+        { data: customCards },
+        { upsert: true }
+      );
+
+      // Clear caches so the new card appears immediately
+      invThumbCache.delete(id);
+      bwThumbCache.delete(id);
+
+      const previewEmbed = new EmbedBuilder()
+        .setTitle(`✅ Card Uploaded: ${idol} (${group})`)
+        .setDescription(
+          `**Card ID:** \`${id}\`\n` +
+          `**Era:** ${era}\n` +
+          `**Rarity:** ${rarity} *(Weight: ${newCard.weight})*` +
+          (eventName ? `\n**Event:** 🎉 ${eventName}` : '') +
+          (isBirthday ? `\n**Birthday Card:** 🎂 Yes` : '')
+        )
+        .setThumbnail(attachment.url)
+        .setColor(0x111184);
+
+      return interaction.editReply({ embeds: [previewEmbed] });
+    }
+
+    // /REMOVE-CARD (Staff command to remove an uploaded card)
+    if (interaction.commandName === 'delete-card') {
+      const targetId = interaction.options.getString('id').trim();
+      const idx = customCards.findIndex(c => c.id.toLowerCase() === targetId.toLowerCase());
+
+      if (idx === -1) {
+        return interaction.reply({
+          content: `❌ Could not find \`${targetId}\` among uploaded cards (cards inside \`cards.js\` must be removed from \`cards.js\`).`,
+          ephemeral: true
+        });
+      }
+
+      const [removed] = customCards.splice(idx, 1);
+      cards = [...staticCards, ...customCards];
+
+      await BotData.findOneAndUpdate(
+        { key: 'custom_cards' },
+        { data: customCards },
+        { upsert: true }
+      );
+
+      return interaction.reply({
+        content: `🗑️ Removed **${removed.idol} (${removed.group})** (\`${removed.id}\`) from the active card pool!`,
+        ephemeral: true
+      });
+    }
+    // /SPAWN-CARD (Staff Only)
+    if (interaction.commandName === 'spawn-card') {
+      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+        return interaction.reply({ content: '🚫 Only server staff can use this command.', ephemeral: true });
+      }
+
+      const cardId = interaction.options.getString('card_id');
+      const card = cards.find(c => c.id === cardId);
+
+      if (!card) {
+        return interaction.reply({ content: `❌ No card found with ID \`${cardId}\`.`, ephemeral: true });
+      }
+// Drop Embeds
+      const embed = new EmbedBuilder()
+        .setTitle(`✨ Event Drop: ${card.idol} — ${card.group}`)
+        .setDescription(`**Era:** ${card.era}\n**Rarity:** ${card.rarity}`)
+        .setImage(card.image)
+        .setColor(0xffffff);
+      const row = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`claim_${card.id}`)
+          .setLabel('Claim Card')
+          .setStyle(ButtonStyle.Primary)
+      );
+
+      return interaction.reply({ embeds: [embed], components: [row] });
+    }
+    
+        if (interaction.commandName === 'role-panel') {
+      await interaction.deferReply({ ephemeral: true });
+
+      // PASTE YOUR EXACT DISCORD ROLE IDs HERE:
+      const ROLES = {
+        // Embed 1: DMs & Pings
+        dmsOpen: '1578501676640501914',
+        dmsClosed: '1578501717371125861',
+        pingsOkay: '1578501517298892941',
+        noPings: '1578501576103043132',
+
+        // Embed 2: Age
+        age18Plus: '1578502223674212464',
+        age13to17: '1578502145332748340',
+
+        // Embed 3: Pronouns
+        she: '1579046412400857109',
+        he: '1579047973403361280',
+        they: '1579048006660006009',
+        any: '1579048118840725514',
+        ask: '1579048102248185876',
+        other: '1579048151367553024',
+
+        // Embed 4: Inventory & Trading
+        invOpen: '1578502976434208868',
+        invClosed: '1578502969169678640',
+        trading: '1578501819964063974',
+        notTrading: '1578501993683746957',
+
+        // Embed 5: Server & Bot Pings
+        cardDrop: '1579048832166268938',
+        announcements: '1579048871181426749',
+        botStatus: '1579048895428694056',
+        newRegs: '1579048987623690280',
+        newEvent: '1579049041474625536',
+        partnership: '1580272250873970688',
+        sneakPeek: '1579049078296154262',
+
+        // Embed 6: Early Supporter (Limited Time)
+        earlySupporter: '1578253474867580959'
+      };
+
+      // --- EMBED 1: DMs & Pings (4 buttons -> 1 row) ---
+      const dmEmbed = new EmbedBuilder()
+        .setTitle('💬 DM & Ping Preferences')
+        .setDescription('Let other members know whether your DMs and pings are open!')
+        .setColor(0x111184);
+
+      const dmRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.dmsOpen}`).setLabel('DMs Open').setEmoji('📬').setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId(`role_${ROLES.dmsClosed}`).setLabel('DMs Closed').setEmoji('📪').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.pingsOkay}`).setLabel('Pings Okay').setEmoji('🔔').setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId(`role_${ROLES.noPings}`).setLabel('No Pings').setEmoji('🔕').setStyle(ButtonStyle.Secondary)
+      );
+
+      // --- EMBED 2: Age Range (2 buttons -> 1 row) ---
+      const ageEmbed = new EmbedBuilder()
+        .setTitle('🎂 Age Roles')
+        .setDescription('Select your age bracket below.')
+        .setColor(0x111184);
+
+      const ageRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.age18Plus}`).setLabel('18+').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.age13to17}`).setLabel('13-17').setStyle(ButtonStyle.Primary)
+      );
+
+      // --- EMBED 3: Pronouns (7 buttons -> 2 rows: 4 + 3) ---
+      const pronounEmbed = new EmbedBuilder()
+        .setTitle('✨ Pronouns')
+        .setDescription('Pick as many pronoun roles as you use!')
+        .setColor(0x111184);
+
+      const pronounRow1 = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.she}`).setLabel('She').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.he}`).setLabel('He').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.they}`).setLabel('They').setStyle(ButtonStyle.Secondary),
+      );
+
+      const pronounRow2 = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.any}`).setLabel('Any').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.ask}`).setLabel('Ask').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.other}`).setLabel('Other').setStyle(ButtonStyle.Secondary)
+      );
+
+      // --- EMBED 4: Inventory & Trading Status (4 buttons -> 1 row) ---
+      const tradeEmbed = new EmbedBuilder()
+        .setTitle('🎴 Inventory & Trading Status')
+        .setDescription('Let collectors know if your binder is open for offers and trades!')
+        .setColor(0x111184);
+
+      const tradeRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.invOpen}`).setLabel('Inventory Open').setEmoji('📖').setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId(`role_${ROLES.invClosed}`).setLabel('Inventory Closed').setEmoji('📕').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.trading}`).setLabel('Trading').setEmoji('🔄').setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId(`role_${ROLES.notTrading}`).setLabel('Not Trading').setEmoji('⛔').setStyle(ButtonStyle.Secondary)
+      );
+
+      // --- EMBED 5: Notification Pings (6 buttons -> 2 rows: 3 + 3) ---
+      const pingEmbed = new EmbedBuilder()
+        .setTitle('📣 Notification Pings')
+        .setDescription('Choose which updates and alerts you want to be pinged for!')
+        .setColor(0x111184);
+
+      const pingRow1 = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.cardDrop}`).setLabel('Card Drop Ping').setEmoji('🎴').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.announcements}`).setLabel('Announcements').setEmoji('📢').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.botStatus}`).setLabel('Bot Status Ping').setEmoji('🤖').setStyle(ButtonStyle.Primary)
+      );
+
+      const pingRow2 = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.newRegs}`).setLabel('New Regs').setEmoji('🆕').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.newEvent}`).setLabel('New Event').setEmoji('🎉').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.sneakPeek}`).setLabel('Sneak Peek').setEmoji('👀').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.partnership}`).setLabel('Partnerships').setEmoji('🤝').setStyle(ButtonStyle.Primary)
+      );
+
+      // --- EMBED 6: Early Supporter (Limited Time) ---
+      const earlyEmbed = new EmbedBuilder()
+        .setTitle('🌟 Limited-Time Early Supporter Role')
+        .setDescription(
+          'Thank you for joining **Chris\' Studio** early!\n' +
+          'Click the button below while it is still active to claim your exclusive **Early Supporter** role.'
+        )
+        .setColor(0x111184);
+
+      const earlyRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`earlyrole_${ROLES.earlySupporter}`)
+          .setLabel('Claim Early Supporter')
+          .setEmoji('<:tasy:1580493278007267459>')
+          .setStyle(ButtonStyle.Success)
+      );
+
+      // Send all 6 embeds cleanly in order
+      await interaction.channel.send({ embeds: [dmEmbed], components: [dmRow] });
+      await interaction.channel.send({ embeds: [ageEmbed], components: [ageRow] });
+      await interaction.channel.send({ embeds: [pronounEmbed], components: [pronounRow1, pronounRow2] });
+      await interaction.channel.send({ embeds: [tradeEmbed], components: [tradeRow] });
+      await interaction.channel.send({ embeds: [pingEmbed], components: [pingRow1, pingRow2] });
+      await interaction.channel.send({ embeds: [earlyEmbed], components: [earlyRow] });
+
+      return interaction.editReply('✅ Posted all 6 role embeds!');
+    }
+
+    // /TOGGLE-EARLY (Admin command to deactivate or re-open Early Supporter claiming anytime)
+    if (interaction.commandName === 'toggle-early') {
+      earlySupporterOpen = !earlySupporterOpen;
+      await BotData.findOneAndUpdate(
+        { key: 'early_supporter_open' },
+        { data: earlySupporterOpen },
+        { upsert: true }
+      );
+
+      return interaction.reply({
+        content: earlySupporterOpen
+          ? '🟢 **Early Supporter** role claiming is now **OPEN**!'
+          : '🔴 **Early Supporter** role claiming has been **DEACTIVATED**! Anyone clicking the button will now see a closed message.',
+        ephemeral: true
+      });
+    }
 } // <-- 2. Closes if (interaction.isChatInputCommand())!
 // Handle button clicks (1-3 drop claims, trades, & inventory pages)
 if (interaction.isButton()) {
@@ -2240,7 +2377,7 @@ if (interaction.customId.startsWith('dropclaim_')) {
      const summaryEmbed = new EmbedBuilder()
        .setTitle('✨ Drop Complete — Claim Summary')
        .setDescription(claimedLines.join('\n\n'))
-       .setColor(0x2ecc71);
+       .setColor(0x111184);
 
      await interaction.channel.send({ embeds: [summaryEmbed] }).catch(() => {});
    }
@@ -2408,6 +2545,12 @@ async function startBot() {
       const earlyDoc = await BotData.findOne({ key: 'early_supporter_open' });
  if (earlyDoc && typeof earlyDoc.data === 'boolean') {
    earlySupporterOpen = earlyDoc.data;
+ }
+ const customCardsDoc = await BotData.findOne({ key: 'custom_cards' });
+ if (customCardsDoc && Array.isArray(customCardsDoc.data)) {
+   customCards = customCardsDoc.data;
+   cards = [...staticCards, ...customCards];
+   console.log(`🃏 Loaded ${customCards.length} uploaded cards from MongoDB!`);
  }
     } else if (fs.existsSync('./database.json')) {
       dbCache = JSON.parse(fs.readFileSync('./database.json', 'utf8'));
