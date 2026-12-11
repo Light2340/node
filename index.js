@@ -801,8 +801,8 @@ const commands = [
     .addStringOption(opt => opt.setName('name').setDescription('Event name matching cards.js (e.g., Halloween 2026)')),
    new SlashCommandBuilder()
     .setName('give-tracks')
-    .setDescription('[Staff] Give Tracks to a player.')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild) // Hides from normal members
+    .setDescription(`[Staff] Give ${CURRENCY_NAME} to a player.`)
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator) // Hides from normal members
     .addUserOption(opt =>
       opt.setName('user').setDescription('Player to reward').setRequired(true)
     )
@@ -814,7 +814,7 @@ const commands = [
     .setDescription('[Staff] Drop a specific photocard by ID.')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption(opt =>
-      opt.setName('card_id').setDescription('Card ID from cards.js (e.g., karina-01)').setRequired(true)
+      opt.setName('card_id').setDescription('Card ID from cards.js (e.g., SKZBCDE.01)').setRequired(true)
     ),
     new SlashCommandBuilder()
     .setName('reset-cooldowns')
@@ -1647,6 +1647,7 @@ client.on('interactionCreate', async (interaction) => {
 
     }
     if (interaction.commandName === 'give-tracks') {
+      await interaction.deferReply({ephemeral: true});
       if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
         return interaction.reply({ content: '🚫 Only server staff can use this command.', ephemeral: true });
       }
