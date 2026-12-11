@@ -511,6 +511,7 @@ const botDataSchema = new mongoose.Schema({
 const BotData = mongoose.model('BotData', botDataSchema);
 
 let dbCache = {}; // Fast in-memory copy synced to MongoDB
+let dbLoaded = false;
 let earlySupporterOpen = true;
 
 function loadDB() {
@@ -519,6 +520,10 @@ function loadDB() {
 
 function saveDB(data) {
   dbCache = data;
+   if (!dbLoaded) {
+    console.warn('⚠️ Skipped saveDB() because MongoDB has not finished loading yet.');
+    return;
+  }
   BotData.findOneAndUpdate(
     { key: 'main_db' },
     { data: dbCache },
@@ -2594,6 +2599,21 @@ async function startBot() {
     await mongoose.connect(process.env.MONGO_URI);
     console.log('✅ Connected to MongoDB Atlas!');
 
+    // 1. Load all players' inventories, Tracks, profiles, and reminders
+    const savedDoc = await BotData.findOne({ key: 'main_db' });
+    if (savedDoc && savedDoc.data && Object.keys(savedDoc.data).length > 0) {
+      dbCache = savedDoc.data;
+      console.log('📦 Loaded saved player data from MongoDB!');
+    }
+    dbLoaded = true; // Unlock saveDB() ONLY after player data is loaded!
+
+    // 2. Load Early Supporter button state
+    const earlyDoc = await BotData.findOne({ key: 'early_supporter_open' });
+    if (earlyDoc && typeof earlyDoc.data === 'boolean') {
+      earlySupporterOpen = earlyDoc.data;
+    }
+
+    // 3. Load and verify custom uploaded cards
     const customCardsDoc = await BotData.findOne({ key: 'custom_cards' });
     if (customCardsDoc && Array.isArray(customCardsDoc.data)) {
       const validCustomCards = [];
@@ -2602,7 +2622,6 @@ async function startBot() {
       for (const c of customCardsDoc.data) {
         try {
           const src = await loadCardImageSource(c.image);
-          // Test that sharp can actually decode the image
           await sharp(src).metadata();
           validCustomCards.push(c);
         } catch (err) {
@@ -2615,7 +2634,6 @@ async function startBot() {
       cards = [...staticCards, ...customCards];
       console.log(`🃏 Loaded ${customCards.length} uploaded cards from MongoDB!`);
 
-      // Save cleaned list back to MongoDB if any broken URLs were removed
       if (removedCount > 0) {
         await BotData.findOneAndUpdate(
           { key: 'custom_cards' },
@@ -2631,4 +2649,5 @@ async function startBot() {
     console.error('❌ Failed to start bot:', err);
   }
 }
+
 startBot();
