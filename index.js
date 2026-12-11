@@ -22,28 +22,33 @@ async function createDropCollage(droppedCards) {
   const gap = 20;
   const totalWidth = cardWidth * 3 + gap * 2;
 
- const cardBuffers = await Promise.all(
-        droppedCards.map(async (card) => {
-          try {
-            const imgSource = await loadCardImageSource(card.image);
-            return await sharp(imgSource)
-              .resize(400, 543, { fit: 'fill' })
-              .toBuffer();
-          } catch (err) {
-            console.error(`Drop image error for ${card.id}:`, err.message);
-            const fallbackSvg = Buffer.from(`
-              <svg width="400" height="543">
-                <rect width="100%" height="100%" rx="20" fill="#2c3e50"/>
-                <text x="50%" y="46%" font-family="sans-serif" font-size="28" font-weight="bold" fill="#ecf0f1" text-anchor="middle">${card.idol}</text>
-                <text x="50%" y="54%" font-family="sans-serif" font-size="22" fill="#bdc3c7" text-anchor="middle">${card.id}</text>
-              </svg>
-            `);
-            return sharp(fallbackSvg).png().toBuffer();
-          }
-        })
-      );
+  const cardBuffers = await Promise.all(
+    droppedCards.map(async (card) => {
+      if (resizedCardCache.has(card.id)) {
+        return resizedCardCache.get(card.id);
+      }
+      try {
+        const imgSource = await loadCardImageSource(card.image);
+        const buf = await sharp(imgSource)
+          .resize(cardWidth, cardHeight, { fit: 'fill' })
+          .png()
+          .toBuffer();
+        resizedCardCache.set(card.id, buf);
+        return buf;
+      } catch (err) {
+        console.error(`Drop image error for ${card.id}:`, err.message);
+        const fallbackSvg = Buffer.from(`
+          <svg width="${cardWidth}" height="${cardHeight}">
+            <rect width="100%" height="100%" rx="20" fill="#2c3e50"/>
+            <text x="50%" y="46%" font-family="sans-serif" font-size="36" font-weight="bold" fill="#ecf0f1" text-anchor="middle">${card.idol}</text>
+            <text x="50%" y="54%" font-family="sans-serif" font-size="28" fill="#bdc3c7" text-anchor="middle">${card.id}</text>
+          </svg>
+        `);
+        return sharp(fallbackSvg).png().toBuffer();
+      }
+    })
+  );
 
-  // 2. Stitch all 3 cards side-by-side and encode as fast, lightweight WebP
   return await sharp({
     create: {
       width: totalWidth,
