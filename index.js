@@ -1649,7 +1649,7 @@ client.on('interactionCreate', async (interaction) => {
     if (interaction.commandName === 'give-tracks') {
       await interaction.deferReply({ephemeral: true});
       if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-        return interaction.editreply({ content: '🚫 Only server staff can use this command.', ephemeral: true });
+        return interaction.editReply({ content: '🚫 Only server staff can use this command.', ephemeral: true });
       }
 
       const db = loadDB();
@@ -1660,7 +1660,7 @@ client.on('interactionCreate', async (interaction) => {
       targetProfile.balance += amount;
       saveDB(db);
 
-      return interaction.editreply({
+      return interaction.editReply({
         content: `✅ Gave **${amount} ${CURRENCY_NAME}** to **${targetUser.username}** (New Balance: **${targetProfile.balance} ${CURRENCY_NAME}**).`
       });
     }
