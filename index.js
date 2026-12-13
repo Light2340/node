@@ -178,7 +178,7 @@ async function buildInventoryPage(username, ownerId, stackedCards, totalOwnedCou
   const embed = new EmbedBuilder()
     .setTitle(`📒 ${username}'s Binder (${stackedCards.length} unique • ${totalOwnedCount} total)`)
     .setImage('attachment://binder.webp')
-    .setColor(0x9b59b6)
+    .setColor(0xffffff)
     .setFooter({ text: `Page ${safePage + 1} of ${totalPages}` });
 
   const components = [];
@@ -299,7 +299,7 @@ async function buildCollectionPage(username, ownerId, collectionItems, ownedCoun
     .setTitle(`📚 ${username}'s Collection (${ownedCount} / ${collectionItems.length} • ${pct}%)`)
     .setDescription(list)
     .setImage('attachment://collection.webp')
-    .setColor(0x9b59b6)
+    .setColor(0xffffff)
     .setFooter({ text: `Page ${safePage + 1} of ${totalPages} • Color = Owned | Black & White = Missing` });
 
   const components = [];
@@ -346,7 +346,7 @@ async function buildMissingViewPage(ownerId, missingCards, index) {
       `**Card ID:** \`${card.id}\`${eventLine}`
     )
     .setImage('attachment://missing-card.webp')
-    .setColor(0x95a5a6)
+    .setColor(0xffffff)
     .setFooter({ text: `Missing Card ${safeIndex + 1} of ${total}` });
 
   const components = [];
@@ -2027,7 +2027,7 @@ if (interaction.commandName === 'cooldowns') {
 
       // Convert PNG to crisp WebP base64 so it never expires in MongoDB
       const webpBuffer = await sharp(rawBuffer)
-        .resize(500, 679, { fit: 'fill' })
+        .resize(806, 1095, { fit: 'fill' })
         .webp({ quality: 85 })
         .toBuffer();
 
@@ -2074,7 +2074,7 @@ if (interaction.commandName === 'cooldowns') {
       return interaction.editReply({ embeds: [previewEmbed] });
     }
 
-    // /REMOVE-CARD (Staff command to remove an uploaded card)
+    // /DELETE-CARD (Staff command to remove an uploaded card)
     if (interaction.commandName === 'delete-card') {
       const targetId = interaction.options.getString('id').trim();
       const idx = customCards.findIndex(c => c.id.toLowerCase() === targetId.toLowerCase());
