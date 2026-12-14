@@ -922,7 +922,7 @@ const commands = [
       opt.setName('id').setDescription('Exact Card ID to fix (e.g., XLHUDR.01)').setRequired(true)
     )
     .addStringOption(opt =>
-      opt.setName('new_id').serDescription('Optional: Corrected Card ID').setRequired(false)
+      opt.setName('new_id').setDescription('Optional: Corrected Card ID').setRequired(false)
     )
     .addAttachmentOption(opt =>
       opt.setName('image').setDescription('Optional: New PNG/WebP image for this card').setRequired(false)
@@ -2830,7 +2830,7 @@ if (interaction.commandName === 'cooldowns') {
           `${changes.join('\n')}\n` +
           `**Player Copies Updated:** ${updatedCopies}`
         )
-        .setColor(0x2ecc71);
+        .setColor(0x111184);
 
       if (attachment) {
         previewEmbed.setThumbnail(attachment.url);
