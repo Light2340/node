@@ -14,6 +14,7 @@ const {
   AttachmentBuilder
 } = require('discord.js');
 const sharp = require('sharp');
+sharp.cache(false);
 const resizedCardCache = new Map();
 // Combines 3 card images side-by-side into one PNG buffer
 async function createDropCollage(droppedCards) {
@@ -3195,16 +3196,18 @@ async function startBot() {
       let removedCount = 0;
 
       for (const c of customCardsDoc.data) {
-        try {
-          const src = await loadCardImageSource(c.image);
-          await sharp(src).metadata();
+        if (
+          c &&
+          typeof c.id === 'string' &&
+          typeof c.image === 'string' &&
+          (c.image.startsWith('data:image/') || c.image.startsWith('./') || c.image.startsWith('images/'))
+        ) {
           validCustomCards.push(c);
-        } catch (err) {
-          console.warn(`⚠️ Removing broken uploaded card "${c.id}" (${c.idol}): ${err.message}`);
+        } else {
+          console.warn(`⚠️ Removing broken uploaded card "${c?.id}" (${c?.idol})`);
           removedCount++;
         }
       }
-
       customCards = validCustomCards;
       cards = [...staticCards, ...customCards];
       console.log(`🃏 Loaded ${customCards.length} uploaded cards from MongoDB!`);
@@ -3218,8 +3221,14 @@ async function startBot() {
         console.log(`🧹 Cleaned ${removedCount} broken card(s) from custom_cards.`);
       }
     }
+  console.log('🔑 Connecting to Discord Gateway...');
+    const loginTimeout = setTimeout(() => {
+      console.error('❌ Discord login timed out after 15s (likely Render shared IP rate limit) — restarting...');
+      process.exit(1);
+    }, 15000);
 
     await client.login(process.env.DISCORD_TOKEN);
+    clearTimeout(loginTimeout);
   } catch (err) {
     console.error('❌ Failed to start bot:', err);
   }
