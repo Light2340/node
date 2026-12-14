@@ -1020,7 +1020,8 @@ client.once('clientReady', async () => {
 });
 
 // 2. Handle slash commands and button clicks
-client.on('interactionCreate', async (interaction) => {
+client.on('interactionCreate', async interaction => {
+  console.log('📩 Received interaction:', interaction.type, interaction.commandName || interaction.customId);
    try {
   if (interaction.isChatInputCommand()) {
     // PLAYER COMMANDS
