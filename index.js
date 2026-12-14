@@ -606,18 +606,18 @@ const commands = [
         .setDescription('What do you want to buy?')
         .setRequired(true)
         .addChoices(
-          { name: `1★ Random Card (${SHOP_PRICES.rarity_1} Tracks)`, value: 'rarity_1' },
-          { name: `2★ Random Card (${SHOP_PRICES.rarity_2} Tracks)`, value: 'rarity_2' },
-          { name: `3★ Random Card (${SHOP_PRICES.rarity_3} Tracks)`, value: 'rarity_3' },
-          { name: `4★ Random Card (${SHOP_PRICES.rarity_4} Tracks)`, value: 'rarity_4' },
-          { name: `Active Event Card (${SHOP_PRICES.event_card} Tracks)`, value: 'event_card' },
-          { name: `Group Drop Boost - 5 Drops (${SHOP_PRICES.boost_group} Tracks)`, value: 'boost_group' },
-          { name: `Idol Drop Boost - 5 Drops (${SHOP_PRICES.boost_idol} Tracks)`, value: 'boost_idol' },
-          { name: `Box: 5 Random Cards (${SHOP_PRICES.box_random5} Tracks)`, value: 'box_random5' },
-          { name: `Box: 5 Group Cards (${SHOP_PRICES.box_group5} Tracks)`, value: 'box_group5' },
-          { name: `Box: 5 Idol Cards (${SHOP_PRICES.box_idol5} Tracks)`, value: 'box_idol5' },
-          { name: `Box: 3 Birthday Cards (${SHOP_PRICES.box_bday3} Tracks)`, value: 'box_bday3' },
-          { name: `Box: 2 Event Cards (${SHOP_PRICES.box_event2} Tracks)`, value: 'box_event2' }
+          { name: `Random REC Card (${SHOP_PRICES.rarity_1} Tracks)`, value: 'rarity_1' },
+          { name: `Random DRAFT Card (${SHOP_PRICES.rarity_2} Tracks)`, value: 'rarity_2' },
+          { name: `Random DEMO Card (${SHOP_PRICES.rarity_3} Tracks)`, value: 'rarity_3' },
+          { name: `Random PLATINUM Card (${SHOP_PRICES.rarity_4} Tracks)`, value: 'rarity_4' },
+          { name: `${BOOST_NAMES.boost_group} (3x Group Rate)`, value: 'boost_group' },
+          { name: `${BOOST_NAMES.boost_idol} (4x Idol Rate)`, value: 'boost_idol' },
+          { name: `${BOOST_NAMES.boost_event} (2x Event Rate)`, value: 'boost_event' },
+          { name: `${BOX_NAMES.box_random5} (5 Random Cards)`, value: 'box_random5' },
+          { name: `${BOX_NAMES.box_group5} (5 Group Cards)`, value: 'box_group5' },
+          { name: `${BOX_NAMES.box_idol5} (5 Idol Cards)`, value: 'box_idol5' },
+          { name: `${BOX_NAMES.box_bday3} (3 Birthday Cards)`, value: 'box_bday3' },
+          { name: `${BOX_NAMES.box_event2} (2 Event Cards)`, value: 'box_event2' }
         )
     )
     .addStringOption(opt =>
