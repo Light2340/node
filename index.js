@@ -610,14 +610,15 @@ const commands = [
           { name: `Random DRAFT Card (${SHOP_PRICES.rarity_2} Tracks)`, value: 'rarity_2' },
           { name: `Random DEMO Card (${SHOP_PRICES.rarity_3} Tracks)`, value: 'rarity_3' },
           { name: `Random PLATINUM Card (${SHOP_PRICES.rarity_4} Tracks)`, value: 'rarity_4' },
-          { name: `${BOOST_NAMES.boost_group} (3x Group Rate)`, value: 'boost_group' },
-          { name: `${BOOST_NAMES.boost_idol} (4x Idol Rate)`, value: 'boost_idol' },
-          { name: `${BOOST_NAMES.boost_event} (2x Event Rate)`, value: 'boost_event' },
-          { name: `${BOX_NAMES.box_random5} (5 Random Cards)`, value: 'box_random5' },
-          { name: `${BOX_NAMES.box_group5} (5 Group Cards)`, value: 'box_group5' },
-          { name: `${BOX_NAMES.box_idol5} (5 Idol Cards)`, value: 'box_idol5' },
-          { name: `${BOX_NAMES.box_bday3} (3 Birthday Cards)`, value: 'box_bday3' },
-          { name: `${BOX_NAMES.box_event2} (2 Event Cards)`, value: 'box_event2' }
+          { name: `Active Event Card (${SHOP_PRICES.event_card} Tracks)`, value: 'event_card' },
+          { name: `8 is Fate (${SHOP_PRICES.boost_group} Tracks)`, value: 'boost_group' },
+          { name: `CB97's Choice (${SHOP_PRICES.boost_idol} Tracks)`, value: 'boost_idol' },
+          {name:  `Wolf-Chan's Magic Touch (${SHOP_PRICES.boost_event} Tracks)`, value: 'boost_event'},
+          { name: `Pinneapple Burgah (${SHOP_PRICES.box_random5} Tracks)`, value: 'box_random5' },
+          { name: `Big Hug (${SHOP_PRICES.box_group5} Tracks)`, value: 'box_group5' },
+          { name: `I'm Foive (${SHOP_PRICES.box_idol5} Tracks)`, value: 'box_idol5' },
+          { name: `Half of 52 (${SHOP_PRICES.box_bday3} Tracks)`, value: 'box_bday3' },
+          { name: `SurprISE (${SHOP_PRICES.box_event2} Tracks)`, value: 'box_event2' }
         )
     )
     .addStringOption(opt =>
