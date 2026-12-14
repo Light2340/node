@@ -1026,7 +1026,7 @@ client.on('interactionCreate', async interaction => {
    try {
   if (interaction.isChatInputCommand()) {
     // PLAYER COMMANDS
-       if (interaction.commandName === 'drop') {
+          if (interaction.commandName === 'drop') {
       const db = loadDB();
       const user = getUser(db, interaction.user.id);
       const now = Date.now();
@@ -1039,103 +1039,123 @@ client.on('interactionCreate', async interaction => {
         });
       }
 
-      // Defer reply so Discord waits while the 3 images stitch together
+      // Defer reply immediately so Discord waits while the 3 images stitch together
       await interaction.deferReply();
 
-      user.cooldowns.drop = now;
-      if (!user.reminders) user.reminders = { enabled: {}, notified: {}, channelId: null };
-      if (!user.reminders.notified) user.reminders.notified = {};
-      user.reminders.notified.drop = false;
-      user.reminders.channelId = interaction.channelId;
-      saveDB(db);
+      try {
+        let droppedCards = [getRandomCard(), getRandomCard(), getRandomCard()];
+        let collageBuffer;
 
-      const droppedCards = [getRandomCard(), getRandomCard(), getRandomCard()];
-      const ownedCounts = droppedCards.map(card =>
-  user.cards.filter(c => c && c.id === card.id).length
-);
-      const dropId = `${interaction.id}`;
-      console.time('Sharp Processing');
-      const collageBuffer = await createDropCollage(droppedCards);
-      console.timeEnd('Sharp Processing');
-      const attachment = new AttachmentBuilder(collageBuffer, { name: 'drop.webp' });
+        console.time('Sharp Processing');
+        try {
+          collageBuffer = await createDropCollage(droppedCards);
+        } catch (imgErr) {
+          console.warn('⚠️ Drop collage failed on first try, retrying with fresh cards:', imgErr.message);
+          droppedCards = [getRandomCard(), getRandomCard(), getRandomCard()];
+          collageBuffer = await createDropCollage(droppedCards);
+        }
+        console.timeEnd('Sharp Processing');
 
-      // List all 3 cards inside a single embed
-     const description = droppedCards
-        .map((card, i) => {
-          const count = ownedCounts[i];
-          const statusTag = count > 0 ? `✅ Owned (x${count})` : '🆕 **NEW!**';
-          return `**${i + 1}.** ${card.idol} (${card.group}) — *${card.era}* **[${card.rarity}]** • ${statusTag}`;
-        })
-        .join('\n');
+        const ownedCounts = droppedCards.map(card =>
+          user.cards.filter(c => c && c.id === card.id).length
+        );
+        const dropId = `${interaction.id}`;
+        const attachment = new AttachmentBuilder(collageBuffer, { name: 'drop.webp' });
 
-      const singleEmbed = new EmbedBuilder()
-        .setTitle(`✨ ${(interaction.member?.displayName || interaction.user.displayName)}'s Song Drop`)
-        .setDescription(description)
-        .setImage('attachment://drop.webp')
-        .setColor(0xffffff)
-        .setFooter({ text: 'Dropper gets first 5s • Expires in 2 minutes' });
+        // List all 3 cards inside a single embed
+        const description = droppedCards
+          .map((card, i) => {
+            const count = ownedCounts[i];
+            const statusTag = count > 0 ? `✅ Owned (x${count})` : '🆕 **NEW!**';
+            return `**${i + 1}.** ${card.idol} (${card.group}) — *${card.era}* **[${card.rarity}]** • ${statusTag}`;
+          })
+          .join('\n');
 
-      const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`dropclaim_${dropId}_0`).setLabel('1').setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId(`dropclaim_${dropId}_1`).setLabel('2').setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId(`dropclaim_${dropId}_2`).setLabel('3').setStyle(ButtonStyle.Primary)
-      );
+        const singleEmbed = new EmbedBuilder()
+          .setTitle(`✨ ${(interaction.member?.displayName || interaction.user.displayName)}'s Song Drop`)
+          .setDescription(description)
+          .setImage('attachment://drop.webp')
+          .setColor(0xffffff)
+          .setFooter({ text: 'Dropper gets first 5s • Expires in 2 minutes' });
 
-      activeDrops.set(dropId, {
-        dropperId: interaction.user.id,
-        createdAt: now,
-        cards: droppedCards,
-        claimedBy: [null, null, null]
-      });
-      
-      console.time('Discord Upload');
-      const replyMessage = await interaction.editReply({
-        embeds: [singleEmbed],
-        files: [attachment],
-        components: [row]
-      });
-      console.timeEnd('Discord Upload');
-  
-
-      // Automatically expire unclaimed buttons after 2 minutes
-         setTimeout(async () => {
-        const dropData = activeDrops.get(dropId);
-        if (!dropData) return; // Already finished & summarized if all 3 cards were claimed early
-        activeDrops.delete(dropId);
-
-        const expiredRow = new ActionRowBuilder().addComponents(
-          dropData.cards.map((_, i) =>
-            new ButtonBuilder()
-              .setCustomId(`expired_${dropId}_${i}`)
-              .setLabel(dropData.claimedBy[i] ? `${i + 1} (Claimed)` : `${i + 1} (Expired)`)
-              .setStyle(ButtonStyle.Secondary)
-              .setDisabled(true)
-          )
+        const row = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId(`dropclaim_${dropId}_0`).setLabel('1').setStyle(ButtonStyle.Primary),
+          new ButtonBuilder().setCustomId(`dropclaim_${dropId}_1`).setLabel('2').setStyle(ButtonStyle.Primary),
+          new ButtonBuilder().setCustomId(`dropclaim_${dropId}_2`).setLabel('3').setStyle(ButtonStyle.Primary)
         );
 
-        await replyMessage.edit({
-          content: '⌛ This drop has expired!',
-          components: [expiredRow]
-        }).catch(() => {});
+        activeDrops.set(dropId, {
+          dropperId: interaction.user.id,
+          createdAt: now,
+          cards: droppedCards,
+          claimedBy: [null, null, null]
+        });
 
-        const claimedLines = dropData.cards
-          .map((card, i) => {
-            if (!dropData.claimedBy[i]) return null;
-            return `**Card #${i + 1}: ${card.idol}** (<@${dropData.claimedBy[i]}>)\n**Era:** ${card.era}\n'${card.rarity}'`;
-          })
-          .filter(Boolean);
+        console.time('Discord Upload');
+        const replyMessage = await interaction.editReply({
+          embeds: [singleEmbed],
+          files: [attachment],
+          components: [row]
+        });
+        console.timeEnd('Discord Upload');
 
-        const summaryEmbed = new EmbedBuilder()
-          .setTitle('⌛ Drop Expired — Claim Summary')
-          .setDescription(
-            claimedLines.length > 0
-              ? claimedLines.join('\n\n')
-              : '*No cards were claimed from this drop.*'
-          )
-          .setColor(0xffffff);
+        // ONLY charge the cooldown & update reminders AFTER the drop image sends successfully!
+        const freshDb = loadDB();
+        const freshUser = getUser(freshDb, interaction.user.id);
+        freshUser.cooldowns.drop = Date.now();
+        if (!freshUser.reminders) freshUser.reminders = { enabled: {}, notified: {}, channelId: null };
+        if (!freshUser.reminders.notified) freshUser.reminders.notified = {};
+        freshUser.reminders.notified.drop = false;
+        freshUser.reminders.channelId = interaction.channelId;
+        saveDB(freshDb);
 
-        await interaction.channel.send({ embeds: [summaryEmbed] }).catch(() => {});
-      }, 2 * 60 * 1000);
+        // Automatically expire unclaimed buttons after 2 minutes
+        setTimeout(async () => {
+          const dropData = activeDrops.get(dropId);
+          if (!dropData) return; // Already finished & summarized if all 3 cards were claimed early
+          activeDrops.delete(dropId);
+
+          const expiredRow = new ActionRowBuilder().addComponents(
+            dropData.cards.map((_, i) =>
+              new ButtonBuilder()
+                .setCustomId(`expired_${dropId}_${i}`)
+                .setLabel(dropData.claimedBy[i] ? `${i + 1} (Claimed)` : `${i + 1} (Expired)`)
+                .setStyle(ButtonStyle.Secondary)
+                .setDisabled(true)
+            )
+          );
+
+          await replyMessage.edit({
+            content: '⌛ This drop has expired!',
+            components: [expiredRow]
+          }).catch(() => {});
+
+          const claimedLines = dropData.cards
+            .map((card, i) => {
+              if (!dropData.claimedBy[i]) return null;
+              return `**Card #${i + 1}: ${card.idol}** (<@${dropData.claimedBy[i]}>)\n**Era:** ${card.era}\n'${card.rarity}'`;
+            })
+            .filter(Boolean);
+
+          const summaryEmbed = new EmbedBuilder()
+            .setTitle('⌛ Drop Expired — Claim Summary')
+            .setDescription(
+              claimedLines.length > 0
+                ? claimedLines.join('\n\n')
+                : '*No cards were claimed from this drop.*'
+            )
+            .setColor(0xffffff);
+
+          await interaction.channel.send({ embeds: [summaryEmbed] }).catch(() => {});
+        }, 2 * 60 * 1000);
+
+      } catch (err) {
+        console.error('❌ /drop failed:', err);
+        activeDrops.delete(`${interaction.id}`);
+        await interaction.editReply(
+          '⚠️ Something went wrong generating your drop—**your cooldown was NOT used**, so you can run `/drop` again right away!'
+        ).catch(() => {});
+      }
 
       return;
     }
