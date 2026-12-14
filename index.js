@@ -921,14 +921,31 @@ const commands = [
     .addStringOption(opt =>
       opt.setName('id').setDescription('Exact Card ID to fix (e.g., XLHUDR.01)').setRequired(true)
     )
+    .addStringOption(opt =>
+      opt.setName('new_id').serDescription('Optional: Corrected Card ID').setRequired(false)
+    )
     .addAttachmentOption(opt =>
-      opt.setName('image').setDescription('New PNG/WebP image for this card').setRequired(true)
+      opt.setName('image').setDescription('Optional: New PNG/WebP image for this card').setRequired(false)
     )
      .addStringOption(opt =>
       opt.setName('idol').setDescription('Optional: Corrected Idol name').setRequired(false)
     )
     .addStringOption(opt =>
       opt.setName('group').setDescription('Optional: Corrected Group name').setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('era').setDescription('Optional: Corrected Era name').setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('rairty')
+      .setDescription('Optional: Corrected Rarity')
+      .setRequired(false)
+      .addChoices(
+        {name: 'REC', value: 'REC'},
+        {name: 'DRAFT', value: 'DRAFT'},
+        {name: 'DEMO', value: 'DEMO'},
+        {name: 'PLATINUM', value: 'PLATINUM'}
+      )
     ),
 
   // Admin Commands
@@ -2668,32 +2685,53 @@ if (interaction.commandName === 'cooldowns') {
 
       return interaction.editReply('✅ Posted all 6 role embeds!');
     }
-    if (interaction.commandName === 'fix-card') {
+   if (interaction.commandName === 'fix-card') {
       await interaction.deferReply({ ephemeral: true });
 
       if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
         return interaction.editReply('🚫 Only server staff can use this command.');
       }
 
-      const targetId = interaction.options.getString('id').trim();
+      const oldId = interaction.options.getString('id').trim();
+      const newId = interaction.options.getString('new_id')?.trim() || null;
       const attachment = interaction.options.getAttachment('image');
       const newIdol = interaction.options.getString('idol')?.trim() || null;
       const newGroup = interaction.options.getString('group')?.trim() || null;
+      const newEra = interaction.options.getString('era')?.trim() || null;
+      const newRarity = interaction.options.getString('rarity') || null;
 
-      if (!attachment && !newIdol && !newGroup) {
-        return interaction.editReply('❌ Please provide at least one thing to fix (`image`, `idol`, or `group`).');
-      }
-
-      const cardIndex = customCards.findIndex(c => c.id.toLowerCase() === targetId.toLowerCase());
-      if (cardIndex === -1) {
+      if (!newId && !attachment && !newIdol && !newGroup && !newEra && !newRarity) {
         return interaction.editReply(
-          `❌ Card ID \`${targetId}\` was not found in uploaded cards (if it was already cleaned up on restart, use \`/upload-card\` instead).`
+          '❌ Please provide at least one field to fix (`new_id`, `image`, `idol`, `group`, `era`, or `rarity`).'
         );
       }
 
-      const changes = [];
+      const cardIndex = customCards.findIndex(c => c.id.toLowerCase() === oldId.toLowerCase());
+      if (cardIndex === -1) {
+        return interaction.editReply(
+          `❌ Card ID \`${oldId}\` was not found in uploaded cards (if it was already cleaned up on restart, use \`/upload-card\` instead).`
+        );
+      }
 
-      // 1. Update image if a new attachment was provided
+      const previousExactId = customCards[cardIndex].id;
+
+      // Prevent changing to a Card ID that already belongs to another card
+      if (newId && newId.toLowerCase() !== previousExactId.toLowerCase()) {
+        if (cards.some(c => c.id.toLowerCase() === newId.toLowerCase())) {
+          return interaction.editReply(`❌ Card ID \`${newId}\` already exists on another card!`);
+        }
+      }
+
+      const changes = [];
+      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10 };
+
+      // 1. Update Card ID if provided
+      if (newId) {
+        customCards[cardIndex].id = newId;
+        changes.push(`**Card ID:** \`${previousExactId}\` → \`${newId}\``);
+      }
+
+      // 2. Update image if a new attachment was provided
       if (attachment) {
         if (!attachment.contentType?.startsWith('image/')) {
           return interaction.editReply('❌ Please attach a valid image file (`.png`, `.jpg`, or `.webp`).');
@@ -2714,7 +2752,7 @@ if (interaction.commandName === 'cooldowns') {
         changes.push('**Image:** Updated');
       }
 
-      // 2. Update Idol and/or Group names if provided
+      // 3. Update Idol, Group, Era, and/or Rarity + Weight if provided
       if (newIdol) {
         customCards[cardIndex].idol = newIdol;
         changes.push(`**Idol:** ${newIdol}`);
@@ -2723,8 +2761,17 @@ if (interaction.commandName === 'cooldowns') {
         customCards[cardIndex].group = newGroup;
         changes.push(`**Group:** ${newGroup}`);
       }
+      if (newEra) {
+        customCards[cardIndex].era = newEra;
+        changes.push(`**Era:** ${newEra}`);
+      }
+      if (newRarity) {
+        customCards[cardIndex].rarity = newRarity;
+        customCards[cardIndex].weight = weightMap[newRarity] || 25;
+        changes.push(`**Rarity:** ${newRarity} *(Weight: ${customCards[cardIndex].weight})*`);
+      }
 
-      // 3. Save updated customCards to MongoDB and refresh active card pool
+      // 4. Save updated customCards to MongoDB and refresh live card pool
       cards = [...staticCards, ...customCards];
 
       await BotData.findOneAndUpdate(
@@ -2733,39 +2780,57 @@ if (interaction.commandName === 'cooldowns') {
         { upsert: true }
       );
 
-      // 4. Sync changes to every copy players already own in main_db
+      // 5. Sync all changes to every copy players already own in main_db
       const db = loadDB();
       let updatedCopies = 0;
+      const finalExactId = customCards[cardIndex].id;
+
       for (const userId of Object.keys(db)) {
-        if (Array.isArray(db[userId]?.cards)) {
-          for (const ownedCard of db[userId].cards) {
-            if (ownedCard && ownedCard.id.toLowerCase() === targetId.toLowerCase()) {
+        const profile = db[userId];
+        if (!profile) continue;
+
+        if (Array.isArray(profile.cards)) {
+          for (const ownedCard of profile.cards) {
+            if (ownedCard && ownedCard.id.toLowerCase() === previousExactId.toLowerCase()) {
+              if (newId) ownedCard.id = finalExactId;
               if (attachment) ownedCard.image = customCards[cardIndex].image;
               if (newIdol) ownedCard.idol = customCards[cardIndex].idol;
               if (newGroup) ownedCard.group = customCards[cardIndex].group;
+              if (newEra) ownedCard.era = customCards[cardIndex].era;
+              if (newRarity) {
+                ownedCard.rarity = customCards[cardIndex].rarity;
+                ownedCard.weight = customCards[cardIndex].weight;
+              }
               updatedCopies++;
             }
           }
         }
+
+        // Also update favoriteCard if the player pinned the old ID
+        if (newId && typeof profile.favoriteCard === 'string' && profile.favoriteCard.toLowerCase() === previousExactId.toLowerCase()) {
+          profile.favoriteCard = finalExactId;
+        }
       }
-      if (updatedCopies > 0) {
+
+      if (updatedCopies > 0 || newId) {
         saveDB(db);
       }
 
-      // 5. Clear image caches so any visual updates appear immediately
-      const exactId = customCards[cardIndex].id;
-      invThumbCache.delete(exactId);
-      bwThumbCache.delete(exactId);
-      resizedCardCache.delete(exactId);
+      // 6. Clear image caches for both old and new IDs
+      for (const cacheId of [previousExactId, finalExactId]) {
+        invThumbCache.delete(cacheId);
+        bwThumbCache.delete(cacheId);
+        resizedCardCache.delete(cacheId);
+      }
 
       const previewEmbed = new EmbedBuilder()
         .setTitle(`🔧 Card Fixed: ${customCards[cardIndex].idol} (${customCards[cardIndex].group})`)
         .setDescription(
-          `**Card ID:** \`${exactId}\`\n` +
+          `**Card ID:** \`${finalExactId}\`\n` +
           `${changes.join('\n')}\n` +
           `**Player Copies Updated:** ${updatedCopies}`
         )
-        .setColor(0x111184);
+        .setColor(0x2ecc71);
 
       if (attachment) {
         previewEmbed.setThumbnail(attachment.url);
