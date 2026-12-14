@@ -2792,6 +2792,13 @@ if (interaction.commandName === 'cooldowns') {
 } // <-- 2. Closes if (interaction.isChatInputCommand())!
 // Handle button clicks (1-3 drop claims, trades, & inventory pages)
 if (interaction.isButton()) {
+  if (
+      interaction.customId.startsWith('spawn5_') ||
+      interaction.customId.startsWith('showcase_join_') ||
+      interaction.customId.startsWith('mg_')
+    ) {
+      return;
+    }
   // Handle standard self-assign role buttons (works 24/7 across restarts)
     if (interaction.customId.startsWith('role_')) {
       const roleId = interaction.customId.split('_')[1];
