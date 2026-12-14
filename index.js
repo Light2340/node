@@ -792,6 +792,9 @@ const commands = [
           { name: 'View Reminder Status', value: 'status' }
         )
     ),
+  new SlashCommandBuilder()
+    .setName('minigame')
+    .setDescription('Play Guess the Idol to earn Tracks!'),
       // STAFF Commands
   new SlashCommandBuilder()
     .setName('set-event')
@@ -809,12 +812,22 @@ const commands = [
     .addIntegerOption(opt =>
       opt.setName('amount').setDescription('Amount of Tracks to give').setRequired(true)
     ),
-  new SlashCommandBuilder()
+   new SlashCommandBuilder()
     .setName('spawn-card')
-    .setDescription('[Staff] Drop a specific photocard by ID.')
+    .setDescription('Drop 5 claimable cards into the channel (Staff only)')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption(opt =>
-      opt.setName('card_id').setDescription('Card ID from cards.js (e.g., SKZBCDE.01)').setRequired(true)
+      opt.setName('ids').setDescription('Optional: 1 Card ID (spawns 5x) or up to 5 comma-separated Card IDs').setRequired(false)
+    ),
+    new SlashCommandBuilder()
+    .setName('showcase')
+    .setDescription('Start a flash giveaway for a card where players click to join (Staff only)')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addStringOption(opt =>
+      opt.setName('id').setDescription('Exact Card ID to offer (leave blank for a random card)').setRequired(false)
+    )
+    .addIntegerOption(opt =>
+      opt.setName('seconds').setDescription('How many seconds the giveaway stays open (15–300, default 60)').setMinValue(15).setMaxValue(300).setRequired(false)
     ),
     new SlashCommandBuilder()
     .setName('reset-cooldowns')
@@ -901,6 +914,23 @@ const commands = [
     .addStringOption(opt =>
       opt.setName('id').setDescription('Exact Card ID to remove').setRequired(true)
     ),
+  new SlashCommandBuilder()
+    .setName('fix-card')
+    .setDescription('Fix the Image, Idol Name, Group Name')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addStringOption(opt =>
+      opt.setName('id').setDescription('Exact Card ID to fix (e.g., XLHUDR.01)').setRequired(true)
+    )
+    .addAttachmentOption(opt =>
+      opt.setName('image').setDescription('New PNG/WebP image for this card').setRequired(true)
+    )
+     .addStringOption(opt =>
+      opt.setName('idol').setDescription('Optional: Corrected Idol name').setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName('group').setDescription('Optional: Corrected Group name').setRequired(false)
+    ),
+
   // Admin Commands
     new SlashCommandBuilder()
     .setName('role-panel')
@@ -1001,6 +1031,9 @@ client.on('interactionCreate', async (interaction) => {
       saveDB(db);
 
       const droppedCards = [getRandomCard(), getRandomCard(), getRandomCard()];
+      const ownedCounts = droppedCards.map(card =>
+  user.cards.filter(c => c && c.id === card.id).length
+);
       const dropId = `${interaction.id}`;
       console.time('Sharp Processing');
       const collageBuffer = await createDropCollage(droppedCards);
@@ -1008,8 +1041,12 @@ client.on('interactionCreate', async (interaction) => {
       const attachment = new AttachmentBuilder(collageBuffer, { name: 'drop.webp' });
 
       // List all 3 cards inside a single embed
-      const description = droppedCards
-        .map((card, i) => `**${i + 1}.** ${card.idol} (${card.group}) — *${card.era}* **[${card.rarity}]**`)
+     const description = droppedCards
+        .map((card, i) => {
+          const count = ownedCounts[i];
+          const statusTag = count > 0 ? `✅ Owned (x${count})` : '🆕 **NEW!**';
+          return `**${i + 1}.** ${card.idol} (${card.group}) — *${card.era}* **[${card.rarity}]** • ${statusTag}`;
+        })
         .join('\n');
 
       const singleEmbed = new EmbedBuilder()
@@ -1080,6 +1117,151 @@ client.on('interactionCreate', async (interaction) => {
 
         await interaction.channel.send({ embeds: [summaryEmbed] }).catch(() => {});
       }, 2 * 60 * 1000);
+
+      return;
+    }
+    if (interaction.commandName === 'minigame') {
+      const db = loadDB();
+      const user = getUser(db, interaction.user.id);
+      const now = Date.now();
+      const cooldownMs = 60 * 1000; // 1 minute cooldown
+
+      if (user.lastMinigame && now - user.lastMinigame < cooldownMs) {
+        const secsLeft = Math.ceil((cooldownMs - (now - user.lastMinigame)) / 1000);
+        return interaction.reply({
+          content: `⏳ Take a quick breather! You can play \`/minigame\` again in **${secsLeft}s**.`,
+          ephemeral: true
+        });
+      }
+
+      user.lastMinigame = now;
+      saveDB(db);
+
+      // Studio-themed prompts with 3 distinct choices and Track payouts
+      const scenarios = [
+        {
+          prompt: '🎧 **Late-Night Studio Session!** The beat is almost done, what’s your next move?',
+          options: [
+            { label: 'Drop a surprise rap verse', tracks: 200, outcome: '🔥 Absolute heat! The demo goes viral in the studio.' },
+            { label: 'Layer smooth vocal harmonies', tracks: 125, outcome: '✨ Clean and polished! The bridge sounds heavenly.' },
+            { label: 'Save the project & grab iced coffee', tracks: 60, outcome: '☕ Smart move—no unsaved crashes tonight!' }
+          ]
+        },
+        {
+          prompt: '📸 **Photocard Shoot Day!** Which concept do you pick for the next album drop?',
+          options: [
+            { label: 'Neon rooftop midnight shoot', tracks: 180, outcome: '🌃 Iconic shots! Fans are already trading for it.' },
+            { label: 'Cozy retro film camera set', tracks: 130, outcome: '🎞️ Warm, nostalgic vibes—total fan favorite.' },
+            { label: 'Clean minimalist studio backdrop', tracks: 75, outcome: '🤍 Classic and sharp—never goes out of style.' }
+          ]
+        },
+        {
+          prompt: '🎛️ **Mixing the Title Track!** How do you finish the final master?',
+          options: [
+            { label: 'Boost the 808 bass & synth drop', tracks: 220, outcome: '🔊 Speakers shaking! Instant chart-topper energy.' },
+            { label: 'Balance vocals & acoustic guitar', tracks: 140, outcome: '🎸 Emotional perfection—goosebumps on every chorus.' },
+            { label: 'Keep the raw demo rough cut', tracks: 50, outcome: '📼 Lo-fi charm—short, sweet, and authentic.' }
+          ]
+        },
+        {
+          prompt: '🎤 **Encore Stage!** The crowd is chanting for one more song—what do you do?',
+          options: [
+            { label: 'Perform an unreleased demo track', tracks: 250, outcome: '🚨 The arena loses its mind! Instant legendary moment.' },
+            { label: 'Run a high-energy dance break', tracks: 150, outcome: '💃 Crowd energy hits 100%!' },
+            { label: 'Sing an acoustic fan-chant version', tracks: 90, outcome: '💖 Wholesome and unforgettable.' }
+          ]
+        },
+        {
+          prompt: '📦 **Mystery Merch Box!** A crate arrives at Chris’ Studio—which one do you open?',
+          options: [
+            { label: 'Gold-stamped Platinum Case', tracks: 200, outcome: '🏆 Jackpot! Packed with rare studio royalties.' },
+            { label: 'Silver-taped Demo Box', tracks: 110, outcome: '💿 Solid haul of fresh studio Tracks!' },
+            { label: 'Sticker-covered Starter Pack', tracks: 65, outcome: '🎟️ A neat stash of bonus Tracks!' }
+          ]
+        }
+      ];
+
+      const chosenScenario = scenarios[Math.floor(Math.random() * scenarios.length)];
+      // Shuffle the 3 options so the highest payout isn't always in the same button slot
+      const shuffledOptions = [...chosenScenario.options].sort(() => Math.random() - 0.5);
+      const gameId = `${interaction.id}`;
+
+      const buildRow = (disabled = false, pickedIdx = -1) =>
+        new ActionRowBuilder().addComponents(
+          shuffledOptions.map((opt, idx) =>
+            new ButtonBuilder()
+              .setCustomId(`mg_${gameId}_${idx}`)
+              .setLabel(opt.label)
+              .setStyle(
+                pickedIdx === idx
+                  ? ButtonStyle.Success
+                  : ButtonStyle.Primary
+              )
+              .setDisabled(disabled)
+          )
+        );
+
+      const embed = new EmbedBuilder()
+        .setTitle('🎹 Studio Minigame')
+        .setDescription(
+          `${chosenScenario.prompt}\n\n` +
+          `Pick **one** of the 3 options below to earn **Tracks**! *(20 seconds)*`
+        )
+        .setColor(0x111184);
+
+      const msg = await interaction.reply({
+        embeds: [embed],
+        components: [buildRow(false)],
+        fetchReply: true
+      });
+
+      const collector = msg.createMessageComponentCollector({
+        filter: btnInt => btnInt.user.id === interaction.user.id,
+        max: 1,
+        time: 20_000
+      });
+
+      collector.on('collect', async btnInt => {
+        const pickedIndex = Number(btnInt.customId.split('_').pop());
+        const selected = shuffledOptions[pickedIndex];
+
+        const freshDb = loadDB();
+        const player = getUser(freshDb, interaction.user.id);
+        player.tracks = (player.tracks || 0) + selected.tracks;
+        saveDB(freshDb);
+
+        const resultEmbed = new EmbedBuilder()
+          .setTitle('🎹 Studio Minigame — Complete!')
+          .setDescription(
+            `${chosenScenario.prompt}\n\n` +
+            `**You chose:** ${selected.label}\n` +
+            `${selected.outcome}\n\n` +
+            `💰 **Reward:** **+${selected.tracks} Tracks** *(New Balance: ${player.tracks.toLocaleString()} Tracks)*`
+          )
+          .setColor(0x111184);
+
+        await btnInt.update({
+          embeds: [resultEmbed],
+          components: [buildRow(true, pickedIndex)]
+        });
+      });
+
+      collector.on('end', async collected => {
+        if (collected.size > 0) return;
+
+        const timeoutEmbed = new EmbedBuilder()
+          .setTitle('⏰ Time’s Up!')
+          .setDescription(
+            `${chosenScenario.prompt}\n\n` +
+            `You didn’t pick an option in time—no Tracks were awarded.`
+          )
+          .setColor(0xe74c3c);
+
+        await interaction.editReply({
+          embeds: [timeoutEmbed],
+          components: [buildRow(true)]
+        }).catch(() => {});
+      });
 
       return;
     }
@@ -1940,7 +2122,7 @@ if (interaction.commandName === 'cooldowns') {
     .setColor(0xffffff);
 
     return interaction.reply({ embeds: [embed] });
-  } // <-- 1. Closes /cooldowns
+  } 
 // STAFF COMMANDS
     // /ADD-CARD (Staff Only)
     if (interaction.commandName === 'add-card') {
@@ -2103,31 +2285,246 @@ if (interaction.commandName === 'cooldowns') {
     // /SPAWN-CARD (Staff Only)
     if (interaction.commandName === 'spawn-card') {
       if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-        return interaction.reply({ content: '🚫 Only server staff can use this command.', ephemeral: true });
+        return interaction.reply({ content: '🚫 Only server staff can use `/spawn-card`.', ephemeral: true });
+      }
+      if (!cards.length) {
+        return interaction.reply({ content: '❌ No cards are loaded in the bot yet.', ephemeral: true });
       }
 
-      const cardId = interaction.options.getString('card_id');
-      const card = cards.find(c => c.id === cardId);
+      await interaction.deferReply();
 
-      if (!card) {
-        return interaction.reply({ content: `❌ No card found with ID \`${cardId}\`.`, ephemeral: true });
+      const rawIds = interaction.options.getString('ids')?.trim();
+      let spawnedCards = [];
+
+      if (rawIds) {
+        const idTokens = rawIds.split(',').map(s => s.trim()).filter(Boolean);
+        for (const token of idTokens) {
+          const found = cards.find(c => c.id.toLowerCase() === token.toLowerCase());
+          if (!found) {
+            return interaction.editReply(`❌ Card ID \`${token}\` was not found!`);
+          }
+          spawnedCards.push(found);
+        }
+        // If fewer than 5 IDs were entered (e.g., 1 ID), fill up to 5 by repeating the entered card(s)
+        while (spawnedCards.length < 5) {
+          spawnedCards.push(spawnedCards[spawnedCards.length % idTokens.length]);
+        }
+        spawnedCards = spawnedCards.slice(0, 5);
+      } else {
+        for (let i = 0; i < 5; i++) {
+          spawnedCards.push(cards[Math.floor(Math.random() * cards.length)]);
+        }
       }
-// Drop Embeds
-      const embed = new EmbedBuilder()
-        .setTitle(`✨ Event Drop: ${card.idol} — ${card.group}`)
-        .setDescription(`**Era:** ${card.era}\n**Rarity:** ${card.rarity}`)
-        .setImage(card.image)
-        .setColor(0xffffff);
-      const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-          .setCustomId(`claim_${card.id}`)
-          .setLabel('Claim Card')
-          .setStyle(ButtonStyle.Primary)
+
+      // Render 5 cards side-by-side onto a single horizontal strip image
+      const cardW = 300;
+      const cardH = 408;
+      const gap = 16;
+      const totalW = cardW * 5 + gap * 4;
+
+      const composites = await Promise.all(
+        spawnedCards.map(async (c, i) => {
+          const src = await loadCardImageSource(c.image);
+          const buf = await sharp(src).resize(cardW, cardH, { fit: 'fill' }).png().toBuffer();
+          return { input: buf, left: i * (cardW + gap), top: 0 };
+        })
       );
 
-      return interaction.reply({ embeds: [embed], components: [row] });
+      const stripBuffer = await sharp({
+        create: {
+          width: totalW,
+          height: cardH,
+          channels: 4,
+          background: { r: 0, g: 0, b: 0, alpha: 0 }
+        }
+      })
+        .composite(composites)
+        .png()
+        .toBuffer();
+
+      const attachment = new AttachmentBuilder(stripBuffer, { name: 'staff-spawn-5.png' });
+      const claimedBy = Array(5).fill(null);
+      const spawnId = `${interaction.id}`;
+
+      const buildRow = (expired = false) =>
+        new ActionRowBuilder().addComponents(
+          spawnedCards.map((c, idx) =>
+            new ButtonBuilder()
+              .setCustomId(`spawn5_${spawnId}_${idx}`)
+              .setLabel(claimedBy[idx] ? `✅ #${idx + 1} Claimed` : `Claim #${idx + 1}`)
+              .setStyle(claimedBy[idx] ? ButtonStyle.Success : ButtonStyle.Primary)
+              .setDisabled(expired || Boolean(claimedBy[idx]))
+          )
+        );
+
+      const buildDescription = () =>
+        spawnedCards
+          .map((c, idx) => {
+            const status = claimedBy[idx] ? `Claimed by <@${claimedBy[idx]}>` : '*Available!*';
+            return `**#${idx + 1}** — **${c.idol}** (${c.group}) • *${c.era}* **[${c.rarity}]** — ${status}`;
+          })
+          .join('\n');
+
+      const embed = new EmbedBuilder()
+        .setTitle('🎁 Staff Card Drop! (5 Claimable Cards)')
+        .setDescription(buildDescription())
+        .setImage('attachment://staff-spawn-5.png')
+        .setFooter({ text: 'Click a button below to claim a card! Expires in 60 seconds.' })
+        .setColor(0x111184);
+
+      const msg = await interaction.editReply({
+        embeds: [embed],
+        files: [attachment],
+        components: [buildRow(false)]
+      });
+
+      const collector = msg.createMessageComponentCollector({ time: 60_000 });
+
+      collector.on('collect', async btnInt => {
+        const slot = Number(btnInt.customId.split('_').pop());
+        if (claimedBy[slot]) {
+          return btnInt.reply({ content: `❌ Card **#${slot + 1}** was already claimed!`, ephemeral: true });
+        }
+
+        claimedBy[slot] = btnInt.user.id;
+        const wonCard = spawnedCards[slot];
+
+        // Save claimed card safely to main_db
+        const db = loadDB();
+        const player = getUser(db, btnInt.user.id);
+        player.cards.push({ ...wonCard, obtainedAt: Date.now() });
+        saveDB(db);
+
+        const allClaimed = claimedBy.every(Boolean);
+        if (allClaimed) collector.stop('all_claimed');
+
+        const updatedEmbed = EmbedBuilder.from(embed).setDescription(buildDescription());
+        await btnInt.update({
+          embeds: [updatedEmbed],
+          components: [buildRow(allClaimed)]
+        });
+      });
+
+      collector.on('end', async (_, reason) => {
+        if (reason === 'all_claimed') return;
+        const expiredEmbed = EmbedBuilder.from(embed)
+          .setFooter({ text: 'This Staff Card Drop has ended.' });
+        await interaction.editReply({
+          embeds: [expiredEmbed],
+          components: [buildRow(true)]
+        }).catch(() => {});
+      });
+
+      return;
     }
-    
+     if (interaction.commandName === 'showcase') {
+      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+        return interaction.reply({ content: '🚫 Only server staff can start a showcase.', ephemeral: true });
+      }
+      if (!cards.length) {
+        return interaction.reply({ content: '❌ No cards are available in the bot yet.', ephemeral: true });
+      }
+
+      await interaction.deferReply();
+
+      const requestedId = interaction.options.getString('id')?.trim();
+      const durationSec = interaction.options.getInteger('seconds') || 60;
+
+      let prizeCard = requestedId
+        ? cards.find(c => c.id.toLowerCase() === requestedId.toLowerCase())
+        : cards[Math.floor(Math.random() * cards.length)];
+
+      if (!prizeCard) {
+        return interaction.editReply(`❌ Card ID \`${requestedId}\` was not found.`);
+      }
+
+      const imgSrc = await loadCardImageSource(prizeCard.image);
+      const cardBuffer = await sharp(imgSrc).resize(500, 679, { fit: 'fill' }).png().toBuffer();
+      const attachment = new AttachmentBuilder(cardBuffer, { name: 'showcase-card.png' });
+
+      const entrants = new Set();
+      const endTimestamp = Math.floor((Date.now() + durationSec * 1000) / 1000);
+      const joinBtnId = `showcase_join_${interaction.id}`;
+
+      const buildRow = (disabled = false) =>
+        new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
+            .setCustomId(joinBtnId)
+            .setLabel(`🎟️ Join Showcase (${entrants.size})`)
+            .setStyle(ButtonStyle.Primary)
+            .setDisabled(disabled)
+        );
+
+      const embed = new EmbedBuilder()
+        .setTitle(`✨ Flash Showcase: ${prizeCard.idol} (${prizeCard.group})`)
+        .setDescription(
+          `**Card ID:** \`${prizeCard.id}\` • **Era:** ${prizeCard.era} • **[${prizeCard.rarity}]**\n` +
+          `Click **Join Showcase** below for a chance to win this card!\n\n` +
+          `**Ends:** <t:${endTimestamp}:R>\n` +
+          `**Entrants:** 0`
+        )
+        .setImage('attachment://showcase-card.png')
+        .setColor(0x111184);
+
+      const msg = await interaction.editReply({
+        embeds: [embed],
+        files: [attachment],
+        components: [buildRow(false)]
+      });
+
+      const collector = msg.createMessageComponentCollector({ time: durationSec * 1000 });
+
+      collector.on('collect', async btnInt => {
+        if (entrants.has(btnInt.user.id)) {
+          return btnInt.reply({ content: '✅ You are already entered in this Showcase!', ephemeral: true });
+        }
+
+        entrants.add(btnInt.user.id);
+
+        const updatedEmbed = EmbedBuilder.from(embed).setDescription(
+          `**Card ID:** \`${prizeCard.id}\` • **Era:** ${prizeCard.era} • **[${prizeCard.rarity}]**\n` +
+          `Click **Join Showcase** below for a chance to win this card!\n\n` +
+          `**Ends:** <t:${endTimestamp}:R>\n` +
+          `**Entrants:** ${entrants.size}`
+        );
+
+        await btnInt.update({ embeds: [updatedEmbed], components: [buildRow(false)] });
+      });
+
+      collector.on('end', async () => {
+        const pool = [...entrants];
+        if (pool.length === 0) {
+          const emptyEmbed = EmbedBuilder.from(embed)
+            .setTitle(`✨ Showcase Ended: ${prizeCard.idol}`)
+            .setDescription('Nobody joined the Showcase before time ran out!')
+            .setColor(0x95a5a6);
+          return interaction.editReply({ embeds: [emptyEmbed], components: [buildRow(true)] }).catch(() => {});
+        }
+
+        const winnerId = pool[Math.floor(Math.random() * pool.length)];
+
+        // Award the card to the winner safely in main_db
+        const db = loadDB();
+        const winnerUser = getUser(db, winnerId);
+        winnerUser.cards.push({ ...prizeCard, obtainedAt: Date.now() });
+        saveDB(db);
+
+        const winEmbed = EmbedBuilder.from(embed)
+          .setTitle(`🏆 Showcase Winner: ${prizeCard.idol} (${prizeCard.group})`)
+          .setDescription(
+            `**Winner:** <@${winnerId}> *(out of ${pool.length} entrant${pool.length === 1 ? '' : 's'})*\n` +
+            `**Prize:** **${prizeCard.idol}** (\`${prizeCard.id}\`) has been added to their inventory!`
+          )
+          .setColor(0x2ecc71);
+
+        await interaction.editReply({ embeds: [winEmbed], components: [buildRow(true)] }).catch(() => {});
+        await interaction.followUp({
+          content: `🎉 Congrats <@${winnerId}>! You won **${prizeCard.idol}** (\`${prizeCard.id}\`) from the Flash Showcase!`
+        }).catch(() => {});
+      });
+
+      return;
+    }
         if (interaction.commandName === 'role-panel') {
       await interaction.deferReply({ ephemeral: true });
 
@@ -2270,6 +2667,111 @@ if (interaction.commandName === 'cooldowns') {
       await interaction.channel.send({ embeds: [earlyEmbed], components: [earlyRow] });
 
       return interaction.editReply('✅ Posted all 6 role embeds!');
+    }
+    if (interaction.commandName === 'fix-card') {
+      await interaction.deferReply({ ephemeral: true });
+
+      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+        return interaction.editReply('🚫 Only server staff can use this command.');
+      }
+
+      const targetId = interaction.options.getString('id').trim();
+      const attachment = interaction.options.getAttachment('image');
+      const newIdol = interaction.options.getString('idol')?.trim() || null;
+      const newGroup = interaction.options.getString('group')?.trim() || null;
+
+      if (!attachment && !newIdol && !newGroup) {
+        return interaction.editReply('❌ Please provide at least one thing to fix (`image`, `idol`, or `group`).');
+      }
+
+      const cardIndex = customCards.findIndex(c => c.id.toLowerCase() === targetId.toLowerCase());
+      if (cardIndex === -1) {
+        return interaction.editReply(
+          `❌ Card ID \`${targetId}\` was not found in uploaded cards (if it was already cleaned up on restart, use \`/upload-card\` instead).`
+        );
+      }
+
+      const changes = [];
+
+      // 1. Update image if a new attachment was provided
+      if (attachment) {
+        if (!attachment.contentType?.startsWith('image/')) {
+          return interaction.editReply('❌ Please attach a valid image file (`.png`, `.jpg`, or `.webp`).');
+        }
+
+        const imgRes = await fetch(attachment.url);
+        if (!imgRes.ok) {
+          return interaction.editReply('❌ Could not download that attached image from Discord—please try again.');
+        }
+        const rawBuffer = Buffer.from(await imgRes.arrayBuffer());
+
+        const webpBuffer = await sharp(rawBuffer)
+          .resize(806, 1095, { fit: 'fill' })
+          .webp({ quality: 85 })
+          .toBuffer();
+
+        customCards[cardIndex].image = `data:image/webp;base64,${webpBuffer.toString('base64')}`;
+        changes.push('**Image:** Updated');
+      }
+
+      // 2. Update Idol and/or Group names if provided
+      if (newIdol) {
+        customCards[cardIndex].idol = newIdol;
+        changes.push(`**Idol:** ${newIdol}`);
+      }
+      if (newGroup) {
+        customCards[cardIndex].group = newGroup;
+        changes.push(`**Group:** ${newGroup}`);
+      }
+
+      // 3. Save updated customCards to MongoDB and refresh active card pool
+      cards = [...staticCards, ...customCards];
+
+      await BotData.findOneAndUpdate(
+        { key: 'custom_cards' },
+        { data: customCards },
+        { upsert: true }
+      );
+
+      // 4. Sync changes to every copy players already own in main_db
+      const db = loadDB();
+      let updatedCopies = 0;
+      for (const userId of Object.keys(db)) {
+        if (Array.isArray(db[userId]?.cards)) {
+          for (const ownedCard of db[userId].cards) {
+            if (ownedCard && ownedCard.id.toLowerCase() === targetId.toLowerCase()) {
+              if (attachment) ownedCard.image = customCards[cardIndex].image;
+              if (newIdol) ownedCard.idol = customCards[cardIndex].idol;
+              if (newGroup) ownedCard.group = customCards[cardIndex].group;
+              updatedCopies++;
+            }
+          }
+        }
+      }
+      if (updatedCopies > 0) {
+        saveDB(db);
+      }
+
+      // 5. Clear image caches so any visual updates appear immediately
+      const exactId = customCards[cardIndex].id;
+      invThumbCache.delete(exactId);
+      bwThumbCache.delete(exactId);
+      resizedCardCache.delete(exactId);
+
+      const previewEmbed = new EmbedBuilder()
+        .setTitle(`🔧 Card Fixed: ${customCards[cardIndex].idol} (${customCards[cardIndex].group})`)
+        .setDescription(
+          `**Card ID:** \`${exactId}\`\n` +
+          `${changes.join('\n')}\n` +
+          `**Player Copies Updated:** ${updatedCopies}`
+        )
+        .setColor(0x111184);
+
+      if (attachment) {
+        previewEmbed.setThumbnail(attachment.url);
+      }
+
+      return interaction.editReply({ embeds: [previewEmbed] });
     }
 
     // /TOGGLE-EARLY (Admin command to deactivate or re-open Early Supporter claiming anytime)
