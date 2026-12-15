@@ -3188,11 +3188,8 @@ process.on('unhandledRejection', (error) => {
 
 const express = require('express');
 const app = express();
-app.get('/', (req, res) => {
-  if (!client.isReady()) {
-    return res.status(503).send('Chris Bot is disconnected from Discord!');
-  }
-  res.send('Chris Bot is awake!');
+app.get('/', (_req, res) => {
+  res.status(200).send(client.isReady() ? 'Chris Bot is awake!' : 'Chris Bot is starting up...');
 });
 
 let disconnectTimer = null;
