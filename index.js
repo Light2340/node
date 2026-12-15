@@ -3188,7 +3188,32 @@ process.on('unhandledRejection', (error) => {
 
 const express = require('express');
 const app = express();
-app.get('/', (req, res) => res.send('Chris Bot is awake!'));
+app.get('/', (req, res) => {
+  if (!client.isReady()) {
+    return res.status(503).send('Chris Bot is disconnected from Discord!');
+  }
+  res.send('Chris Bot is awake!');
+});
+
+let disconnectTimer = null;
+
+client.on('shardDisconnect', () => {
+  console.warn('⚠️ Discord Gateway disconnected! Starting 30s reconnect watchdog...');
+  if (!disconnectTimer) {
+    disconnectTimer = setTimeout(() => {
+      console.error('❌ Still disconnected after 30s — restarting process...');
+      process.exit(1);
+    }, 30000);
+  }
+});
+
+client.on('shardResume', () => {
+  console.log('✅ Discord Gateway reconnected!');
+  if (disconnectTimer) {
+    clearTimeout(disconnectTimer);
+    disconnectTimer = null;
+  }
+});
 app.listen(process.env.PORT || 3000, () => console.log('Keep-alive server ready'));
 
 async function startBot() {
