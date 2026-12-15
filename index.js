@@ -3264,11 +3264,13 @@ async function startBot() {
         console.log(`🧹 Cleaned ${removedCount} broken card(s) from custom_cards.`);
       }
     }
+    client.on('error', err => console.error('❌ Discord Client Error:', err));
+    client.on('warn', info => console.warn('⚠️ Discord Client Warning:', info));
   console.log('🔑 Connecting to Discord Gateway...');
     const loginTimeout = setTimeout(() => {
-      console.error('❌ Discord login timed out after 15s (likely Render shared IP rate limit) — restarting...');
+      console.error('❌ Discord login timed out after 45s (likely Render shared IP rate limit) — restarting...');
       process.exit(1);
-    }, 15000);
+    }, 45000);
 
     await client.login(process.env.DISCORD_TOKEN);
     clearTimeout(loginTimeout);
