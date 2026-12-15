@@ -3266,11 +3266,16 @@ async function startBot() {
     }
     client.on('error', err => console.error('❌ Discord Client Error:', err));
     client.on('warn', info => console.warn('⚠️ Discord Client Warning:', info));
+       client.on('debug', msg => {
+      if (msg.includes('429') || msg.includes('Gateway') || msg.includes('Identifying') || msg.includes('Ready')) {
+        console.log('🔍 Discord Debug:', msg);
+      }
+    });
   console.log('🔑 Connecting to Discord Gateway...');
     const loginTimeout = setTimeout(() => {
-      console.error('❌ Discord login timed out after 45s (likely Render shared IP rate limit) — restarting...');
+      console.error('❌ Discord login timed out after 3m (likely Render shared IP rate limit) — restarting...');
       process.exit(1);
-    }, 45000);
+    }, 180000);
 
     await client.login(process.env.DISCORD_TOKEN);
     clearTimeout(loginTimeout);
