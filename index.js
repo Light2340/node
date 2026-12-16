@@ -525,6 +525,19 @@ function saveDB(data) {
     console.warn('⚠️ Skipped saveDB() because MongoDB has not finished loading yet.');
     return;
   }
+  // Strip heavy base64 image strings from player inventories
+  for (const uId of Object.keys(dbCache || {})) {
+    const p = dbCache[uId];
+    if (p && Array.isArray(p.cards)) {
+      p.cards = p.cards.map(c => {
+        if (c && typeof c.image === 'string' && c.image.startsWith('data:image/')) {
+          const { image, ...cardWithoutBase64 } = c;
+          return cardWithoutBase64;
+        }
+        return c;
+      });
+    }
+  }
   BotData.findOneAndUpdate(
     { key: 'main_db' },
     { data: dbCache },
