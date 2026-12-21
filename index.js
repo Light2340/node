@@ -930,8 +930,8 @@ const commands = [
           { name: 'DRAFT (Uncommon)', value: 'DRAFT' },
           { name: 'DEMO (Rare)', value: 'DEMO' },
           { name: 'PLATINUM (Ultra Rare)', value: 'PLATINUM' },
-          { name: 'Birthday Livestream', vlaue: 'BIRTHDAY_LIVESTREAM'},
-          { name: 'Bonus Track', vlaue: 'BONUS_TRACK'}
+          { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
+          { name: 'Bonus Track', value: 'BONUS_TRACK'}
         )
     )
     .addStringOption(opt =>
@@ -980,7 +980,7 @@ const commands = [
         {name: 'DEMO', value: 'DEMO'},
         {name: 'PLATINUM', value: 'PLATINUM'},
         {name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
-        {name: 'Bonus Track', vlaue: 'BONUS_TRACK'}
+        {name: 'Bonus Track', value: 'BONUS_TRACK'}
       )
     ),
 
