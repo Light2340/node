@@ -3325,6 +3325,18 @@ async function startBot() {
       console.error('❌ Discord login timed out after 3m (likely Render shared IP rate limit) — restarting...');
       process.exit(1);
     }, 180000);
+    try {
+      const gwRes = await fetch('https://discord.com', {
+        headers: { Authorization: `Bot ${process.env.DISCORD_TOKEN}` }
+      });
+      console.log('🌐 Discord Gateway Status:', gwRes.status, 'Retry-After:', gwRes.headers.get('retry-after'));
+      if (gwRes.status === 429) {
+        console.error('🚫 RATE LIMITED IP! Blocked for', gwRes.headers.get('retry-after'), 'seconds.');
+      }
+    } catch (fetchErr) {
+      console.error('🌐 Gateway fetch error:', fetchErr.message);
+    }
+
 
     await client.login(process.env.DISCORD_TOKEN);
     clearTimeout(loginTimeout);
