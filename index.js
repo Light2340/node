@@ -612,8 +612,8 @@ const commands = [
         { name: 'DRAFT', value: 'DRAFT' },
         { name: 'DEMO', value: 'DEMO' },
         { name: 'PLATINUM', value: 'PLATINUM' },
-        { name: 'Birthday Livestream', vlaue: 'BIRTHDAY_LIVESTREAM'},
-        { name: 'Bonus Track', vlaue: 'BONUS_TRACK'}
+        { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
+        { name: 'Bonus Track', value: 'BONUS_TRACK'}
       )
     )
     .addStringOption(opt => opt.setName('event').setDescription('Filter by event name (or type "any")')),
@@ -676,8 +676,8 @@ const commands = [
             { name: 'DEMO', value: 'DEMO' },
             { name: 'REC', value: 'REC' },
             { name: 'PLATINUM', value: 'PLATINUM' },
-            { name: 'Birthday Livestream', vlaue: 'BIRTHDAY_LIVESTREAM'},
-            { name: 'Bonus Track', vlaue: 'BONUS_TRACK'}
+            { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
+            { name: 'Bonus Track', value: 'BONUS_TRACK'}
           )
         )
         .addStringOption(opt => opt.setName('card_id').setDescription('Jump directly to a specific missing Card ID'))
@@ -755,8 +755,8 @@ const commands = [
         { name: 'DRAFT', value: 'DRAFT' },
         { name: 'DEMO', value: 'DEMO' },
         { name: 'PLATINUM', value: 'PLATINUM' },
-        { name: 'Birthday Livestream', vlaue: 'BIRTHDAY_LIVESTREAM'},
-        { name: 'Bonus Track', vlaue: 'BONUS_TRACK'}
+        { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
+        { name: 'Bonus Track', value: 'BONUS_TRACK'}
       )
     )
     .addStringOption(opt => opt.setName('event').setDescription('Filter by event name (or type "any")')),
