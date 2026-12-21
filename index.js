@@ -489,6 +489,13 @@ function getRandomCard(user = null, pool = cards) {
       if (user.boost.type === 'idol' && card.idol.toLowerCase() === user.boost.target.toLowerCase()) {
         w *= 4; // 4x weight boost for chosen idol
       }
+      if (
+        user.boost.type === 'event' &&
+        (card.rarity === 'BONUS_TRACK' ||
+          (card.event && card.event.toLowerCase() === String(user.boost.target || '').toLowerCase()))
+      ) {
+        w *= 2;
+      }
     }
     return { card, weight: w };
   });
@@ -575,6 +582,10 @@ function formatTime(ms) {
   if (seconds > 0 && days === 0) parts.push(`${seconds}s`);
   return parts.join(' ') || '0s';
 }
+function formatDiscordCountdown(ms) {
+  const readyAtSeconds = Math.floor((Date.now() + ms) / 1000);
+  return `<t:${readyAtSeconds}:R>`;
+}
 // Pick a random card using rarity weights
 function getRandomCard() {
   const totalWeight = cards.reduce((sum, card) => sum + card.weight, 0);
@@ -597,10 +608,12 @@ const commands = [
     .addStringOption(opt => opt.setName('group').setDescription('Filter by group name'))
     .addStringOption(opt => opt.setName('idol').setDescription('Filter by idol name'))
     .addStringOption(opt => opt.setName('rarity').setDescription('Filter by rarity').addChoices(
-        { name: '1★', value: '1★' },
-        { name: '2★', value: '2★' },
-        { name: '3★', value: '3★' },
-        { name: '4★', value: '4★' }
+        { name: 'REC', value: 'REC' },
+        { name: 'DRAFT', value: 'DRAFT' },
+        { name: 'DEMO', value: 'DEMO' },
+        { name: 'PLATINUM', value: 'PLATINUM' }
+        { name: 'Birthday Livestream', vlaue: 'BIRTHDAY_LIVESTREAM'},
+        { name: 'Bonus Track', vlaue: 'BONUS_TRACK'}
       )
     )
     .addStringOption(opt => opt.setName('event').setDescription('Filter by event name (or type "any")')),
@@ -626,7 +639,7 @@ const commands = [
           { name: `Active Event Card (${SHOP_PRICES.event_card} Tracks)`, value: 'event_card' },
           { name: `8 is Fate (${SHOP_PRICES.boost_group} Tracks)`, value: 'boost_group' },
           { name: `CB97's Choice (${SHOP_PRICES.boost_idol} Tracks)`, value: 'boost_idol' },
-          {name:  `Wolf-Chan's Magic Touch (${SHOP_PRICES.boost_event} Tracks)`, value: 'boost_event'},
+          { name: `Wolf-Chan's Magic Touch (${SHOP_PRICES.boost_event} Tracks)`, value: 'boost_event'},
           { name: `Pinneapple Burgah (${SHOP_PRICES.box_random5} Tracks)`, value: 'box_random5' },
           { name: `Big Hug (${SHOP_PRICES.box_group5} Tracks)`, value: 'box_group5' },
           { name: `I'm Foive (${SHOP_PRICES.box_idol5} Tracks)`, value: 'box_idol5' },
@@ -641,7 +654,7 @@ const commands = [
         .setRequired(false)
     ),
 
-  // /view (supports both owned cards and missing cards)
+
   new SlashCommandBuilder()
     .setName('view')
     .setDescription('Inspect any card in full 806x1095 size!')
@@ -662,12 +675,14 @@ const commands = [
             { name: 'DRAFT', value: 'DRAFT' },
             { name: 'DEMO', value: 'DEMO' },
             { name: 'REC', value: 'REC' },
-            { name: 'PLATINUM', value: 'PLATINUM' }
+            { name: 'PLATINUM', value: 'PLATINUM' },
+            { name: 'Birthday Livestream', vlaue: 'BIRTHDAY_LIVESTREAM'},
+            { name: 'Bonus Track', vlaue: 'BONUS_TRACK'}
           )
         )
         .addStringOption(opt => opt.setName('card_id').setDescription('Jump directly to a specific missing Card ID'))
     ),
-    //Bank command to check how many Tracks a user has
+  
   new SlashCommandBuilder()
     .setName('bank')
     .setDescription(`Check how many ${CURRENCY_NAME} you have.`),
@@ -739,7 +754,9 @@ const commands = [
         { name: 'REC', value: 'REC' },
         { name: 'DRAFT', value: 'DRAFT' },
         { name: 'DEMO', value: 'DEMO' },
-        { name: 'PLATINUM', value: 'PLATINUM' }
+        { name: 'PLATINUM', value: 'PLATINUM' },
+        { name: 'Birthday Livestream', vlaue: 'BIRTHDAY_LIVESTREAM'},
+        { name: 'Bonus Track', vlaue: 'BONUS_TRACK'}
       )
     )
     .addStringOption(opt => opt.setName('event').setDescription('Filter by event name (or type "any")')),
@@ -809,7 +826,7 @@ const commands = [
     ),
   new SlashCommandBuilder()
     .setName('minigame')
-    .setDescription('Play Guess the Idol to earn Tracks!'),
+    .setDescription('Play a game to earn Tracks!'),
       // STAFF Commands
   new SlashCommandBuilder()
     .setName('set-event')
@@ -912,7 +929,9 @@ const commands = [
           { name: 'REC (Common)', value: 'REC' },
           { name: 'DRAFT (Uncommon)', value: 'DRAFT' },
           { name: 'DEMO (Rare)', value: 'DEMO' },
-          { name: 'PLATINUM (Ultra Rare)', value: 'PLATINUM' }
+          { name: 'PLATINUM (Ultra Rare)', value: 'PLATINUM' },
+          { name: 'Birthday Livestream', vlaue: 'BIRTHDAY_LIVESTREAM'},
+          { name: 'Bonus Track', vlaue: 'BONUS_TRACK'}
         )
     )
     .addStringOption(opt =>
@@ -959,7 +978,9 @@ const commands = [
         {name: 'REC', value: 'REC'},
         {name: 'DRAFT', value: 'DRAFT'},
         {name: 'DEMO', value: 'DEMO'},
-        {name: 'PLATINUM', value: 'PLATINUM'}
+        {name: 'PLATINUM', value: 'PLATINUM'},
+        {name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
+        {name: 'Bonus Track', vlaue: 'BONUS_TRACK'}
       )
     ),
 
@@ -1048,7 +1069,7 @@ client.on('interactionCreate', async interaction => {
 
       if (timeLeft > 0) {
         return interaction.reply({
-          content: `⏳ You can drop again in **${formatTime(timeLeft)}**!`,
+          content: `⏳ You can drop again ${formatDiscordCountdown(timeLeft)}!`,
           ephemeral: true
         });
       }
@@ -1326,7 +1347,7 @@ client.on('interactionCreate', async interaction => {
       const timeLeft = COOLDOWNS.produce - (now - (user.cooldowns.produce || 0));
       if (timeLeft > 0) {
         return interaction.reply({
-          content: `⏳ Your studio equipment is cooling down! Come back in **${formatTime(timeLeft)}** to produce again.`,
+          content: `⏳ Your studio equipment is cooling down! Come back ${formatDiscordCoutdown(timeLeft)} to produce again.`,
           ephemeral: true
         });
       }
@@ -1526,11 +1547,11 @@ client.on('interactionCreate', async interaction => {
       const db = loadDB();
       const user = getUser(db, interaction.user.id);
       const now = Date.now();
-      const timeLeft = COOLDOWNS[cmd] - (now - (user.cooldowns[cmd] || 0));
+      const timeLeft = [cmd] - (now - (user.cooldowns[cmd] || 0));
 
       if (timeLeft > 0) {
         return interaction.reply({
-          content: `⏳ Your **${cfg.label}** reward is on cooldown! Come back in **${formatTime(timeLeft)}**.`,
+          content: `⏳ Your **${cfg.label}** reward is on cooldown! Come back ${formatDiscordCoutdown(timeLeft)}.`,
           ephemeral: true
         });
       }
@@ -1605,7 +1626,7 @@ client.on('interactionCreate', async interaction => {
       const rarityFilter = interaction.options.getString('rarity');
       const eventFilter = interaction.options.getString('event')?.toLowerCase();
 
-      // Filter first, then stack duplicates by card.id
+      // Filter first, then stack duplicates 
       const stackedMap = new Map();
       for (const card of user.cards) {
         if (!card) continue;
@@ -1716,8 +1737,8 @@ client.on('interactionCreate', async interaction => {
 
       // --- HANDLE RARITY CARDS ---
       if (item.startsWith('rarity_')) {
-        const tierMap = { '1': 'REC', '2': 'DRAFT', '3': 'DEMO', '4': 'PLATINUM' };
-        const tier = `${item.split('_')[1]}★`;
+        const tierMap = { '1': 'REC', '2': 'DRAFT', '3': 'DEMO', '4': 'PLATINUM', '5': 'BIRTHDAY_LIVESTREAM', '6': 'BONUS_TRACK' };
+        const tier = tierMap[item.split('_')[1]];
         const pool = cards.filter(c => c.rarity === tier);
         if (pool.length === 0) return interaction.reply({ content: `No **${tier}** cards exist in the pool yet!`, ephemeral: true });
 
@@ -1729,7 +1750,11 @@ client.on('interactionCreate', async interaction => {
 
       // --- HANDLE EVENT CARD ---
       else if (item === 'event_card') {
-        const pool = cards.filter(c => c.event && c.event.toLowerCase() === activeEvent.name.toLowerCase());
+        const pool = cards.filter(
+          c =>
+            c.rarity === 'BONUS_TRACK' ||
+            (c.event && c.event.toLowerCase() === activeEvent.name.toLowerCase())
+        );
         if (pool.length === 0) return interaction.reply({ content: `No cards found for event **${activeEvent.name}**!`, ephemeral: true });
 
         const wonCard = getRandomCard(null, pool);
@@ -1774,11 +1799,14 @@ client.on('interactionCreate', async interaction => {
           const pool = cards.filter(c => c.idol.toLowerCase() === target.toLowerCase());
           if (pool.length === 0) return interaction.reply({ content: `❌ No cards found for idol **"${target}"**.`, ephemeral: true });
         } else if (item === 'box_bday3') {
-          const pool = cards.filter(c => c.birthday === true);
+          const pool = cards.filter(c => c.rarity === 'BIRTHDAY_LIVESTREAM' || c.birthday === true);
           if (pool.length === 0) return interaction.reply({ content: '🎂 No birthday cards are in the card pool yet!', ephemeral: true });
         } else if (item === 'box_event2') {
           if (!activeEvent.active) return interaction.reply({ content: '🔴 There is no active event right now!', ephemeral: true });
-          const pool = cards.filter(c => c.event && c.event.toLowerCase() === activeEvent.name.toLowerCase());
+          const pool = cards.filter(c => 
+            c.rarity === 'BONUS_TRACK' ||
+            (c.event && c.event.toLowerCase() === activeEvent.name.toLowerCase())
+            );
           if (pool.length === 0) return interaction.reply({ content: `🎉 No event cards found for **${activeEvent.name}**!`, ephemeral: true });
         }
 
@@ -2115,13 +2143,17 @@ client.on('interactionCreate', async interaction => {
         pool = cards.filter(c => c.idol.toLowerCase().includes(chosenTarget.toLowerCase()));
         pullCount = 5;
       } else if (boxKey === 'box_bday3') {
-        pool = cards.filter(c => c.birthday === true);
+        pool = cards.filter(c => c.rarity === 'BIRTHDAY_LIVESTREAM' || c.birthday === true);
         pullCount = 3;
       } else if (boxKey === 'box_event2') {
         if (!activeEvent.active) {
           return interaction.reply({ content: '🔴 You can only open an Event Box while an event is active!', ephemeral: true });
         }
-        pool = cards.filter(c => c.event && c.event.toLowerCase() === activeEvent.name.toLowerCase());
+        pool = cards.filter(
+          c => 
+            c.rarity === 'BONUS_TRACK' ||
+            (c.event && c.event.toLowerCase() === activeEvent.name.toLowerCase())
+            );
         pullCount = 2;
       }
 
@@ -2165,7 +2197,7 @@ if (interaction.commandName === 'cooldowns') {
     const timeLeft = duration - (now - (user.cooldowns[name] || 0));
     const label = name.charAt(0).toUpperCase() + name.slice(1);
     return timeLeft > 0
-      ? `⏳ **/${name}** (${label}): Ready in **${formatTime(timeLeft)}**`
+      ? `⏳ **/${name}** (${label}): Ready ${formatDiscordCountdown(timeLeft)}`
       : `✅ **/${name}** (${label}): **Ready now!**`;
   });
 
@@ -2251,7 +2283,7 @@ if (interaction.commandName === 'cooldowns') {
         return interaction.editReply(`❌ A card with ID \`${id}\` already exists! Choose a unique Card ID.`);
       }
 
-      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10 };
+      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10, BIRTHDAY_LIVESTREAM: 2, BONUS_TRACK: 2,};
 
       // Download the attached PNG from Discord immediately while the link is fresh
       const imgRes = await fetch(attachment.url);
@@ -2260,7 +2292,7 @@ if (interaction.commandName === 'cooldowns') {
       }
       const rawBuffer = Buffer.from(await imgRes.arrayBuffer());
 
-      // Convert PNG to crisp WebP base64 so it never expires in MongoDB
+      // non expiring PNG
       const webpBuffer = await sharp(rawBuffer)
         .resize(806, 1095, { fit: 'fill' })
         .webp({ quality: 85 })
@@ -2280,7 +2312,7 @@ if (interaction.commandName === 'cooldowns') {
       if (eventName) newCard.event = eventName;
       if (isBirthday) newCard.birthday = true;
 
-      // Save to MongoDB and add to live card pool immediately
+      // add to live card pool immediately
       customCards.push(newCard);
       cards = [...staticCards, ...customCards];
 
@@ -2290,7 +2322,7 @@ if (interaction.commandName === 'cooldowns') {
         { upsert: true }
       );
 
-      // Clear caches so the new card appears immediately
+      // Clear caches
       invThumbCache.delete(id);
       bwThumbCache.delete(id);
 
@@ -2309,7 +2341,7 @@ if (interaction.commandName === 'cooldowns') {
       return interaction.editReply({ embeds: [previewEmbed] });
     }
 
-    // /DELETE-CARD (Staff command to remove an uploaded card)
+    // /DELETE-CARD (Staff command to removes an uploaded card)
     if (interaction.commandName === 'delete-card') {
       const targetId = interaction.options.getString('id').trim();
       const idx = customCards.findIndex(c => c.id.toLowerCase() === targetId.toLowerCase());
@@ -2358,7 +2390,7 @@ if (interaction.commandName === 'cooldowns') {
           }
           spawnedCards.push(found);
         }
-        // If fewer than 5 IDs were entered (e.g., 1 ID), fill up to 5 by repeating the entered card(s)
+     
         while (spawnedCards.length < 5) {
           spawnedCards.push(spawnedCards[spawnedCards.length % idTokens.length]);
         }
@@ -2369,7 +2401,7 @@ if (interaction.commandName === 'cooldowns') {
         }
       }
 
-      // Render 5 cards side-by-side onto a single horizontal strip image
+      // single horizontal strip image
       const cardW = 300;
       const cardH = 408;
       const gap = 16;
@@ -2442,7 +2474,7 @@ if (interaction.commandName === 'cooldowns') {
         claimedBy[slot] = btnInt.user.id;
         const wonCard = spawnedCards[slot];
 
-        // Save claimed card safely to main_db
+        // Save claimed card to main_db
         const db = loadDB();
         const player = getUser(db, btnInt.user.id);
         player.cards.push({ ...wonCard, obtainedAt: Date.now() });
@@ -2556,7 +2588,7 @@ if (interaction.commandName === 'cooldowns') {
 
         const winnerId = pool[Math.floor(Math.random() * pool.length)];
 
-        // Award the card to the winner safely in main_db
+        // Award the card to the winner 
         const db = loadDB();
         const winnerUser = getUser(db, winnerId);
         winnerUser.cards.push({ ...prizeCard, obtainedAt: Date.now() });
@@ -2581,7 +2613,7 @@ if (interaction.commandName === 'cooldowns') {
         if (interaction.commandName === 'role-panel') {
       await interaction.deferReply({ ephemeral: true });
 
-      // PASTE YOUR EXACT DISCORD ROLE IDs HERE:
+    
       const ROLES = {
         // Embed 1: DMs & Pings
         dmsOpen: '1578501676640501914',
@@ -2620,7 +2652,7 @@ if (interaction.commandName === 'cooldowns') {
         earlySupporter: '1578253474867580959'
       };
 
-      // --- EMBED 1: DMs & Pings (4 buttons -> 1 row) ---
+      // --- EMBED 1: DMs & Pings
       const dmEmbed = new EmbedBuilder()
         .setTitle('💬 DM & Ping Preferences')
         .setDescription('Let other members know whether your DMs and pings are open!')
@@ -2633,7 +2665,7 @@ if (interaction.commandName === 'cooldowns') {
         new ButtonBuilder().setCustomId(`role_${ROLES.noPings}`).setLabel('No Pings').setEmoji('🔕').setStyle(ButtonStyle.Secondary)
       );
 
-      // --- EMBED 2: Age Range (2 buttons -> 1 row) ---
+      // --- EMBED 2: Age Range 
       const ageEmbed = new EmbedBuilder()
         .setTitle('🎂 Age Roles')
         .setDescription('Select your age bracket below.')
@@ -2644,7 +2676,7 @@ if (interaction.commandName === 'cooldowns') {
         new ButtonBuilder().setCustomId(`role_${ROLES.age13to17}`).setLabel('13-17').setStyle(ButtonStyle.Primary)
       );
 
-      // --- EMBED 3: Pronouns (7 buttons -> 2 rows: 4 + 3) ---
+      // --- EMBED 3: Pronouns 
       const pronounEmbed = new EmbedBuilder()
         .setTitle('✨ Pronouns')
         .setDescription('Pick as many pronoun roles as you use!')
@@ -2662,7 +2694,7 @@ if (interaction.commandName === 'cooldowns') {
         new ButtonBuilder().setCustomId(`role_${ROLES.other}`).setLabel('Other').setStyle(ButtonStyle.Secondary)
       );
 
-      // --- EMBED 4: Inventory & Trading Status (4 buttons -> 1 row) ---
+      // --- EMBED 4: Inventory & Trading Status 
       const tradeEmbed = new EmbedBuilder()
         .setTitle('🎴 Inventory & Trading Status')
         .setDescription('Let collectors know if your binder is open for offers and trades!')
@@ -2675,7 +2707,7 @@ if (interaction.commandName === 'cooldowns') {
         new ButtonBuilder().setCustomId(`role_${ROLES.notTrading}`).setLabel('Not Trading').setEmoji('⛔').setStyle(ButtonStyle.Secondary)
       );
 
-      // --- EMBED 5: Notification Pings (6 buttons -> 2 rows: 3 + 3) ---
+      // --- EMBED 5: Notification Pings 
       const pingEmbed = new EmbedBuilder()
         .setTitle('📣 Notification Pings')
         .setDescription('Choose which updates and alerts you want to be pinged for!')
@@ -2711,7 +2743,7 @@ if (interaction.commandName === 'cooldowns') {
           .setStyle(ButtonStyle.Success)
       );
 
-      // Send all 6 embeds cleanly in order
+      // embeds in order
       await interaction.channel.send({ embeds: [dmEmbed], components: [dmRow] });
       await interaction.channel.send({ embeds: [ageEmbed], components: [ageRow] });
       await interaction.channel.send({ embeds: [pronounEmbed], components: [pronounRow1, pronounRow2] });
@@ -2751,7 +2783,7 @@ if (interaction.commandName === 'cooldowns') {
 
       const previousExactId = customCards[cardIndex].id;
 
-      // Prevent changing to a Card ID that already belongs to another card
+      // Prevents duplicate ids
       if (newId && newId.toLowerCase() !== previousExactId.toLowerCase()) {
         if (cards.some(c => c.id.toLowerCase() === newId.toLowerCase())) {
           return interaction.editReply(`❌ Card ID \`${newId}\` already exists on another card!`);
@@ -2761,13 +2793,13 @@ if (interaction.commandName === 'cooldowns') {
       const changes = [];
       const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10 };
 
-      // 1. Update Card ID if provided
+      // 1. Update Card ID
       if (newId) {
         customCards[cardIndex].id = newId;
         changes.push(`**Card ID:** \`${previousExactId}\` → \`${newId}\``);
       }
 
-      // 2. Update image if a new attachment was provided
+      // 2. Update image 
       if (attachment) {
         if (!attachment.contentType?.startsWith('image/')) {
           return interaction.editReply('❌ Please attach a valid image file (`.png`, `.jpg`, or `.webp`).');
@@ -2788,7 +2820,7 @@ if (interaction.commandName === 'cooldowns') {
         changes.push('**Image:** Updated');
       }
 
-      // 3. Update Idol, Group, Era, and/or Rarity + Weight if provided
+      // 3. Update Idol, Group, Era, and/or Rarity + Weight
       if (newIdol) {
         customCards[cardIndex].idol = newIdol;
         changes.push(`**Idol:** ${newIdol}`);
@@ -2807,7 +2839,7 @@ if (interaction.commandName === 'cooldowns') {
         changes.push(`**Rarity:** ${newRarity} *(Weight: ${customCards[cardIndex].weight})*`);
       }
 
-      // 4. Save updated customCards to MongoDB and refresh live card pool
+      // 4. Save updated and refresh live card pool
       cards = [...staticCards, ...customCards];
 
       await BotData.findOneAndUpdate(
@@ -2816,7 +2848,7 @@ if (interaction.commandName === 'cooldowns') {
         { upsert: true }
       );
 
-      // 5. Sync all changes to every copy players already own in main_db
+      // 5. Sync all changes
       const db = loadDB();
       let updatedCopies = 0;
       const finalExactId = customCards[cardIndex].id;
@@ -2842,7 +2874,7 @@ if (interaction.commandName === 'cooldowns') {
           }
         }
 
-        // Also update favoriteCard if the player pinned the old ID
+        // Also update favoriteCard 
         if (newId && typeof profile.favoriteCard === 'string' && profile.favoriteCard.toLowerCase() === previousExactId.toLowerCase()) {
           profile.favoriteCard = finalExactId;
         }
@@ -2852,7 +2884,7 @@ if (interaction.commandName === 'cooldowns') {
         saveDB(db);
       }
 
-      // 6. Clear image caches for both old and new IDs
+      // 6. Clear image caches 
       for (const cacheId of [previousExactId, finalExactId]) {
         invThumbCache.delete(cacheId);
         bwThumbCache.delete(cacheId);
@@ -2875,7 +2907,7 @@ if (interaction.commandName === 'cooldowns') {
       return interaction.editReply({ embeds: [previewEmbed] });
     }
 
-    // /TOGGLE-EARLY (Admin command to deactivate or re-open Early Supporter claiming anytime)
+    // /TOGGLE-EARLY (Admin command)
     if (interaction.commandName === 'toggle-early') {
       earlySupporterOpen = !earlySupporterOpen;
       await BotData.findOneAndUpdate(
@@ -2890,8 +2922,8 @@ if (interaction.commandName === 'cooldowns') {
           : '🔴 **Early Supporter** role claiming has been **DEACTIVATED**! Anyone clicking the button will now see a closed message.',
         ephemeral: true
       });
-} // <-- 2. Closes if (interaction.isChatInputCommand())!
-// Handle button clicks (1-3 drop claims, trades, & inventory pages)
+} //  (interaction.isChatInputCommand()) Close
+// Handle buttons
 if (interaction.isButton()) {
   if (
       interaction.customId.startsWith('spawn5_') ||
@@ -2900,7 +2932,7 @@ if (interaction.isButton()) {
     ) {
       return;
     }
-  // Handle standard self-assign role buttons (works 24/7 across restarts)
+  // Handle standard role buttons
     if (interaction.customId.startsWith('role_')) {
       const roleId = interaction.customId.split('_')[1];
       const role = interaction.guild.roles.cache.get(roleId);
@@ -2929,7 +2961,7 @@ if (interaction.isButton()) {
       }
     }
 
-    // Handle limited-time Early Supporter button
+    // Handle Early Supporter button
     if (interaction.customId.startsWith('earlyrole_')) {
       if (!earlySupporterOpen) {
         return interaction.reply({
@@ -2964,7 +2996,7 @@ if (interaction.isButton()) {
         });
       }
     }
-  // 1. Handle 1, 2, 3 drop claim buttons
+  // 1. Handle drop claim buttons
 if (interaction.customId.startsWith('dropclaim_')) {
    const [, dropId, slotStr] = interaction.customId.split('_');
    const slot = parseInt(slotStr, 10);
@@ -2996,7 +3028,7 @@ if (interaction.customId.startsWith('dropclaim_')) {
    const claimTimeLeft = COOLDOWNS.claim - (now - (user.cooldowns.claim || 0));
    if (claimTimeLeft > 0) {
      return interaction.reply({
-       content: `⏳ Your claim is on cooldown! Wait **${formatTime(claimTimeLeft)}** before claiming another card.`,
+       content: `⏳ Your claim is on cooldown! You can claim again **${formatDiscordCountdown(claimTimeLeft)}** before claiming another card.`,
        ephemeral: true
      });
    }
@@ -3033,13 +3065,13 @@ if (interaction.customId.startsWith('dropclaim_')) {
 
    await interaction.update({ components: [updatedRow] });
 
-   // Dismissible confirmation message for the claimer only
+   // Dismissible confirmation message
    await interaction.followUp({
      content: `You have claimed "${claimedCard.idol}"`,
      ephemeral: true
    });
 
-   // If all 3 cards were claimed early, send the summary embed right away
+   // summary embed right away
    if (allClaimed) {
      const claimedLines = dropData.cards.map((card, i) =>
        `**Card #${i + 1}: ${card.idol}** (<@${dropData.claimedBy[i]}>)\n**Era:** ${card.era}\n'${card.rarity}'`
@@ -3096,7 +3128,7 @@ if (interaction.customId.startsWith('dropclaim_')) {
       return interaction.editReply(updatedPayload);
     }
 
-  // 2. Handle Trade Accept / Decline buttons
+  // Handle Trade buttons
   if (interaction.customId.startsWith('trade_')) {
     const parts = interaction.customId.split('_');
     const action = parts[1];
@@ -3137,7 +3169,7 @@ if (interaction.customId.startsWith('dropclaim_')) {
       return interaction.update({ content: '✅ **Trade successful!** Both binders have been updated.', components: [disabledRow] });
     }
 
-    // 3. Handle Inventory Page buttons
+    // Handle Inventory Page buttons
       if (interaction.customId.startsWith('invpage_')) {
       const [, ownerId, targetPageStr] = interaction.customId.split('_');
        if (interaction.user.id !== ownerId) {
@@ -3180,16 +3212,20 @@ if (interaction.customId.startsWith('dropclaim_')) {
         targetPage
       );
       return interaction.editReply(updatedPayload);
-    } // <-- Closes invpage_ (if (interaction.isButton()) is already closed!)
-  } catch (err) { // <-- Closes try { and starts catch (err)
+    } // (if (interaction.isButton()) close
+  } catch (err) { // Closes try { 
+     if (err.code === 10062 || err.code === 40060) {
+       console.warn(`⚠️ Ignored expired/acknowledged interaction (${err.code}):`, err.message);
+       return;
+     }
     console.error('Interaction error:', err);
     if (interaction.isRepliable() && !interaction.replied && !interaction.deferred) {
       await interaction.reply({ content: `⚠️ Error: \`${err.message}\``, ephemeral: true }).catch(() => {});
     } else if (interaction.deferred && !interaction.replied) {
       await interaction.editReply(`⚠️ Error: \`${err.message}\``).catch(() => {});
     }
-  } // <-- Closes catch (err)
-}); // <-- Closes c
+  } // Closes catch (err)
+}); // Closes client.on('interactionCreate')
 // Error & Keep-Alive Listeners (OUTSIDE interactionCreate)
 client.on('error', (error) => {
   console.error('Discord client error:', error);
@@ -3231,7 +3267,7 @@ async function startBot() {
     await mongoose.connect(process.env.MONGO_URI);
     console.log('✅ Connected to MongoDB Atlas!');
 
-    // 1. Load all players' inventories, Tracks, profiles, and reminders
+    // Load all players' inventories, Tracks, profiles, and reminders
     const savedDoc = await BotData.findOne({ key: 'main_db' });
     if (savedDoc && savedDoc.data && Object.keys(savedDoc.data).length > 0) {
       dbCache = savedDoc.data;
@@ -3239,13 +3275,13 @@ async function startBot() {
     }
     dbLoaded = true; // Unlock saveDB() ONLY after player data is loaded!
 
-    // 2. Load Early Supporter button state
+    // Load Early Supporter button state
     const earlyDoc = await BotData.findOne({ key: 'early_supporter_open' });
     if (earlyDoc && typeof earlyDoc.data === 'boolean') {
       earlySupporterOpen = earlyDoc.data;
     }
 
-    // 3. Load and verify custom uploaded cards
+    // Load and verify custom uploaded cards
     const customCardsDoc = await BotData.findOne({ key: 'custom_cards' });
     if (customCardsDoc && Array.isArray(customCardsDoc.data)) {
       const validCustomCards = [];
