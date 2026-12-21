@@ -611,7 +611,7 @@ const commands = [
         { name: 'REC', value: 'REC' },
         { name: 'DRAFT', value: 'DRAFT' },
         { name: 'DEMO', value: 'DEMO' },
-        { name: 'PLATINUM', value: 'PLATINUM' }
+        { name: 'PLATINUM', value: 'PLATINUM' },
         { name: 'Birthday Livestream', vlaue: 'BIRTHDAY_LIVESTREAM'},
         { name: 'Bonus Track', vlaue: 'BONUS_TRACK'}
       )
