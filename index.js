@@ -475,40 +475,7 @@ function getUser(db, userId) {
 
   return db[userId];
 }
-
-// Upgraded weighted card picker that respects Group/Idol power-ups
-function getRandomCard(user = null, pool = cards) {
-  if (!pool || pool.length === 0) return null;
-
-  const weightedPool = pool.map(card => {
-    let w = card.weight || 10;
-    if (user && user.boost && user.boost.remaining > 0) {
-      if (user.boost.type === 'group' && card.group.toLowerCase() === user.boost.target.toLowerCase()) {
-        w *= 3; // 3x weight boost for chosen group
-      }
-      if (user.boost.type === 'idol' && card.idol.toLowerCase() === user.boost.target.toLowerCase()) {
-        w *= 4; // 4x weight boost for chosen idol
-      }
-      if (
-        user.boost.type === 'event' &&
-        (card.rarity === 'BONUS_TRACK' ||
-          (card.event && card.event.toLowerCase() === String(user.boost.target || '').toLowerCase()))
-      ) {
-        w *= 2;
-      }
-    }
-    return { card, weight: w };
-  });
-
-  const totalWeight = weightedPool.reduce((sum, item) => sum + item.weight, 0);
-  let random = Math.random() * totalWeight;
-  for (const item of weightedPool) {
-    if (random < item.weight) return item.card;
-    random -= item.weight;
-  }
-  return weightedPool[0].card;
-}
-// Helper functions to load and save user inventories
+//loads and saves user inventories
 const mongoose = require('mongoose');
 
 // MongoDB Schema to store all player profiles
@@ -587,16 +554,54 @@ function formatDiscordCountdown(ms) {
   return `<t:${readyAtSeconds}:R>`;
 }
 // Pick a random card using rarity weights
-function getRandomCard() {
-  const totalWeight = cards.reduce((sum, card) => sum + card.weight, 0);
-  let random = Math.random() * totalWeight;
-  for (const card of cards) {
-    if (random < card.weight) return card;
-    random -= card.weight;
-  }
-  return cards[0];
-}
+function getRandomCard(user = null, pool = cards) {
+  if (!pool || pool.length === 0) return null;
 
+  const db = loadDB();
+  const activeEvent = db.activeEvent || { active: false, name: 'None' };
+
+  // Filter out event cards unless that event is active
+  const eligibleCards = pool.filter(card => {
+    const isEventCard =
+      (card.rarity || '').toUpperCase() === 'BONUS_TRACK' || Boolean(card.event);
+
+    if (!isEventCard) return true;
+    if (!activeEvent.active) return false;
+
+    const cardEventName = (card.event || card.era || '').trim().toLowerCase();
+    return cardEventName === activeEvent.name.trim().toLowerCase();
+  });
+
+  const poolToUse = eligibleCards.length > 0 ? eligibleCards : pool;
+
+  const weightedPool = poolToUse.map(card => {
+    let w = card.weight || 10;
+    if (user && user.boost && user.boost.remaining > 0) {
+      if (user.boost.type === 'group' && card.group.toLowerCase() === String(user.boost.target || '').toLowerCase()) {
+        w *= 3; // 3x weight boost for chosen group
+      }
+      if (user.boost.type === 'idol' && card.idol.toLowerCase() === String(user.boost.target || '').toLowerCase()) {
+        w *= 4; // 4x weight boost for chosen idol
+      }
+      if (
+        user.boost.type === 'event' &&
+        ((card.rarity || '').toUpperCase() === 'BONUS_TRACK' ||
+          (card.event && card.event.toLowerCase() === String(user.boost.target || '').toLowerCase()))
+      ) {
+        w *= 2; // 2x weight boost for event cards
+      }
+    }
+    return { card, weight: w };
+  });
+
+  const totalWeight = weightedPool.reduce((sum, item) => sum + item.weight, 0);
+  let random = Math.random() * totalWeight;
+  for (const item of weightedPool) {
+    if (random < item.weight) return item.card;
+    random -= item.weight;
+  }
+  return weightedPool[0].card;
+}
 // EVERYONE COMMANDS
 const commands = [
   new SlashCommandBuilder()
@@ -1347,7 +1352,7 @@ client.on('interactionCreate', async interaction => {
       const timeLeft = COOLDOWNS.produce - (now - (user.cooldowns.produce || 0));
       if (timeLeft > 0) {
         return interaction.reply({
-          content: `⏳ Your studio equipment is cooling down! Come back ${formatDiscordCoutdown(timeLeft)} to produce again.`,
+          content: `⏳ Your studio equipment is cooling down! Come back ${formatDiscordCountdown(timeLeft)} to produce again.`,
           ephemeral: true
         });
       }
@@ -1551,7 +1556,7 @@ client.on('interactionCreate', async interaction => {
 
       if (timeLeft > 0) {
         return interaction.reply({
-          content: `⏳ Your **${cfg.label}** reward is on cooldown! Come back ${formatDiscordCoutdown(timeLeft)}.`,
+          content: `⏳ Your **${cfg.label}** reward is on cooldown! Come back ${formatDiscordCountdown(timeLeft)}.`,
           ephemeral: true
         });
       }
@@ -1667,6 +1672,8 @@ client.on('interactionCreate', async interaction => {
 
     // /MUSIC-SHOP
     if (interaction.commandName === 'music-shop') {
+      const db = loadDB();
+      const activeEvent = db.activeEvent || { active: false, name: 'None' };
       const eventStatus = activeEvent.active
         ? `🟢 **ACTIVE EVENT:** ${activeEvent.name}`
         : `🔴 **No Active Event** *(Event items locked until an event starts)*`;
@@ -1701,12 +1708,13 @@ client.on('interactionCreate', async interaction => {
     if (interaction.commandName === 'buy') {
       const db = loadDB();
       const user = getUser(db, interaction.user.id);
+      const activeEvent = db.activeEvent || {active: false, name: 'None'};
       const item = interaction.options.getString('item');
       const target = interaction.options.getString('target')?.trim();
       const price = SHOP_PRICES[item];
 
       // 1. Check active event requirement for event items
-      if (['event_card', 'box_event2'].includes(item) && !activeEvent.active) {
+      if (['event_card', 'box_event2', 'boost_event', 'rarity_6'].includes(item) && !activeEvent.active) {
         return interaction.reply({ content: '🚫 Event cards and Event boxes can only be bought while an event is active!', ephemeral: true });
       }
 
@@ -1739,7 +1747,12 @@ client.on('interactionCreate', async interaction => {
       if (item.startsWith('rarity_')) {
         const tierMap = { '1': 'REC', '2': 'DRAFT', '3': 'DEMO', '4': 'PLATINUM', '5': 'BIRTHDAY_LIVESTREAM', '6': 'BONUS_TRACK' };
         const tier = tierMap[item.split('_')[1]];
-        const pool = cards.filter(c => c.rarity === tier);
+        const pool = tier === 'BONUS_TRACK'
+          ? cards.filter(c => 
+            (c.rarity || '').toUpperCase() === 'BONUS_TRACK' &&
+            (c.event || c.era || '').trim().toLowerCase() === activeEvent.name.trim().toLowerCase()
+          )
+        : cards.filter(c => c.rarity === tier);
         if (pool.length === 0) return interaction.reply({ content: `No **${tier}** cards exist in the pool yet!`, ephemeral: true });
 
         const wonCard = getRandomCard(null, pool);
@@ -1752,8 +1765,8 @@ client.on('interactionCreate', async interaction => {
       else if (item === 'event_card') {
         const pool = cards.filter(
           c =>
-            c.rarity === 'BONUS_TRACK' ||
-            (c.event && c.event.toLowerCase() === activeEvent.name.toLowerCase())
+            (c.rarity || '').toUpperCase === 'BONUS_TRACK' &&
+            (c.event || c.era || '').trim().toLowerCase() === activeEvent.name.trim().toLowerCase())
         );
         if (pool.length === 0) return interaction.reply({ content: `No cards found for event **${activeEvent.name}**!`, ephemeral: true });
 
@@ -1803,10 +1816,11 @@ client.on('interactionCreate', async interaction => {
           if (pool.length === 0) return interaction.reply({ content: '🎂 No birthday cards are in the card pool yet!', ephemeral: true });
         } else if (item === 'box_event2') {
           if (!activeEvent.active) return interaction.reply({ content: '🔴 There is no active event right now!', ephemeral: true });
-          const pool = cards.filter(c => 
-            c.rarity === 'BONUS_TRACK' ||
-            (c.event && c.event.toLowerCase() === activeEvent.name.toLowerCase())
-            );
+          const pool = cards.filter(
+            c => 
+              (c.rarity || '').toUpperCase() === 'BONUS_TRACK' &&
+              (c.event || c.era || '').trim().toLowerCase() === activeEvent.name.trim().toLowerCase()
+          );
           if (pool.length === 0) return interaction.reply({ content: `🎉 No event cards found for **${activeEvent.name}**!`, ephemeral: true });
         }
 
@@ -2048,6 +2062,7 @@ client.on('interactionCreate', async interaction => {
         if (interaction.commandName === 'use-boost') {
       const db = loadDB();
       const user = getUser(db, interaction.user.id);
+      const activeEvent = db.activeEvent || { active: false, name: 'None' };
       const boostKey = interaction.options.getString('boost');
       const overrideTarget = interaction.options.getString('target')?.trim();
 
@@ -2110,6 +2125,7 @@ client.on('interactionCreate', async interaction => {
     if (interaction.commandName === 'open-box') {
       const db = loadDB();
       const user = getUser(db, interaction.user.id);
+      const activeEvent = db.activeEvent || { active: false, name: 'None'};
       const boxKey = interaction.options.getString('box');
       const overrideTarget = interaction.options.getString('target')?.trim();
 
@@ -2146,12 +2162,13 @@ client.on('interactionCreate', async interaction => {
         pool = cards.filter(c => c.rarity === 'BIRTHDAY_LIVESTREAM' || c.birthday === true);
         pullCount = 3;
       } else if (boxKey === 'box_event2') {
+        const activeEvent = db.activeEvent || { active: false, name: 'None'};
         if (!activeEvent.active) {
           return interaction.reply({ content: '🔴 You can only open an Event Box while an event is active!', ephemeral: true });
         }
         pool = cards.filter(
           c => 
-            c.rarity === 'BONUS_TRACK' ||
+            (c.rarity || '').toUpperCase() === 'BONUS_TRACK' &&
             (c.event && c.event.toLowerCase() === activeEvent.name.toLowerCase())
             );
         pullCount = 2;
@@ -2209,6 +2226,30 @@ if (interaction.commandName === 'cooldowns') {
     return interaction.reply({ embeds: [embed] });
   } 
 // STAFF COMMANDS
+     // /SET-EVENT
+    if (interaction.commandName === 'set-event') {
+      const db = loadDB();
+      const active = interaction.options.getBoolean('active');
+      const name = interaction.options.getString('name') || 'None';
+
+      if (active && (!name || name === 'None')) {
+        return interaction.reply({
+          content: '⚠️ please enter the **event name** (matching the card **Era**) when turning on event',
+          ephemeral: true
+        });
+       }
+      db.activeEvent = active
+      ? { active: true, name: name.trim() }
+      : { active: false, name: 'None' };
+      
+    saveDB(db);
+      
+    return interaction.reply(
+        active
+          ? `✨ **Event Activated:** **${db.activeEvent.name}** Event Cards Droppable!`
+          : `🚫 **Event Ended:** Event cards are no longer Droppable!`
+      );
+    }
     // /ADD-CARD (Staff Only)
     if (interaction.commandName === 'add-card') {
       if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
@@ -2283,7 +2324,7 @@ if (interaction.commandName === 'cooldowns') {
         return interaction.editReply(`❌ A card with ID \`${id}\` already exists! Choose a unique Card ID.`);
       }
 
-      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10, BIRTHDAY_LIVESTREAM: 2, BONUS_TRACK: 2,};
+      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10, BIRTHDAY_LIVESTREAM: 10, BONUS_TRACK: 10,};
 
       // Download the attached PNG from Discord immediately while the link is fresh
       const imgRes = await fetch(attachment.url);
