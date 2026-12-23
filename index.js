@@ -1766,7 +1766,7 @@ client.on('interactionCreate', async interaction => {
         const pool = cards.filter(
           c =>
             (c.rarity || '').toUpperCase === 'BONUS_TRACK' &&
-            (c.event || c.era || '').trim().toLowerCase() === activeEvent.name.trim().toLowerCase())
+            (c.event || c.era || '').trim().toLowerCase() === activeEvent.name.trim().toLowerCase()
         );
         if (pool.length === 0) return interaction.reply({ content: `No cards found for event **${activeEvent.name}**!`, ephemeral: true });
 
