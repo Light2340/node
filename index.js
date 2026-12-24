@@ -3376,7 +3376,6 @@ async function startBot() {
         ).catch(err => console.warn('⚠️ Skipped rewriting legacy custom_cards:', err.message));
         console.log(`🧹 Cleaned ${removedLegacyCount} broken card(s) from custom_cards.`);
       }
-    }
     client.on('error', err => console.error('❌ Discord Client Error:', err));
     client.on('warn', info => console.warn('⚠️ Discord Client Warning:', info));
        client.on('debug', msg => {
