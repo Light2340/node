@@ -2358,8 +2358,8 @@ if (interaction.commandName === 'cooldowns') {
       cards = [...staticCards, ...customCards];
 
       await BotData.findOneAndUpdate(
-        { key: 'custom_cards' },
-        { data: customCards },
+        { key: `card_${id}` },
+        { data: newCard },
         { upsert: true }
       );
 
@@ -2397,12 +2397,20 @@ if (interaction.commandName === 'cooldowns') {
       const [removed] = customCards.splice(idx, 1);
       cards = [...staticCards, ...customCards];
 
+      await BotData.deleteOne({ key: `card_${removed.id}` });
+
+      const legacyDoc = await BotData.findOne({ key: 'custom_cards' });
+      if (legacyDoc && Array.isArray(legacyDoc.data)) {
+        const filteredLegacy = legacyDoc.data.filter(c => c.id !== removed.id);
+        if (filteredLegacy.length !== legacyDoc.data.length) {
       await BotData.findOneAndUpdate(
         { key: 'custom_cards' },
-        { data: customCards },
+        { data: filteredLegacy },
         { upsert: true }
-      );
-
+      ).catch(err => console.warn ('⚠️ Skipped updating legacy custom_cards:', err.message));
+    }
+   }
+  
       return interaction.reply({
         content: `🗑️ Removed **${removed.idol} (${removed.group})** (\`${removed.id}\`) from the active card pool!`,
         ephemeral: true
@@ -3324,34 +3332,49 @@ async function startBot() {
 
     // Load and verify custom uploaded cards
     const customCardsDoc = await BotData.findOne({ key: 'custom_cards' });
-    if (customCardsDoc && Array.isArray(customCardsDoc.data)) {
-      const validCustomCards = [];
-      let removedCount = 0;
+    const individualCardDocs = await BotData.find({ key: /^card_/ });
 
-      for (const c of customCardsDoc.data) {
+    const combinedRawCards = [
+      ...(customCardsDoc && Array.isArray(customCardsDoc.data) ? customCardsDoc.data : []),
+      ...individualCardDocs.map(doc => doc.data).filter(Boolean)
+      ];
+    
+      const validCustomCards = [];
+      let removedLegacyCount = 0;
+
+      for (const c of combinedRawCards) {
         if (
           c &&
           typeof c.id === 'string' &&
           typeof c.image === 'string' &&
           (c.image.startsWith('data:image/') || c.image.startsWith('./') || c.image.startsWith('images/'))
         ) {
+        if (!validCustomCards.some(existing => existing.id === c.id)) {
           validCustomCards.push(c);
+          }
         } else {
           console.warn(`⚠️ Removing broken uploaded card "${c?.id}" (${c?.idol})`);
-          removedCount++;
+          removedLegacyCount++;
         }
       }
       customCards = validCustomCards;
       cards = [...staticCards, ...customCards];
       console.log(`🃏 Loaded ${customCards.length} uploaded cards from MongoDB!`);
 
-      if (removedCount > 0) {
+      if (removedLegacyCount > 0 && customCardsDoc && Array.isArray(customCardsDoc.data)) {
+        const cleanedLegacy = customCardsDoc.data.filter(
+          c =>
+            c &&
+            typeof c.id === 'string' &&
+            typeof c.image === 'string' &&
+            (c.image.startsWith('data:image/') || c.image.startsWith('./') || c.image.startsWith('images/'))
+        );
         await BotData.findOneAndUpdate(
           { key: 'custom_cards' },
-          { data: customCards },
+          { data: cleanedLegacy },
           { upsert: true }
-        );
-        console.log(`🧹 Cleaned ${removedCount} broken card(s) from custom_cards.`);
+        ).catch(err => console.warn('⚠️ Skipped rewriting legacy custom_cards:', err.message));
+        console.log(`🧹 Cleaned ${removedLegacyCount} broken card(s) from custom_cards.`);
       }
     }
     client.on('error', err => console.error('❌ Discord Client Error:', err));
