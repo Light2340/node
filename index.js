@@ -1989,7 +1989,7 @@ client.on('interactionCreate', async interaction => {
         content: `✅ Gave **${amount} ${CURRENCY_NAME}** to **${targetUser.username}** (New Balance: **${targetProfile.balance} ${CURRENCY_NAME}**).`
       });
     }
-        // /TRADE
+// /TRADE
     if (interaction.commandName === 'trade') {
       const db = loadDB();
       const sender = getUser(db, interaction.user.id);
@@ -2003,23 +2003,23 @@ client.on('interactionCreate', async interaction => {
 
       const receiver = getUser(db, targetUser.id);
       const senderIndex = sender.cards.findIndex(c => c && c.id.toLowerCase() === yourCode);
-      const targetIndex = reciever.cards.findIndex(c => c && c.id.toLowerCase() === theirCode);
+      const targetIndex = receiver.cards.findIndex(c => c && c.id.toLowerCase() === theirCode);
 
       if (senderIndex === -1) {
-        return  interaction.reply({ content: "You don't have a card with \`${yourCode}\` in your inventory.", ephemeral: true });
+        return interaction.reply({ content: `You don't have a card with code \`${yourCode}\` in your inventory.`, ephemeral: true });
       }
       if (targetIndex === -1) {
         return interaction.reply({ content: `${targetUser.username} doesn't have a card with code \`${theirCode}\`.`, ephemeral: true });
+      }
+
       const offeredCard = sender.cards[senderIndex];
       const requestedCard = receiver.cards[targetIndex];
-
-      }
 
       const embed = new EmbedBuilder()
         .setTitle('🔄 Photocard Trade Offer')
         .setDescription(
-          `**${(interaction.member?.displayName || interaction.user.displayName)}** offers:\n> ${offeredCard.idol} (${offeredCard.group}) [${offeredCard.rarity}] (\`${offeredCard.id}\`)\n\n` +
-          `In exchange for **${(targetUser.member?.displayName || targetUser.displayName)}**'s:\n> ${requestedCard.idol} (${requestedCard.group}) [${requestedCard.rarity}] (\`${requestedCard.id}\`)`
+          `**${interaction.member?.displayName || interaction.user.displayName}** offers:\n> ${offeredCard.idol} (${offeredCard.group}) [${offeredCard.rarity}] (\`${offeredCard.id}\`)\n\n` +
+          `In exchange for **${targetUser.displayName}**'s:\n> ${requestedCard.idol} (${requestedCard.group}) [${requestedCard.rarity}] (\`${requestedCard.id}\`)`
         )
         .setColor(0xffffff);
 
@@ -2036,55 +2036,41 @@ client.on('interactionCreate', async interaction => {
 
       return interaction.reply({ content: `<@${targetUser.id}>`, embeds: [embed], components: [row] });
     }
-    // GIFT
+
+    // /GIFT
     if (interaction.commandName === 'gift') {
       const recipient = interaction.options.getUser('user');
       const code = interaction.options.getString('code').trim().toLowerCase();
 
       if (recipient.id === interaction.user.id || recipient.bot) {
-        return interaction.reply({ content: '❌ you cannot gift a card to yourself or a bot.', ephemeral: true});
+        return interaction.reply({ content: '❌ You cannot gift a card to yourself or a bot.', ephemeral: true });
       }
+
       const db = loadDB();
       const sender = getUser(db, interaction.user.id);
-      const receiver = getUser(db, receipient.id);
+      const receiver = getUser(db, recipient.id);
 
       const cardIndex = sender.cards.findIndex(c => c && c.id.toLowerCase() === code);
       if (cardIndex === -1) {
         return interaction.reply({
-          content: `❌ you don't have a card with code \`${code}\` in your inventory.`,
+          content: `❌ You don't have a card with code \`${code}\` in your inventory.`,
           ephemeral: true
-      });
-    }
-
-    const [giftedCard] = new EmbedBuilder()
-      .setTitle('🧧 Card Gift Sent!')
-      .setDescription(
-        `**${interaction.member?.displayName || interaction.user.displayName}** gifted **${giftedCard.idol} (${giftedCard.group}) [${giftedCard.rarity}]** (\`${giftedCard.id}\`) to <@${recipient.id}>!`
-      )
-      .setColor(0xffffff);
-
-    return interaction.reply({ content: `<@${recipient.id}>`, embeds: [embed] });
-    // INVENTORY
-    if (interaction.commandName === 'inventory') {
-      const db = loadDB();
-      const userCards = db[interaction.user.id] || [];
-
-      if (userCards.length === 0) {
-        return interaction.reply({ content: 'Your binder is empty! Use `/drop` to get your first card.', ephemeral: true });
+        });
       }
 
-      const cardList = userCards
-        .map((c, index) => `**${index + 1}.** ${c.idol} (${c.group}) — *${c.era}* [${c.rarity}]`)
-        .join('\n');
+      const [giftedCard] = sender.cards.splice(cardIndex, 1);
+      receiver.cards.push(giftedCard);
+      saveDB(db);
 
       const embed = new EmbedBuilder()
-        .setTitle(`${(interaction.member?.displayName || interaction.user.displayName)}'s Photocard Binder`)
-        .setDescription(cardList)
+        .setTitle('🧧 Card Gift Sent!')
+        .setDescription(
+          `**${interaction.member?.displayName || interaction.user.displayName}** gifted **${giftedCard.idol} (${giftedCard.group}) [${giftedCard.rarity}]** (\`${giftedCard.id}\`) to <@${recipient.id}>!`
+        )
         .setColor(0xffffff);
 
-      await interaction.reply({ embeds: [embed] });
+      return interaction.reply({ content: `<@${recipient.id}>`, embeds: [embed] });
     }
-  }
    if (interaction.commandName === 'reminders') {
       const db = loadDB();
       const user = getUser(db, interaction.user.id);
