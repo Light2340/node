@@ -2484,7 +2484,7 @@ if (interaction.commandName === 'cooldowns') {
     }
     // /STUDIO-DELIVERY (Staff Only)
     if (interaction.commandName === 'studio-delivery') {
-      if (!interaction.member.permissions.has(PermissionFlagBits.ManageGuild)) {
+      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
         return interaction.reply({ content: '🚫 Only Studio staff can use this command.', ephemeral: true });
       }
 
