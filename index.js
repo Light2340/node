@@ -2051,7 +2051,7 @@ client.on('interactionCreate', async interaction => {
       const cardIndex = sender.cards.findIndex(c => c && c.id.toLowerCase() === code);
       if (cardIndex === -1) {
         return interaction.reply({
-          content: `❌ you don't have a card with code \`${code}\` in your inventory.`
+          content: `❌ you don't have a card with code \`${code}\` in your inventory.`,
           ephemeral: true
       });
     }
