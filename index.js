@@ -2978,7 +2978,7 @@ if (interaction.commandName === 'cooldowns') {
       const newGroup = interaction.options.getString('group')?.trim() || null;
       const newEra = interaction.options.getString('era')?.trim() || null;
       const newRarity = interaction.options.getString('rarity') || null;
-
+     
       if (!newId && !attachment && !newIdol && !newGroup && !newEra && !newRarity) {
         return interaction.editReply(
           '❌ Please provide at least one field to fix (`new_id`, `image`, `idol`, `group`, `era`, or `rarity`).'
@@ -3403,7 +3403,6 @@ if (interaction.customId.startsWith('dropclaim_')) {
         targetPage
       );
       return interaction.editReply(updatedPayload);
-      }
     } // (if (interaction.isButton()) close
   } catch (err) { // Closes try { 
      if (err.code === 10062 || err.code === 40060) {
