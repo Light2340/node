@@ -2538,21 +2538,21 @@ if (interaction.commandName === 'cooldowns') {
           ? Buffer.from(card.image.split(',')[1], 'base64')
           : card.image;
         files.push(new AttachmentBuilder(imgBuffer, { name: 'custom-delivery.webp' }));
-        embedImageUrl = 'attachemnt://custom-delivery.webp';
+        embedImageUrl = 'attachment://custom-delivery.webp';
       }
       // TEIR EMBEDS
         const tierThemes = {
           early_supporter: {
             title: "🎟️ Chris' Studio - Early STAY Exclusive",
-            header: `Thank you for believing and supporting **Chris' Studio** from the the day one, <@${recipient.id}>! Here is your Custom 💙!!`,
+            header: `Thank you for believing and supporting **Chris' Studio** from day one, <@${recipient.id}>! Here is your Custom 💙!!`,
             color: 0x04207A,
             footer: 'Early STAY Custom • Chris’ Studio'
           },
           staff: {
-            title: "🎛️ Chris' Studio - Backstae Crew Delivery",
-            header: `Huge shank you to <@${recipient.id}> for keeping **Chris' Studio** running behind the Scenes I wouldn't be able to achieve what I have with out you! Here is your Staff Custom 🩵!!`,
+            title: "🎛️ Chris' Studio - Backstage Crew Delivery",
+            header: `Huge thank you to <@${recipient.id}> for keeping **Chris' Studio** running behind the Scenes I wouldn't be able to achieve what I have with out you! Here is your Staff Custom 🩵!!`,
             color: 0xBA68E7,
-            footer: 'Sudio Staff Custom • Chris’ Studio'
+            footer: 'Studio Staff Custom • Chris’ Studio'
           },
           booster: {
             title: "💎 Chris' Studio - Server Booster VIP Drop",
@@ -2564,7 +2564,7 @@ if (interaction.commandName === 'cooldowns') {
 
         const theme = tierThemes[tier];
 
-        const deliveryEMbed = new EmbedBuilder()
+        const deliveryEmbed = new EmbedBuilder()
         .setTitle(theme.title)
         .setDescription(
           `${theme.header}\n\n` +
@@ -2582,7 +2582,7 @@ if (interaction.commandName === 'cooldowns') {
           deliveryEmbed.setImage(embedImageUrl);
         }
 
-        await taretChannel.send({
+        await targetChannel.send({
           content: `<@${recipient.id}>`,
           embeds: [deliveryEmbed],
           files
@@ -3413,30 +3413,11 @@ if (interaction.customId.startsWith('dropclaim_')) {
         invSession.username, 
         ownerId, 
         invSession.cards, 
-        invSession.totalOwnedCount ?? inSession.cards.length,
+        invSession.totalOwnedCount ?? invSession.cards.length,
         targetPage
       );
       return interaction.editReply(updatedPayload);
-    }
-     if (interaction.user.id !== ownerId) {
-        return interaction.reply({ content: 'Run `/inventory` yourself to browse your own binder!', ephemeral: true });
       }
-
-      const invSession = activeInventories.get(ownerId);
-      if (!invSession) {
-        return interaction.reply({ content: '⌛ This inventory session expired—run `/inventory` again!', ephemeral: true });
-      }
-
-      await interaction.deferUpdate();
-      const targetPage = parseInt(targetPageStr, 10);
-      const updatedPayload = await buildInventoryPage(
-        invSession.username,
-        ownerId,
-        invSession.cards,
-        invSession.totalOwnedCount,
-        targetPage
-      );
-      return interaction.editReply(updatedPayload);
     } // (if (interaction.isButton()) close
   } catch (err) { // Closes try { 
      if (err.code === 10062 || err.code === 40060) {
