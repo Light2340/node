@@ -2537,7 +2537,7 @@ if (interaction.commandName === 'cooldowns') {
           const imgBuffer = card.image.startsWith('data:image/')
           ? Buffer.from(card.image.split(',')[1], 'base64')
           : card.image;
-        files.push(new AttachmentBuilder(imgBuffer, { name: 'custom-delivery.webp' }
+        files.push(new AttachmentBuilder(imgBuffer, { name: 'custom-delivery.webp' }));
         embedImageUrl = 'attachemnt://custom-delivery.webp';
       }
       // TEIR EMBEDS
