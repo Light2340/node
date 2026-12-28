@@ -961,9 +961,9 @@ const commands = [
       opt.setName('birthday').setDescription('Is this a Birthday Box card?').setRequired(false)
     )
     .addBooleanOption(op =>
-      opt.setName('Droppable')
+      opt.setName('droppable')
         .setDescription('Can player pull this card? (Default: true)')
-        .setRquired(false)
+        .setRequired(false)
     ),
 
   new SlashCommandBuilder()
