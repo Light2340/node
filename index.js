@@ -960,7 +960,7 @@ const commands = [
     .addBooleanOption(opt =>
       opt.setName('birthday').setDescription('Is this a Birthday Box card?').setRequired(false)
     )
-    .addBooleanOption(op =>
+    .addBooleanOption(opt =>
       opt.setName('droppable')
         .setDescription('Can player pull this card? (Default: true)')
         .setRequired(false)
