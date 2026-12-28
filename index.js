@@ -3133,7 +3133,8 @@ if (interaction.commandName === 'cooldowns') {
           : '🔴 **Early Supporter** role claiming has been **DEACTIVATED**! Anyone clicking the button will now see a closed message.',
         ephemeral: true
       });
-} //  (interaction.isChatInputCommand()) Close
+    }
+  } //  (interaction.isChatInputCommand()) Close
 // Handle buttons
 if (interaction.isButton()) {
   if (
