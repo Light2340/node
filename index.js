@@ -2562,7 +2562,7 @@ if (interaction.commandName === 'cooldowns') {
           }
         };
 
-        const theme - tierThemes[tier];
+        const theme = tierThemes[tier];
 
         const deliveryEMbed = new EmbedBuilder()
         .setTitle(theme.title)
