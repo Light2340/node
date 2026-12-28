@@ -962,7 +962,7 @@ const commands = [
     )
     .addBooleanOption(op =>
       opt.setName('Droppable')
-        .setDescription('Can player pull this card? (Default: true)'
+        .setDescription('Can player pull this card? (Default: true)')
         .setRquired(false)
     ),
 
@@ -996,7 +996,7 @@ const commands = [
       opt.setName('era').setDescription('Optional: Corrected Era name').setRequired(false)
     )
     .addStringOption(opt =>
-      opt.setName('rairty')
+      opt.setName('rarity')
       .setDescription('Optional: Corrected Rarity')
       .setRequired(false)
       .addChoices(
@@ -1014,7 +1014,7 @@ const commands = [
       .addUserOption(opt =>
         opt.setName('user')
           .setDescription('Player receiving the Custom Card.')
-          .setRequried(true)
+          .setRequired(true)
       )
       .addStringOption(opt =>
         opt.setName('code')
