@@ -2508,7 +2508,7 @@ if (interaction.commandName === 'cooldowns') {
 
       const card = cards.find(c => c && c.id.toLowerCase() === code);
       if (!card) {
-        return interaction.editReply('❌ Could not fins any card with code \`${code}\`. Make sure it was uploaded to the bot.');
+        return interaction.editReply(`❌ Could not find any card with code \`${code}\`. Make sure it was uploaded to the bot.`);
       }
     // ADD CARD TO PLAYER INVENTORY
         const db = loadDB();
