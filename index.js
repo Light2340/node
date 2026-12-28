@@ -709,12 +709,23 @@ const commands = [
     .addUserOption(opt =>
       opt.setName('user').setDescription('Who do you want to trade with?').setRequired(true)
     )
-    .addIntegerOption(opt =>
-      opt.setName('your_card').setDescription('Card number from your /inventory').setRequired(true)
+    .addStringOption(opt =>
+      opt.setName('your_card').setDescription('Card code/Card you are offering').setRequired(true)
     )
-    .addIntegerOption(opt =>
-      opt.setName('their_card').setDescription('Card number from their /inventory').setRequired(true)
+    .addStringOption(opt =>
+      opt.setName('their_card').setDescription('Card code/Card you want in return').setRequired(true)
     ),
+  new SlashCommandBuilder()
+    .setName('gift')
+    .setDescription('Gift a card from your inventory to another player')
+    .addUserOption(opt => 
+      opt.setName('user')
+      .setDescription('Player you wish to gift')
+      .setRequired(true))
+    .addStringOption(opt =>
+      opt.setName('code')
+      .setDescription('Card Code you wish to gift')
+      .setRequired(true)),
   new SlashCommandBuilder()
     .setName('profile')
     .setDescription('View your profile.')
@@ -901,10 +912,14 @@ const commands = [
     .setDescription("[Staff] Remove a card from a player's inventory by slot number.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addUserOption(opt =>
-      opt.setName('user').setDescription('Player whose card you want to remove').setRequired(true)
+      opt.setName('user')
+      .setDescription('Player whose card you want to remove')
+      .setRequired(true)
     )
-    .addIntegerOption(opt =>
-      opt.setName('slot').setDescription('Card slot number from their /inventory (e.g., 1)').setRequired(true)
+    .addStringOption(opt =>
+      opt.setName('code')
+      .setDescription('Card code you wish to remove (e.g., SKZBCRE.01)')
+      .setRequired(true)
     ),
      new SlashCommandBuilder()
     .setName('upload-card')
@@ -944,6 +959,11 @@ const commands = [
     )
     .addBooleanOption(opt =>
       opt.setName('birthday').setDescription('Is this a Birthday Box card?').setRequired(false)
+    )
+    .addBooleanOption(op =>
+      opt.setName('Droppable')
+        .setDescription('Can player pull this card? (Default: true)'
+        .setRquired(false)
     ),
 
   new SlashCommandBuilder()
@@ -988,12 +1008,40 @@ const commands = [
         {name: 'Bonus Track', value: 'BONUS_TRACK'}
       )
     ),
+    new SlashCommandBuilder()
+      .setName('studio-delivery')
+      .setDescription('Deliver a custom to an Early Supporter, Booster, or Staff')
+      .addUserOption(opt =>
+        opt.setName('user')
+          .setDescription('Player receiving the Custom Card.')
+          .setRequried(true)
+      )
+      .addStringOption(opt =>
+        opt.setName('code')
+          .setDescription('Card ID to deliver')
+          .setRequired(true)
+      )
+      .addStringOption(opt =>
+        opt.setName('tier')
+          .setDescription('Which Recipient tier embed to send' },
+          .setRequired(true)
+          .addChoices(
+            { name: 'Early Stay', value: 'early_supporter' },
+            { name: 'Staff', value: 'staff' },
+            { name: 'Booster', value: 'booster' }
+          )
+      )
+      .addStringOption(opt =>
+        opt.setName('note')
+          .setDescription("Optional Custom Message from Chris' Studio")
+          .setRequired(false)
+      ),
 
   // Admin Commands
     new SlashCommandBuilder()
-    .setName('role-panel')
-    .setDescription('Post all 6 permanent self-assignable role embeds in this channel (Admin only)')
-    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+      .setName('role-panel')
+      .setDescription('Post all 6 permanent self-assignable role embeds in this channel (Admin only)')
+      .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
   new SlashCommandBuilder()
     .setName('toggle-early')
@@ -1946,29 +1994,32 @@ client.on('interactionCreate', async interaction => {
       const db = loadDB();
       const sender = getUser(db, interaction.user.id);
       const targetUser = interaction.options.getUser('user');
-      const senderIndex = interaction.options.getInteger('your_card') - 1;
-      const targetIndex = interaction.options.getInteger('their_card') - 1;
+      const yourCode = interaction.options.getString('your_card').trim().toLowerCase();
+      const theirCode = interaction.options.getString('their_card').trim().toLowerCase();
 
       if (targetUser.id === interaction.user.id || targetUser.bot) {
         return interaction.reply({ content: 'You cannot trade with yourself or a bot!', ephemeral: true });
       }
 
       const receiver = getUser(db, targetUser.id);
+      const senderIndex = sender.cards.findIndex(c => c && c.id.toLowerCase() === yourCode);
+      const targetIndex = reciever.cards.findIndex(c => c && c.id.toLowerCase() === theirCode);
+
+      if (senderIndex === -1) {
+        return  interaction.reply({ content: "You don't have a card with \`${yourCode}\` in your inventory.", ephemeral: true });
+      }
+      if (targetIndex === -1) {
+        return interaction.reply({ content: `${targetUser.username} doesn't have a card with code \`${theirCode}\`.`, ephemeral: true });
       const offeredCard = sender.cards[senderIndex];
       const requestedCard = receiver.cards[targetIndex];
 
-      if (!offeredCard) {
-        return interaction.reply({ content: `You don't have a card at slot **#${senderIndex + 1}** in your \`/inventory\`.`, ephemeral: true });
-      }
-      if (!requestedCard) {
-        return interaction.reply({ content: `${targetUser.username} doesn't have a card at slot **#${targetIndex + 1}**.`, ephemeral: true });
       }
 
       const embed = new EmbedBuilder()
         .setTitle('🔄 Photocard Trade Offer')
         .setDescription(
-          `**${(interaction.member?.displayName || interaction.user.displayName)}** offers:\n> ${offeredCard.idol} (${offeredCard.group}) [${offeredCard.rarity}]\n\n` +
-          `In exchange for **${(targetUser.member?.displayName || targetUser.displayName)}**'s:\n> ${requestedCard.idol} (${requestedCard.group}) [${requestedCard.rarity}]`
+          `**${(interaction.member?.displayName || interaction.user.displayName)}** offers:\n> ${offeredCard.idol} (${offeredCard.group}) [${offeredCard.rarity}] (\`${offeredCard.id}\`)\n\n` +
+          `In exchange for **${(targetUser.member?.displayName || targetUser.displayName)}**'s:\n> ${requestedCard.idol} (${requestedCard.group}) [${requestedCard.rarity}] (\`${requestedCard.id}\`)`
         )
         .setColor(0xffffff);
 
@@ -1985,6 +2036,34 @@ client.on('interactionCreate', async interaction => {
 
       return interaction.reply({ content: `<@${targetUser.id}>`, embeds: [embed], components: [row] });
     }
+    // GIFT
+    if (interaction.commandName === 'gift') {
+      const recipient = interaction.options.getUser('user');
+      const code = interaction.options.getString('code').trim().toLowerCase();
+
+      if (recipient.id === interaction.user.id || recipient.bot) {
+        return interaction.reply({ content: '❌ you cannot gift a card to yourself or a bot.', ephemeral: true});
+      }
+      const db = loadDB();
+      const sender = getUser(db, interaction.user.id);
+      const receiver = getUser(db, receipient.id);
+
+      const cardIndex = sender.cards.findIndex(c => c && c.id.toLowerCase() === code);
+      if (cardIndex === -1) {
+        return interaction.reply({
+          content: `❌ you don't have a card with code \`${code}\` in your inventory.`
+          ephemeral: true
+      });
+    }
+
+    const [giftedCard] = new EmbedBuilder()
+      .setTitle('🧧 Card Gift Sent!')
+      .setDescription(
+        `**${interaction.member?.displayName || interaction.user.displayName}** gifted **${giftedCard.idol} (${giftedCard.group}) [${giftedCard.rarity}]** (\`${giftedCard.id}\`) to <@${recipient.id}>!`
+      )
+      .setColor(0xffffff);
+
+    return interaction.reply({ content: `<@${recipient.id}>`, embeds: [embed] });
     // INVENTORY
     if (interaction.commandName === 'inventory') {
       const db = loadDB();
@@ -2284,15 +2363,15 @@ if (interaction.commandName === 'cooldowns') {
       }
 
       const targetUser = interaction.options.getUser('user');
-      const slot = interaction.options.getInteger('slot');
-      const index = slot - 1;
+      const code = interaction.options.getString('code').trim().toLowerCase();
 
       const db = loadDB();
       const targetProfile = getUser(db, targetUser.id);
+      const index = targetProfile.cards.findIndex(c => c && c.id.toLowerCase() === code);
 
-      if (index < 0 || index >= targetProfile.cards.length) {
+      if (index === -1) {
         return interaction.reply({
-          content: `❌ **${targetUser.username}** does not have a card at slot **#${slot}** (they have ${targetProfile.cards.length} cards).`,
+          content: `❌ **${targetUser.username}** does not have a card with code \`${code}\` in their inventory.`,
           ephemeral: true
         });
       }
@@ -2301,7 +2380,7 @@ if (interaction.commandName === 'cooldowns') {
       saveDB(db);
 
       return interaction.reply({
-        content: `🗑️ Removed **#${slot} — ${removedCard.idol} (${removedCard.group}) [${removedCard.rarity}]** from **${targetUser.username}**'s inventory.`
+        content: `🗑️ Removed **${removedCard.idol} (${removedCard.group}) [${removedCard.rarity}]** (\`${removedCard.id}\`) from **${targetUser.username}**'s inventory.`
       });
     }
     if (interaction.commandName === 'upload-card') {
@@ -2315,6 +2394,7 @@ if (interaction.commandName === 'cooldowns') {
       const rarity = interaction.options.getString('rarity');
       const eventName = interaction.options.getString('event')?.trim() || null;
       const isBirthday = interaction.options.getBoolean('birthday') || false;
+      const isDroppable = interaction.options.getBoolean('droppable') ?? true;
 
       if (!attachment.contentType?.startsWith('image/')) {
         return interaction.editReply('❌ Please attach a valid image file (`.png`, `.jpg`, or `.webp`).');
@@ -2352,7 +2432,7 @@ if (interaction.commandName === 'cooldowns') {
       };
       if (eventName) newCard.event = eventName;
       if (isBirthday) newCard.birthday = true;
-
+      if (!isDroppable) newCard.droppable = false;
       // add to live card pool immediately
       customCards.push(newCard);
       cards = [...staticCards, ...customCards];
@@ -2382,7 +2462,7 @@ if (interaction.commandName === 'cooldowns') {
       return interaction.editReply({ embeds: [previewEmbed] });
     }
 
-    // /DELETE-CARD (Staff command to removes an uploaded card)
+    // /DELETE-CARD (Staff command to remove an uploaded card)
     if (interaction.commandName === 'delete-card') {
       const targetId = interaction.options.getString('id').trim();
       const idx = customCards.findIndex(c => c.id.toLowerCase() === targetId.toLowerCase());
@@ -2416,6 +2496,102 @@ if (interaction.commandName === 'cooldowns') {
         ephemeral: true
       });
     }
+    // /STUDIO-DELIVERY (Staff Only)
+    if (interaction.commandName === 'studio-delivery') {
+      if (!interaction.member.permissions.has(PermissionFlagBits.ManageGuild)) {
+        return interaction.reply({ content: '🚫 Only Studio staff can use this command.', ephemeral: true });
+      }
+
+      const CUSTOM_DELIVERY_CHANNEL_ID = '1587006887927480360';
+
+      await interaction.deferReply({ ephemeral: true});
+
+      const recipient = interaction.options.getUser('user');
+      const code = interaction.options.getString('code').trim().toLowerCase();
+      const tier = interaction.options.getString('tier');
+      const customNote = interaction.options.getString('note')?.trim();
+
+      if (recipient.bot) {
+        return interaction.editReply('❌ You cannot deliver cards to a bot!')
+      }
+      
+      const targetChannel = await client.channels.fetch(CUSTOM_DELIVERY_CHANNEL_ID).catch(() => null);
+      if (!targetChannel || !targetChannel.isTextBased()) {
+        return interaction.editReply('❌ Could not find the configured custom delivery channel. Double-check `CUSTOM_DELIVERY_CHANNEL_ID` and bot channel permissions!');
+      }
+
+      const card = cards.find(c => c && c.id.toLowerCase() === code);
+      if (!card) {
+        return interaction.editReply('❌ Could not fins any card with code \`${code}\`. Make sure it was uploaded to the bot.');
+
+    // ADD CARD TO PLAYER INVENTORY
+        const db = loadDB();
+        const targetProfile = getUser(db, recipient.id);
+        targetProfile.cards.push({ ...card });
+        saveDB(db);
+
+    // BUILD CARD IMAGE ATTACHMENT
+        const files = [];
+        let embedImageUrl = null;
+        if (card.image) {
+          const imgBuffer = card.image.startsWith('data:image/')
+          ? Buffer.from(card.image.split(',')[1], 'base64')
+          : card.image;
+        files.push(new AttachmentBuilder(imgBuffer, { name: 'custom-delivery.webp' }
+        embedImageUrl = 'attachemnt://custom-delivery.webp';
+      }
+      // TEIR EMBEDS
+        const tierThemes = {
+          early_supporter: {
+            title: "🎟️ Chris' Studio - Early STAY Exclusive",
+            header: `Thank you for believing and supporting **Chris' Studio** from the the day one, <@${recipient.id}>! Here is your Custom 💙!!`,
+            color: 0x04207A,
+            footer: 'Early STAY Custom • Chris’ Studio'
+          },
+          staff: {
+            title: "🎛️ Chris' Studio - Backstae Crew Delivery",
+            header: `Huge shank you to <@${recipient.id}> for keeping **Chris' Studio** running behind the Scenes I wouldn't be able to achieve what I have with out you! Here is your Staff Custom 🩵!!`,
+            color: 0xBA68E7,
+            footer: 'Sudio Staff Custom • Chris’ Studio'
+          },
+          booster: {
+            title: "💎 Chris' Studio - Server Booster VIP Drop",
+            header: `Thank you for boosting **Chris' Studio**, <@${recipient.id}>! Enjoy this exclusive VIP Custom 🤍!!`,
+            color: 0xF70DB9,
+            footer: 'Server Booster VIP Custom • Chris’ Studio'
+          }
+        };
+
+        const thee - tierThemes[tier];
+
+        const deliveryEMbed = new EmbedBuilder()
+        .setTitle(theme.title)
+        .setDescription(
+          `${theme.header}\n\n` +
+          `💿 **Idol:** ${card.idol} (${card.group})\n` +
+          `🎶 **Era:** ${card.era}\n` +
+          `✨ **Rarity:** ${card.rarity}\n` +
+          `🔖 **Card Code:** \`${card.id}\`` +
+          (customNote ? `\n\n💌 **Studio Note:** *"${customNote}"*` : '')
+        )
+        .setColor(theme.color)
+        .setFooter({ text: theme.footer })
+        .setTimestamp();
+
+        if (embedImageUrl) {
+          deliveryEmbed.setImage(embedImageUrl);
+        }
+
+        await taretChannel.send({
+          content: `<@${recipient.id}>`,
+          embeds: [deliveryEmbed],
+          files
+        });
+
+        return interaction.editReply(
+          `✅ Delivered **${card.idol} (${card.group})** (\`${card.id}\`) to **${recipient.username}** in <#${targetChannel.id}>!`
+          );
+        }
     // /SPAWN-CARD (Staff Only)
     if (interaction.commandName === 'spawn-card') {
       if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
