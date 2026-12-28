@@ -3403,6 +3403,7 @@ if (interaction.customId.startsWith('dropclaim_')) {
         targetPage
       );
       return interaction.editReply(updatedPayload);
+      }
     } // (if (interaction.isButton()) close
   } catch (err) { // Closes try { 
      if (err.code === 10062 || err.code === 40060) {
