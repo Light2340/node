@@ -1023,7 +1023,7 @@ const commands = [
       )
       .addStringOption(opt =>
         opt.setName('tier')
-          .setDescription('Which Recipient tier embed to send' },
+          .setDescription('Which Recipient tier embed to send'),
           .setRequired(true)
           .addChoices(
             { name: 'Early Stay', value: 'early_supporter' },
