@@ -3057,14 +3057,32 @@ if (interaction.commandName === 'cooldowns') {
         changes.push(`**Rarity:** ${newRarity} *(Weight: ${customCards[cardIndex].weight})*`);
       }
 
-      // 4. Save updated and refresh live card pool
+      // 4. Save updated card individually and refresh live card pool
+      const updatedCard = customCards[cardIndex];
       cards = [...staticCards, ...customCards];
 
       await BotData.findOneAndUpdate(
-        { key: 'custom_cards' },
-        { data: customCards },
+        { key: `card_${updatedCard.id}` },
+        { data: updatedCard },
         { upsert: true }
       );
+
+      if (previousExactId !== updatedCard.id) {
+        await BotData.deleteOne({ key: `card_${previousExactId}` }).catch(() => {});
+      }
+
+      // Also update legacy custom_cards if this card lived there (ignoring 16MB limit errors)
+      const legacyDoc = await BotData.findOne({ key: 'custom_cards' });
+      if (legacyDoc && Array.isArray(legacyDoc.data)) {
+        const legacyIdx = legacyDoc.data.findIndex(c => c && c.id && c.id.toLowerCase() === previousExactId.toLowerCase());
+        if (legacyIdx !== -1) {
+          legacyDoc.data[legacyIdx] = updatedCard;
+          await BotData.findOneAndUpdate(
+            { key: 'custom_cards' },
+            { data: legacyDoc.data }
+          ).catch(err => console.warn('⚠️ Skipped updating legacy custom_cards:', err.message));
+        }
+      }
 
       // 5. Sync all changes
       const db = loadDB();
