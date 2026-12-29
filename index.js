@@ -620,7 +620,8 @@ const commands = [
         { name: 'DEMO', value: 'DEMO' },
         { name: 'PLATINUM', value: 'PLATINUM' },
         { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
-        { name: 'Bonus Track', value: 'BONUS_TRACK'}
+        { name: 'Bonus Track', value: 'BONUS_TRACK' },
+          { name: 'VIP Press', value: 'VIP_PRESS' }
       )
     )
     .addStringOption(opt => opt.setName('event').setDescription('Filter by event name (or type "any")')),
@@ -684,7 +685,8 @@ const commands = [
             { name: 'REC', value: 'REC' },
             { name: 'PLATINUM', value: 'PLATINUM' },
             { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
-            { name: 'Bonus Track', value: 'BONUS_TRACK'}
+            { name: 'Bonus Track', value: 'BONUS_TRACK' },
+          { name: 'VIP Press', value: 'VIP_PRESS' }
           )
         )
         .addStringOption(opt => opt.setName('card_id').setDescription('Jump directly to a specific missing Card ID'))
@@ -774,7 +776,8 @@ const commands = [
         { name: 'DEMO', value: 'DEMO' },
         { name: 'PLATINUM', value: 'PLATINUM' },
         { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
-        { name: 'Bonus Track', value: 'BONUS_TRACK'}
+        { name: 'Bonus Track', value: 'BONUS_TRACK' },
+          { name: 'VIP Press', value: 'VIP_PRESS' }
       )
     )
     .addStringOption(opt => opt.setName('event').setDescription('Filter by event name (or type "any")')),
@@ -953,7 +956,8 @@ const commands = [
           { name: 'DEMO (Rare)', value: 'DEMO' },
           { name: 'PLATINUM (Ultra Rare)', value: 'PLATINUM' },
           { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
-          { name: 'Bonus Track', value: 'BONUS_TRACK'}
+          { name: 'Bonus Track', value: 'BONUS_TRACK' },
+          { name: 'VIP Press', value: 'VIP_PRESS' }
         )
     )
     .addStringOption(opt =>
@@ -2392,7 +2396,7 @@ if (interaction.commandName === 'cooldowns') {
         return interaction.editReply(`❌ A card with ID \`${id}\` already exists! Choose a unique Card ID.`);
       }
 
-      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10, BIRTHDAY_LIVESTREAM: 10, BONUS_TRACK: 10,};
+      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10, BIRTHDAY_LIVESTREAM: 10, BONUS_TRACK: 10, VIP_PRESS: 1 };
 
       // Download the attached PNG from Discord immediately while the link is fresh
       const imgRes = await fetch(attachment.url);
@@ -3004,7 +3008,7 @@ if (interaction.commandName === 'cooldowns') {
       }
 
       const changes = [];
-      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10 };
+      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10, BIRTHDAY_LIVESTREAM: 10, BONUS_TRACK: 10, VIP_PRESS: 1 };
 
       // 1. Update Card ID
       if (newId) {
