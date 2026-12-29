@@ -1011,7 +1011,8 @@ const commands = [
         {name: 'DEMO', value: 'DEMO'},
         {name: 'PLATINUM', value: 'PLATINUM'},
         {name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
-        {name: 'Bonus Track', value: 'BONUS_TRACK'}
+        { name: 'Bonus Track', value: 'BONUS_TRACK' },
+      { name: 'VIP Press', value: 'VIP_PRESS' }
       )
     ),
     new SlashCommandBuilder()
