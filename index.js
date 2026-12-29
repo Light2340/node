@@ -330,7 +330,8 @@ async function buildMissingViewPage(ownerId, missingCards, index) {
   const safeIndex = Math.max(0, Math.min(index, total - 1));
   const card = missingCards[safeIndex];
 
-  const fullBuffer = await sharp(card.image)
+  const imgSource = await loadCardImageSource(card.image);
+  const fullBuffer = await sharp(imgSource)
     .resize(806, 1095, { fit: 'fill' })
     .webp({ quality: 90 })
     .toBuffer();
@@ -562,6 +563,7 @@ function getRandomCard(user = null, pool = cards) {
 
   // Filter out event cards unless that event is active
   const eligibleCards = pool.filter(card => {
+    if (card.droppable === false) return false;
     const isEventCard =
       (card.rarity || '').toUpperCase() === 'BONUS_TRACK' || Boolean(card.event);
 
@@ -923,8 +925,8 @@ const commands = [
     ),
      new SlashCommandBuilder()
     .setName('upload-card')
-    .setDescription('Upload a new card directly to the bot (Admin only)')
-    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .setDescription('Upload a new card directly to the bot (Staff only)')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
     .addAttachmentOption(opt =>
       opt.setName('image').setDescription('Upload the card PNG/WebP image').setRequired(true)
     )
@@ -2484,7 +2486,7 @@ if (interaction.commandName === 'cooldowns') {
     }
     // /STUDIO-DELIVERY (Staff Only)
     if (interaction.commandName === 'studio-delivery') {
-      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
         return interaction.reply({ content: '🚫 Only Studio staff can use this command.', ephemeral: true });
       }
 
