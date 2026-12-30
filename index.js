@@ -908,6 +908,14 @@ const commands = [
     .addStringOption(opt =>
       opt.setName('card_id').setDescription('Card IDs separated by commas or spaces(e.g., SKZBCRE.01, SKZHJPL.01)')
       .setRequired(true)
+    )
+    .addIntergerOption(opt =>
+      opt
+        .setName('amount')
+        .setDescription('Number of copies to add per card code (default: 1)')
+        .setMinValue(1)
+        .setMaxValue(25)
+        .setRequired(false)
     ),
   new SlashCommandBuilder()
     .setName('remove-card')
@@ -922,6 +930,14 @@ const commands = [
       opt.setName('code')
       .setDescription('Card code you wish to remove (e.g., SKZBCRE.01)')
       .setRequired(true)
+    )
+    .addIntegerOption(opt =>
+      opt
+        .setName('amount')
+        .setDescription('Number of copies to remove per card code (Default: 1)')
+        .setMinValue(1)
+        .setMaxValue(25)
+        .setRequired(false)
     ),
      new SlashCommandBuilder()
     .setName('upload-card')
@@ -2319,6 +2335,7 @@ if (interaction.commandName === 'cooldowns') {
       );
     }
     // /ADD-CARD (Staff Only)
+        // /ADD-CARD (Staff Only - supports multiple IDs + amount per ID)
     if (interaction.commandName === 'add-card') {
       if (!interaction.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
         return interaction.reply({ content: '🚫 Only server staff can use this command.', ephemeral: true });
@@ -2326,6 +2343,7 @@ if (interaction.commandName === 'cooldowns') {
 
       const targetUser = interaction.options.getUser('user');
       const rawInput = interaction.options.getString('card_id');
+      const amount = interaction.options.getInteger('amount') ?? 1;
       const requestedIds = rawInput
         .split(/[\s,]+/)
         .map(id => id.trim())
@@ -2333,75 +2351,117 @@ if (interaction.commandName === 'cooldowns') {
 
       if (requestedIds.length === 0) {
         return interaction.reply({
-          content: `❌ Please provide at least one valid Card ID`,
+          content: '❌ Please provide at least one valid Card ID.',
           ephemeral: true
         });
       }
 
-      const addedCards = []
-      const invalidIds = []
+      const addedSummary = [];
+      const invalidIds = [];
+      let totalAdded = 0;
+
+      const db = loadDB();
+      const targetProfile = getUser(db, targetUser.id);
 
       for (const reqId of requestedIds) {
         const found = cards.find(c => c.id.toLowerCase() === reqId.toLowerCase());
         if (found) {
-          addedCards.push(found);
+          for (let i = 0; i < amount; i++) {
+            targetProfile.cards.push({ ...found });
+          }
+          totalAdded += amount;
+          addedSummary.push(`• **${found.idol}** (${found.group}) [${found.rarity}] — \`${found.id}\` ×**${amount}**`);
         } else {
-          invalidIds.push(reqId)
+          invalidIds.push(reqId);
         }
       }
 
-      if (addedCards.length === 0) {
+      if (totalAdded === 0) {
         return interaction.reply({
           content: `❌ None of those Card IDs were found: ${invalidIds.map(id => `\`${id}\``).join(', ')}`,
+          ephemeral: true
         });
       }
 
-      const db = loadDB();
-      const targetProfile = getUser(db, targetUser.id);
-      for (const card of addedCards) {
-        targetProfile.cards.push({ ...card });
-      }
       saveDB(db);
 
-      const addedLines = addedCards
-        .map(c => `• **${c.idol}** (${c.group}) [${c.rarity}] - \`${c.id}\``)
-        .join('\n');
       const warningLine = invalidIds.length > 0
-      ? `\n\n⚠️ **Not found (skipped) :** ${invalidIds.map(id => `\`${id}\``).join(', ')}`
-      : '';
+        ? `\n\n⚠️ **Not found (skipped):** ${invalidIds.map(id => `\`${id}\``).join(', ')}`
+        : '';
 
       return interaction.reply({
-        content: `✅ Added **${addedCards.length}** cards${addedCards.length === 1 ? '' : 's'} to **${targetUser.username}**'s inventory:\n${addedLines}${warningLine}`
+        content: `✅ Added **${totalAdded}** card${totalAdded === 1 ? '' : 's'} to **${targetUser.username}**'s inventory:\n${addedSummary.join('\n')}${warningLine}`
       });
     }
 
     // /REMOVE-CARD (Staff Only)
     if (interaction.commandName === 'remove-card') {
-      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
         return interaction.reply({ content: '🚫 Only server staff can use this command.', ephemeral: true });
       }
 
       const targetUser = interaction.options.getUser('user');
-      const code = interaction.options.getString('code').trim().toLowerCase();
+      const rawCodes = interaction.options.getString('code');
+      const amount = interaction.options.getInteger('amount') ?? 1;
+      const requestedCodes = rawCodes
+        .split(/[\s,]+/)
+        .map(c => c.trim().toLowerCase())
+        .filter(Boolean);
 
-      const db = loadDB();
-      const targetProfile = getUser(db, targetUser.id);
-      const index = targetProfile.cards.findIndex(c => c && c.id.toLowerCase() === code);
-
-      if (index === -1) {
+      if (requestedCodes.length === 0) {
         return interaction.reply({
-          content: `❌ **${targetUser.username}** does not have a card with code \`${code}\` in their inventory.`,
+          content: '❌ Please provide at least one valid card code.',
           ephemeral: true
         });
       }
 
-      const [removedCard] = targetProfile.cards.splice(index, 1);
+      const db = loadDB();
+      const targetProfile = getUser(db, targetUser.id);
+      const removedSummary = [];
+      const missingCodes = [];
+      let totalRemoved = 0;
+
+      for (const code of requestedCodes) {
+        let removedCount = 0;
+        let sampleCard = null;
+
+        for (let i = 0; i < amount; i++) {
+          const idx = targetProfile.cards.findIndex(c => c && c.id.toLowerCase() === code);
+          if (idx === -1) break;
+          const [removed] = targetProfile.cards.splice(idx, 1);
+          sampleCard = sampleCard || removed;
+          removedCount++;
+        }
+
+        if (removedCount > 0) {
+          totalRemoved += removedCount;
+          const shortNote = removedCount < amount ? ` *(only had ${removedCount})*` : '';
+          removedSummary.push(
+            `• **${sampleCard.idol}** (${sampleCard.group}) [${sampleCard.rarity}] — \`${sampleCard.id}\` ×**${removedCount}**${shortNote}`
+          );
+        } else {
+          missingCodes.push(code);
+        }
+      }
+
+      if (totalRemoved === 0) {
+        return interaction.reply({
+          content: `❌ **${targetUser.username}** does not have any of those card codes in their inventory (${missingCodes.map(c => `\`${c}\``).join(', ')}).`,
+          ephemeral: true
+        });
+      }
+
       saveDB(db);
 
+      const warningLine = missingCodes.length > 0
+        ? `\n\n⚠️ **Not in inventory (skipped):** ${missingCodes.map(c => `\`${c}\``).join(', ')}`
+        : '';
+
       return interaction.reply({
-        content: `🗑️ Removed **${removedCard.idol} (${removedCard.group}) [${removedCard.rarity}]** (\`${removedCard.id}\`) from **${targetUser.username}**'s inventory.`
+        content: `🗑️ Removed **${totalRemoved}** card${totalRemoved === 1 ? '' : 's'} from **${targetUser.username}**'s inventory:\n${removedSummary.join('\n')}${warningLine}`
       });
     }
+    // UPLOAD CARD (Staff only)
     if (interaction.commandName === 'upload-card') {
       await interaction.deferReply({ ephemeral: true });
 
