@@ -909,7 +909,7 @@ const commands = [
       opt.setName('card_id').setDescription('Card IDs separated by commas or spaces(e.g., SKZBCRE.01, SKZHJPL.01)')
       .setRequired(true)
     )
-    .addIntergerOption(opt =>
+    .addIntegerOption(opt =>
       opt
         .setName('amount')
         .setDescription('Number of copies to add per card code (default: 1)')
