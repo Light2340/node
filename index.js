@@ -969,7 +969,8 @@ const commands = [
           { name: 'DEMO (Rare)', value: 'DEMO' },
           { name: 'PLATINUM (Ultra Rare)', value: 'PLATINUM' },
           { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
-          { name: 'Bonus Track', value: 'BONUS_TRACK'}
+          { name: 'Bonus Track', value: 'BONUS_TRACK'},
+          { name: 'VIP Press', value: 'VIP_PRESS'}
         )
     )
     .addStringOption(opt =>
@@ -1023,7 +1024,8 @@ const commands = [
         {name: 'DEMO', value: 'DEMO'},
         {name: 'PLATINUM', value: 'PLATINUM'},
         {name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
-        {name: 'Bonus Track', value: 'BONUS_TRACK'}
+        {name: 'Bonus Track', value: 'BONUS_TRACK'},
+        {name: 'VIP Press', value: 'VIP_PRESS'}
       )
     ),
     new SlashCommandBuilder()
@@ -2483,7 +2485,7 @@ if (interaction.commandName === 'cooldowns') {
         return interaction.editReply(`❌ A card with ID \`${id}\` already exists! Choose a unique Card ID.`);
       }
 
-      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10, BIRTHDAY_LIVESTREAM: 10, BONUS_TRACK: 10,};
+      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10, BIRTHDAY_LIVESTREAM: 10, BONUS_TRACK: 10, VIP_PRESS: 1};
 
       // Download the attached PNG from Discord immediately while the link is fresh
       const imgRes = await fetch(attachment.url);
