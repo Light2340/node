@@ -668,7 +668,11 @@ const commands = [
       sub
         .setName('owned')
         .setDescription('View a card from your own /inventory')
-        .addIntegerOption(opt => opt.setName('slot').setDescription('Slot number from your /inventory').setRequired(true))
+        .addStringOption(opt => 
+          opt
+          .setName('code')
+          .setDescription('Card ID you own and want to view')
+          .setRequired(true))
     )
      .addSubcommand(sub =>
       sub
@@ -1923,12 +1927,22 @@ client.on('interactionCreate', async interaction => {
       let statusLabel = '';
 
       if (sub === 'owned') {
-        const slot = interaction.options.getInteger('slot');
-        cardToView = user.cards[slot - 1];
-        if (!cardToView) {
-          return interaction.editReply(`❌ You don't have a card at slot **#${slot}** in your \`/inventory\`.`);
+        const requestedCode = interaction.options.getString('code');
+        const matchingCopies = user.cards.filter(
+          c => c && c.id.toLowerCase() === requestCode.toLowerCase()
+        );
+
+        if (matchingCopies.length === 0) {
+          return interaction.editReply(
+            `❌ You don't own a card with code \`${requestedCode}\` in you inventory`
+          );
         }
-        statusLabel = `Owned • Binder Slot #${slot}`;
+
+        cardToView = matchingCopies[0];
+        statusLabel =
+          matchingCopies > 1
+            ? `Owned • ${matchingCopies.length} Copies in Binder`
+            : 'Owned • In Binder';
 } else if (sub === 'missing') {
           const ownedIds = new Set(user.cards.filter(Boolean).map(c => c.id));
           let missingCards = cards.filter(c => c && !ownedIds.has(c.id));
