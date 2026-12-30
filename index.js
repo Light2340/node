@@ -330,8 +330,7 @@ async function buildMissingViewPage(ownerId, missingCards, index) {
   const safeIndex = Math.max(0, Math.min(index, total - 1));
   const card = missingCards[safeIndex];
 
-  const imgSource = await loadCardImageSource(card.image);
-  const fullBuffer = await sharp(imgSource)
+  const fullBuffer = await sharp(card.image)
     .resize(806, 1095, { fit: 'fill' })
     .webp({ quality: 90 })
     .toBuffer();
@@ -620,8 +619,7 @@ const commands = [
         { name: 'DEMO', value: 'DEMO' },
         { name: 'PLATINUM', value: 'PLATINUM' },
         { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
-        { name: 'Bonus Track', value: 'BONUS_TRACK' },
-          { name: 'VIP Press', value: 'VIP_PRESS' }
+        { name: 'Bonus Track', value: 'BONUS_TRACK'}
       )
     )
     .addStringOption(opt => opt.setName('event').setDescription('Filter by event name (or type "any")')),
@@ -685,8 +683,7 @@ const commands = [
             { name: 'REC', value: 'REC' },
             { name: 'PLATINUM', value: 'PLATINUM' },
             { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
-            { name: 'Bonus Track', value: 'BONUS_TRACK' },
-          { name: 'VIP Press', value: 'VIP_PRESS' }
+            { name: 'Bonus Track', value: 'BONUS_TRACK'}
           )
         )
         .addStringOption(opt => opt.setName('card_id').setDescription('Jump directly to a specific missing Card ID'))
@@ -776,8 +773,7 @@ const commands = [
         { name: 'DEMO', value: 'DEMO' },
         { name: 'PLATINUM', value: 'PLATINUM' },
         { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
-        { name: 'Bonus Track', value: 'BONUS_TRACK' },
-          { name: 'VIP Press', value: 'VIP_PRESS' }
+        { name: 'Bonus Track', value: 'BONUS_TRACK'}
       )
     )
     .addStringOption(opt => opt.setName('event').setDescription('Filter by event name (or type "any")')),
@@ -904,18 +900,19 @@ const commands = [
     ),
   new SlashCommandBuilder()
     .setName('add-card')
-    .setDescription("[Staff] Add a specific card directly to a player's inventory.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .setDescription("[Staff] Add one or more specific cards directly to a player's inventory.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
     .addUserOption(opt =>
-      opt.setName('user').setDescription('Player receiving the card').setRequired(true)
+      opt.setName('user').setDescription('Player receiving the cards').setRequired(true)
     )
     .addStringOption(opt =>
-      opt.setName('card_id').setDescription('Card ID from cards.js (e.g., bangchan-01)').setRequired(true)
+      opt.setName('card_id').setDescription('Card IDs separated by commas or spaces(e.g., SKZBCRE.01, SKZHJPL.01)')
+      .setRequired(true)
     ),
   new SlashCommandBuilder()
     .setName('remove-card')
-    .setDescription("[Staff] Remove a card from a player's inventory by slot number.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .setDescription("[Staff] Remove a card from a player's inventory by code.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
     .addUserOption(opt =>
       opt.setName('user')
       .setDescription('Player whose card you want to remove')
@@ -928,8 +925,8 @@ const commands = [
     ),
      new SlashCommandBuilder()
     .setName('upload-card')
-    .setDescription('Upload a new card directly to the bot (Staff only)')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+    .setDescription('Upload a new card directly to the bot (Admin only)')
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addAttachmentOption(opt =>
       opt.setName('image').setDescription('Upload the card PNG/WebP image').setRequired(true)
     )
@@ -956,8 +953,7 @@ const commands = [
           { name: 'DEMO (Rare)', value: 'DEMO' },
           { name: 'PLATINUM (Ultra Rare)', value: 'PLATINUM' },
           { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
-          { name: 'Bonus Track', value: 'BONUS_TRACK' },
-          { name: 'VIP Press', value: 'VIP_PRESS' }
+          { name: 'Bonus Track', value: 'BONUS_TRACK'}
         )
     )
     .addStringOption(opt =>
@@ -982,7 +978,7 @@ const commands = [
   new SlashCommandBuilder()
     .setName('fix-card')
     .setDescription('Fix the Image, Idol Name, Group Name')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
     .addStringOption(opt =>
       opt.setName('id').setDescription('Exact Card ID to fix (e.g., XLHUDR.01)').setRequired(true)
     )
@@ -1011,13 +1007,13 @@ const commands = [
         {name: 'DEMO', value: 'DEMO'},
         {name: 'PLATINUM', value: 'PLATINUM'},
         {name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
-        { name: 'Bonus Track', value: 'BONUS_TRACK' },
-      { name: 'VIP Press', value: 'VIP_PRESS' }
+        {name: 'Bonus Track', value: 'BONUS_TRACK'}
       )
     ),
     new SlashCommandBuilder()
       .setName('studio-delivery')
       .setDescription('Deliver a custom to an Early Supporter, Booster, or Staff')
+      .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
       .addUserOption(opt =>
         opt.setName('user')
           .setDescription('Player receiving the Custom Card.')
@@ -2324,28 +2320,58 @@ if (interaction.commandName === 'cooldowns') {
     }
     // /ADD-CARD (Staff Only)
     if (interaction.commandName === 'add-card') {
-      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+      if (!interaction.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
         return interaction.reply({ content: '🚫 Only server staff can use this command.', ephemeral: true });
       }
 
       const targetUser = interaction.options.getUser('user');
-      const cardId = interaction.options.getString('card_id');
-      const card = cards.find(c => c.id === cardId);
+      const rawInput = interaction.options.getString('card_id');
+      const requestedIds = rawInput
+        .split(/[\s,]+/)
+        .map(id => id.trim())
+        .filter(Boolean);
 
-      if (!card) {
+      if (requestedIds.length === 0) {
         return interaction.reply({
-          content: `❌ No card found with ID \`${cardId}\`. Double-check your \`cards.js\` file.`,
+          content: `❌ Please provide at least one valid Card ID`,
           ephemeral: true
+        });
+      }
+
+      const addedCards = []
+      const invalidIds = []
+
+      for (const reqId of requestedIds) {
+        const found = cards.find(c => c.id.toLowerCase() === reqId.toLowerCase());
+        if (found) {
+          addedCards.push(found);
+        } else {
+          invalidIds.push(reqId)
+        }
+      }
+
+      if (addedCards.length === 0) {
+        return interaction.reply({
+          content: `❌ None of those Card IDs were found: ${invalidIds.map(id => `\`${id}\``).join(', ')}`,
         });
       }
 
       const db = loadDB();
       const targetProfile = getUser(db, targetUser.id);
-      targetProfile.cards.push(card);
+      for (const card of addedCards) {
+        targetProfile.cards.push({ ...card });
+      }
       saveDB(db);
 
+      const addedLines = addedCards
+        .map(c => `• **${c.idol}** (${c.group}) [${c.rarity}] - \`${c.id}\``)
+        .join('\n');
+      const warningLine = invalidIds.length > 0
+      ? `\n\n⚠️ **Not found (skipped) :** ${invalidIds.map(id => `\`${id}\``).join(', ')}`
+      : '';
+
       return interaction.reply({
-        content: `✅ Added **${card.idol} (${card.group}) [${card.rarity}]** to **${targetUser.username}**'s inventory!`
+        content: `✅ Added **${addedCards.length}** cards${addedCards.length === 1 ? '' : 's'} to **${targetUser.username}**'s inventory:\n${addedLines}${warningLine}`
       });
     }
 
@@ -2397,7 +2423,7 @@ if (interaction.commandName === 'cooldowns') {
         return interaction.editReply(`❌ A card with ID \`${id}\` already exists! Choose a unique Card ID.`);
       }
 
-      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10, BIRTHDAY_LIVESTREAM: 10, BONUS_TRACK: 10, VIP_PRESS: 1 };
+      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10, BIRTHDAY_LIVESTREAM: 10, BONUS_TRACK: 10,};
 
       // Download the attached PNG from Discord immediately while the link is fresh
       const imgRes = await fetch(attachment.url);
@@ -3009,7 +3035,7 @@ if (interaction.commandName === 'cooldowns') {
       }
 
       const changes = [];
-      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10, BIRTHDAY_LIVESTREAM: 10, BONUS_TRACK: 10, VIP_PRESS: 1 };
+      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10 };
 
       // 1. Update Card ID
       if (newId) {
@@ -3057,32 +3083,14 @@ if (interaction.commandName === 'cooldowns') {
         changes.push(`**Rarity:** ${newRarity} *(Weight: ${customCards[cardIndex].weight})*`);
       }
 
-      // 4. Save updated card individually and refresh live card pool
-      const updatedCard = customCards[cardIndex];
+      // 4. Save updated and refresh live card pool
       cards = [...staticCards, ...customCards];
 
       await BotData.findOneAndUpdate(
-        { key: `card_${updatedCard.id}` },
-        { data: updatedCard },
+        { key: 'custom_cards' },
+        { data: customCards },
         { upsert: true }
       );
-
-      if (previousExactId !== updatedCard.id) {
-        await BotData.deleteOne({ key: `card_${previousExactId}` }).catch(() => {});
-      }
-
-      // Also update legacy custom_cards if this card lived there (ignoring 16MB limit errors)
-      const legacyDoc = await BotData.findOne({ key: 'custom_cards' });
-      if (legacyDoc && Array.isArray(legacyDoc.data)) {
-        const legacyIdx = legacyDoc.data.findIndex(c => c && c.id && c.id.toLowerCase() === previousExactId.toLowerCase());
-        if (legacyIdx !== -1) {
-          legacyDoc.data[legacyIdx] = updatedCard;
-          await BotData.findOneAndUpdate(
-            { key: 'custom_cards' },
-            { data: legacyDoc.data }
-          ).catch(err => console.warn('⚠️ Skipped updating legacy custom_cards:', err.message));
-        }
-      }
 
       // 5. Sync all changes
       const db = loadDB();
