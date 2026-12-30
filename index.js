@@ -1929,7 +1929,7 @@ client.on('interactionCreate', async interaction => {
       if (sub === 'owned') {
         const requestedCode = interaction.options.getString('code');
         const matchingCopies = user.cards.filter(
-          c => c && c.id.toLowerCase() === requestCode.toLowerCase()
+          c => c && c.id.toLowerCase() === requestedCode.toLowerCase()
         );
 
         if (matchingCopies.length === 0) {
