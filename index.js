@@ -2968,7 +2968,12 @@ if (interaction.commandName === 'cooldowns') {
         partnership: '1580272250873970688',
         sneakPeek: '1579049078296154262',
 
-        // Embed 6: Early Supporter (Limited Time)
+        // Embed 6: Games and Giveaways
+        games: '1583315347014946906',
+        giveaways: '1583315003111641249',
+        showcase: '1583314846198407199',
+
+        // Embed 7: Early Supporter (Limited Time)
         earlySupporter: '1578253474867580959'
       };
 
@@ -3042,11 +3047,23 @@ if (interaction.commandName === 'cooldowns') {
       const pingRow2 = new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId(`role_${ROLES.newRegs}`).setLabel('New Regs').setEmoji('🆕').setStyle(ButtonStyle.Primary),
         new ButtonBuilder().setCustomId(`role_${ROLES.newEvent}`).setLabel('New Event').setEmoji('🎉').setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId(`role_${ROLES.sneakPeek}`).setLabel('Sneak Peek').setEmoji('👀').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.sneakPeek}`).setLabel('Sneak Peek').setEmoji('<:wolfchanpeek:1588269223711473784>').setStyle(ButtonStyle.Primary),
         new ButtonBuilder().setCustomId(`role_${ROLES.partnership}`).setLabel('Partnerships').setEmoji('🤝').setStyle(ButtonStyle.Primary)
       );
 
-      // --- EMBED 6: Early Supporter (Limited Time) ---
+      // --- EMBED 6: Games and Giveaways
+      const gamesEmbed = new EmbedBuilder()
+        .setTitle('🎮 Games/Giveaway Ping')
+        .setDescription('Choose which events you wanted to be pinged for!')
+        .setColor(0x111184);
+
+      const gamesRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(`role_${ROLES.games}`).setLabel('Games').setEmoji('<:game:1588279572003164293>').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.giveaways}`).setLabel('Giveaways').setEmoji('Giveaway:1588279495239147563>').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`role_${ROLES.showcase}`).setLabel('Showcase').setEmoji('<:showcase:1588279526759342254>').setStyle(ButtonStyle.Primary)
+      )
+
+      // --- EMBED 7: Early Supporter (Limited Time) ---
       const earlyEmbed = new EmbedBuilder()
         .setTitle('🌟 Limited-Time Early Supporter Role')
         .setDescription(
@@ -3069,9 +3086,10 @@ if (interaction.commandName === 'cooldowns') {
       await interaction.channel.send({ embeds: [pronounEmbed], components: [pronounRow1, pronounRow2] });
       await interaction.channel.send({ embeds: [tradeEmbed], components: [tradeRow] });
       await interaction.channel.send({ embeds: [pingEmbed], components: [pingRow1, pingRow2] });
+      await interaction.channel.send({ embeds: [gamesEmbed], components: [gamesRow] });
       await interaction.channel.send({ embeds: [earlyEmbed], components: [earlyRow] });
 
-      return interaction.editReply('✅ Posted all 6 role embeds!');
+      return interaction.editReply('✅ Posted all 7 role embeds!');
     }
    if (interaction.commandName === 'fix-card') {
       await interaction.deferReply({ ephemeral: true });
