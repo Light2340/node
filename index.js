@@ -376,18 +376,19 @@ let activeEvent = {
 
 // Shop Prices in Tracks (adjust numbers anytime!)
 const SHOP_PRICES = {
-  rarity_1: 200,      // Random REC card
-  rarity_2: 350,      // Random DRAFT card
-  rarity_3: 750,      // Random DEMO card
-  rarity_4: 1500,     // Random PLATINUM card
-  event_card: 5000,   // Random card from active event
+  REC: 200,      // Random REC card
+  DRAFT: 350,      // Random DRAFT card
+  DEMO: 750,      // Random DEMO card
+  PLATINUM: 1500,     // Random PLATINUM card
+  bday_card: 5000,
+  event_card: 7500,   // Random card from active event
   boost_group: 500,   // 3x drop rate for a chosen group (lasts 5 drops)
   boost_idol: 600,    // 4x drop rate for a chosen idol (lasts 5 drops)
   boost_event: 1000,  // 2x drop rate for an active event (lasts 5 drops)
   box_random5: 600,   // Box: 5 random cards
   box_group5: 900,    // Box: 5 cards from a chosen group
   box_idol5: 1100,    // Box: 5 cards of a chosen idol
-  box_bday3: 800,     // Box: 3 birthday cards
+  box_bday3: 1000,     // Box: 3 birthday cards
   box_event2: 1200    // Box: 2 active event cards
 };
 const BOX_NAMES = {
@@ -523,6 +524,7 @@ const CURRENCY_NAME = 'Tracks';
 const COOLDOWNS = {
   drop: 10 * 60 * 1000,  // 10 Minutes
   claim: 1 * 60 * 1000,  // 1 Minute
+  minigame: 15 * 60 * 1000, // 15 Minutes
   produce: 30 * 60 * 1000,  // 30 Minutes
   daily: 24 * 60 * 60 * 1000,  // 24 hours
   weekly: 7 * 24 * 60 * 60 * 1000,  // 7 days
@@ -559,19 +561,35 @@ function getRandomCard(user = null, pool = cards) {
 
   const db = loadDB();
   const activeEvent = db.activeEvent || { active: false, name: 'None' };
+  const activeBirthday = db.activeBirthday || {active: false, month: 'None'};
 
   // Filter out event cards unless that event is active
   const eligibleCards = pool.filter(card => {
     if (card.droppable === false) return false;
-    const isEventCard =
-      (card.rarity || '').toUpperCase() === 'BONUS_TRACK' || Boolean(card.event);
+    const rarityUpper = (card.rarity || '').toUpperCase();
 
-    if (!isEventCard) return true;
-    if (!activeEvent.active) return false;
+    const isEventCard = rarityUpper === 'BONUS_TRACK' || Boolean(card.event);
+    if (isEventCard) {
+      if (!activeEvent.active) return false;
+      const cardEventName = (card.Event || card.era || '').trim().toLowerCase();
+      return cardEventName === activeEvent.name.trim().toLowerCase();
+    }
 
-    const cardEventName = (card.event || card.era || '').trim().toLowerCase();
-    return cardEventName === activeEvent.name.trim().toLowerCase();
-  });
+    const isBirthdayCard =
+    rarityUpper === 'BIRTHDAY_LIVESTREAM' ||
+    rarityUpper === 'EXECTUTIVE_SPECIAL' ||
+    Boolean(card.birthday);
+  if (isBirthdayCard) {
+    if (!activeBirthday.active) return false;
+    const targetMonth = (activeBirthday.month || '').trim().toLowerCase();
+    if (!targetMonth || targetMonth === 'all' || targetMonth === 'any') return true;
+    const cardTag = `${card.event || ''} ${card.era || ''}`.trim().toLowerCase();
+    return cardTag.includes(targetMonth);
+  }
+
+  return true;
+});
+    
 
   const poolToUse = eligibleCards.length > 0 ? eligibleCards : pool;
 
@@ -638,11 +656,9 @@ const commands = [
         .setDescription('What do you want to buy?')
         .setRequired(true)
         .addChoices(
-          { name: `Random REC Card (${SHOP_PRICES.rarity_1} Tracks)`, value: 'rarity_1' },
-          { name: `Random DRAFT Card (${SHOP_PRICES.rarity_2} Tracks)`, value: 'rarity_2' },
-          { name: `Random DEMO Card (${SHOP_PRICES.rarity_3} Tracks)`, value: 'rarity_3' },
-          { name: `Random PLATINUM Card (${SHOP_PRICES.rarity_4} Tracks)`, value: 'rarity_4' },
-          { name: `Active Event Card (${SHOP_PRICES.event_card} Tracks)`, value: 'event_card' },
+          { name: 'Specific Card (REC-PLATINUM Enter Card code in traget)', value: 'specific_card' },
+          { name: `Random Birthday Livestream Card (${SHOP_PRICES.bday_card} Tracks)`, value: 'bday_card'},
+          { name: `Random Active Event Card (${SHOP_PRICES.event_card} Tracks)`, value: 'event_card' },
           { name: `8 is Fate (${SHOP_PRICES.boost_group} Tracks)`, value: 'boost_group' },
           { name: `CB97's Choice (${SHOP_PRICES.boost_idol} Tracks)`, value: 'boost_idol' },
           { name: `Wolf-Chan's Magic Touch (${SHOP_PRICES.boost_event} Tracks)`, value: 'boost_event'},
@@ -656,7 +672,7 @@ const commands = [
     .addStringOption(opt =>
       opt
         .setName('target')
-        .setDescription('Group or Idol name (required for Group/Idol boosts and Group/Idol boxes)')
+        .setDescription('Specific Card Code/Group or Idol name (required for Group/Idol boosts and Group/Idol boxes)')
         .setRequired(false)
     ),
 
@@ -687,6 +703,8 @@ const commands = [
             { name: 'REC', value: 'REC' },
             { name: 'PLATINUM', value: 'PLATINUM' },
             { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
+            { name: 'Executive Special', value: 'EXECUTIVE_SPECIAL'},
+            { name: 'Executive Special', value: 'EXECUTIVE_SPECIAL'},
             { name: 'Bonus Track', value: 'BONUS_TRACK'}
           )
         )
@@ -777,6 +795,7 @@ const commands = [
         { name: 'DEMO', value: 'DEMO' },
         { name: 'PLATINUM', value: 'PLATINUM' },
         { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
+        { name: 'Executive Special', value: 'EXECUTIVE_SPECIAL'},
         { name: 'Bonus Track', value: 'BONUS_TRACK'}
       )
     )
@@ -855,7 +874,23 @@ const commands = [
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addBooleanOption(opt => opt.setName('active').setDescription('True to turn event ON, False to turn OFF').setRequired(true))
     .addStringOption(opt => opt.setName('name').setDescription('Event name matching cards.js (e.g., Halloween 2026)')),
-   new SlashCommandBuilder()
+  new SlashCommandBuilder()
+    .setName('set-birthday')
+    .setDescription('Turn on/off Birthday Livestream and Executive Special drops for the month')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+    .addBooleanOption(opt =>
+      opt
+      .setName('active')
+      .setDescription('True to turn on Birthday Drops, Flas to turn Off')
+      .setRequired(true)
+    )  
+    .addStringOption(opt =>
+      opt
+      .setName('month')
+      .setDescription('Month/Era filter matching cards (e.g., January 2027 or "all" for all BD cards')
+      .setRequired(false)
+    ),
+  new SlashCommandBuilder()
     .setName('give-tracks')
     .setDescription(`[Staff] Give ${CURRENCY_NAME} to a player.`)
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator) // Hides from normal members
@@ -865,14 +900,14 @@ const commands = [
     .addIntegerOption(opt =>
       opt.setName('amount').setDescription('Amount of Tracks to give').setRequired(true)
     ),
-   new SlashCommandBuilder()
+  new SlashCommandBuilder()
     .setName('spawn-card')
     .setDescription('Drop 5 claimable cards into the channel (Staff only)')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption(opt =>
       opt.setName('ids').setDescription('Optional: 1 Card ID (spawns 5x) or up to 5 comma-separated Card IDs').setRequired(false)
     ),
-    new SlashCommandBuilder()
+  new SlashCommandBuilder()
     .setName('showcase')
     .setDescription('Start a flash giveaway for a card where players click to join (Staff only)')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
@@ -882,7 +917,7 @@ const commands = [
     .addIntegerOption(opt =>
       opt.setName('seconds').setDescription('How many seconds the giveaway stays open (15–300, default 60)').setMinValue(15).setMaxValue(300).setRequired(false)
     ),
-    new SlashCommandBuilder()
+  new SlashCommandBuilder()
     .setName('reset-cooldowns')
     .setDescription('[Staff] Reset cooldown timers for a player.')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
@@ -973,6 +1008,7 @@ const commands = [
           { name: 'DEMO (Rare)', value: 'DEMO' },
           { name: 'PLATINUM (Ultra Rare)', value: 'PLATINUM' },
           { name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
+          { name: 'Executive Special', value: 'EXECUTIVE_SPECIAL'},
           { name: 'Bonus Track', value: 'BONUS_TRACK'},
           { name: 'VIP Press', value: 'VIP_PRESS'}
         )
@@ -1028,6 +1064,7 @@ const commands = [
         {name: 'DEMO', value: 'DEMO'},
         {name: 'PLATINUM', value: 'PLATINUM'},
         {name: 'Birthday Livestream', value: 'BIRTHDAY_LIVESTREAM'},
+        { name: 'Executive Special', value: 'EXECUTIVE_SPECIAL'},
         {name: 'Bonus Track', value: 'BONUS_TRACK'},
         {name: 'VIP Press', value: 'VIP_PRESS'}
       )
@@ -1296,12 +1333,10 @@ client.on('interactionCreate', async interaction => {
       const db = loadDB();
       const user = getUser(db, interaction.user.id);
       const now = Date.now();
-      const cooldownMs = 60 * 1000; // 1 minute cooldown
-
-      if (user.lastMinigame && now - user.lastMinigame < cooldownMs) {
-        const secsLeft = Math.ceil((cooldownMs - (now - user.lastMinigame)) / 1000);
+      const timeLeft = COOLDOWNS.minigame - (now - (user.cooldowns.minigame || 0));
+      if (timeLeft >0) {
         return interaction.reply({
-          content: `⏳ Take a quick breather! You can play \`/minigame\` again in **${secsLeft}s**.`,
+          content: `⏳ Take a breater! You can play again ${formatDiscordCountdown(timeLeft)}.`,
           ephemeral: true
         });
       }
@@ -1354,7 +1389,7 @@ client.on('interactionCreate', async interaction => {
       ];
 
       const chosenScenario = scenarios[Math.floor(Math.random() * scenarios.length)];
-      // Shuffle the 3 options so the highest payout isn't always in the same button slot
+      // Shuffle the 3 options
       const shuffledOptions = [...chosenScenario.options].sort(() => Math.random() - 0.5);
       const gameId = `${interaction.id}`;
 
@@ -1425,7 +1460,7 @@ client.on('interactionCreate', async interaction => {
           .setTitle('⏰ Time’s Up!')
           .setDescription(
             `${chosenScenario.prompt}\n\n` +
-            `You didn’t pick an option in time—no Tracks were awarded.`
+            `You didn’t pick an option in time—no ${CURRENCY_NAME} were awarded.`
           )
           .setColor(0xe74c3c);
 
@@ -1770,17 +1805,22 @@ client.on('interactionCreate', async interaction => {
       const eventStatus = activeEvent.active
         ? `🟢 **ACTIVE EVENT:** ${activeEvent.name}`
         : `🔴 **No Active Event** *(Event items locked until an event starts)*`;
+      const bdayStatus = activeBirthday.active
+        ? `🎂 **ACTIVE BIRTHDAY DROPS:** ${activeBirthday.month}`
+        : `⚪️ **No Active Birthday Drops** (Birthday Livestream card locked)*`;
 
       const embed = new EmbedBuilder()
         .setTitle(`🛒 ${CURRENCY_NAME} Shop`)
         .setDescription(
-          `${eventStatus}\nUse \`/buy\` to purchase items!\n\n` +
-          `**🎴 Single Rarity Cards**\n` +
-          `• **REC Card:** ${SHOP_PRICES.rarity_1} ${CURRENCY_NAME}\n` +
-          `• **DRAFT Card:** ${SHOP_PRICES.rarity_2} ${CURRENCY_NAME}\n` +
-          `• **DEMO Card:** ${SHOP_PRICES.rarity_3} ${CURRENCY_NAME}\n` +
-          `• **PLATINUM Card:** ${SHOP_PRICES.rarity_4} ${CURRENCY_NAME}\n` +
-          `• **Event Card:** ${SHOP_PRICES.event_card} ${CURRENCY_NAME} *(Active event only)*\n\n` +
+          `${eventStatus}\n${bdayStatus}Use \`/buy\` to purchase items!\n\n` +
+          `**🎴 Specific Cards (Use \`/buy item:Specific Card target:<Card Code>\`)**\n` +
+          `• **REC Card:** ${SHOP_PRICES.REC} ${CURRENCY_NAME}\n` +
+          `• **DRAFT Card:** ${SHOP_PRICES.DRAFT} ${CURRENCY_NAME}\n` +
+          `• **DEMO Card:** ${SHOP_PRICES.DEMO} ${CURRENCY_NAME}\n` +
+          `• **PLATINUM Card:** ${SHOP_PRICES.PLATINUM.toLocaleString()} ${CURRENCY_NAME}\n\n` +
+          `**🎲 Random Limited Cards**\n` +
+          `• **Random Birthday Livestream Cards:** ${SHOP_PRICES.bday_card.toLocaleString()} ${CURRENCY_NAME} *(Active BD month only)*\n` +
+          `• **Random Event Cards:** ${SHOP_PRICES.event_card.toLocaleString()} ${CURRENCY_NAME} *(Active event only)*\n\n` +
           `**⚡ Drop Rate Power-Ups (Lasts 5 Drops)**\n` +
           `• **${BOOST_NAMES.boost_group} (3x Rate):** ${SHOP_PRICES.boost_group} ${CURRENCY_NAME}\n` +
           `• **${BOOST_NAMES.boost_idol} (4x Rate):** ${SHOP_PRICES.boost_idol} ${CURRENCY_NAME}\n` +
@@ -1802,138 +1842,198 @@ client.on('interactionCreate', async interaction => {
       const db = loadDB();
       const user = getUser(db, interaction.user.id);
       const activeEvent = db.activeEvent || {active: false, name: 'None'};
+      const activeBirthday = db.activeBirthday || {active: false, month: 'None' };
       const item = interaction.options.getString('item');
       const target = interaction.options.getString('target')?.trim();
-      const price = SHOP_PRICES[item];
+     
+      let rewardSummary = '';
 
-      // 1. Check active event requirement for event items
-      if (['event_card', 'box_event2', 'boost_event', 'rarity_6'].includes(item) && !activeEvent.active) {
-        return interaction.reply({ content: '🚫 Event cards and Event boxes can only be bought while an event is active!', ephemeral: true });
-      }
-
-      // 2. Check target name requirement for Group/Idol items
-      if (['boost_group', 'boost_idol', 'box_group5', 'box_idol5'].includes(item) && !target) {
-        return interaction.reply({ content: '⚠️ Please enter a **group** or **idol** name in the `target` option!', ephemeral: true });
-      }
-
-      // 3. Check Tracks balance
-      if (user.balance < price) {
+      if (item === 'specific_card') {
+        if (!target) {
+          return interaction.reply({
+            content: '⚠️ Please enter the **Card Code** in the `target` option (e.g., `/buy item:Specific Card target: SKZBCRE.01`)!',
+            ephemeral: true
+          });
+        }
+      
+      const chosenCard = cards.find(c => c.id.toLowerCase() === target.toLowerCase());
+      if (!chosenCard) {
         return interaction.reply({
-          content: `❌ You need **${price} ${CURRENCY_NAME}**, but you only have **${user.balance} ${CURRENCY_NAME}**.`,
+          content: `❌ Couldn't find any card with \`${target}\`. Check Card sheet, \`/missing\` or \`/collection\` for exact card codes!`,
           ephemeral: true
         });
       }
-
-      // Helper to pull N random cards from a filtered pool
-      const pullMultiple = (pool, count) => {
-        const won = [];
-        for (let i = 0; i < count; i++) {
-          const picked = getRandomCard(null, pool);
-          if (picked) won.push(picked);
+      const rarityUpper = (chosenCard.rarity || '').toUpperCase();
+      const allowedSpecficRarities = ['REC', 'DRAFT', 'DEMO', 'PLATINUM'];
+      if (
+        !allowedSpecficRarities.includes(rarityUpper) ||
+        chosenCard.droppable === false ||
+        Boolean(chosenCard.event) ||
+        Boolean(chosenCard)
+      ) {
+        return interaction.reply({
+          content: `❌ **${chosenCard.idol} (${chosenCard.group}) [${chosenCard.rarity}]** costs **${cardPrice.toLocaleString()} ${CURRENCY_NAME}**, but you only have **${user.balance.toLocaleString()} ${CURRENCY_NAME}**.`,
+          ephemeral: true
+        });
+      }
+      user.balance -= cardPrice;
+      user.cards.push(chosenCard);
+      rewardSummary = `🎴 Purchased **${chosenCard.idol} (${chosenCard.group}) - ${chosenCard.era} [${chosenCard.rarity}]** (\`${chosenCard.id}\`) for **${cardPrice.toLocaleString()} ${CURRENCY_NAME}**!`;
+      }
+      // handle random bday card
+       else if (item === 'bday_card') {
+        const price = SHOP_PRICES.bday_card;
+        if (!activeBirthday.active) {
+          return interaction.reply({
+            content: '🎂 Birthday Livestream cards can only be bought while Birthday Drops are active!',
+            ephemeral: true
+          });
         }
-        return won;
-      };
+        if (user.balance < price) {
+          return interaction.reply({
+            content: `❌ You need **${price.toLocaleString()} ${CURRENCY_NAME}**, but you only have **${user.balance.toLocaleString()} ${CURRENCY_NAME}**.`,
+            ephemeral: true
+          });
+        }
 
-      let rewardSummary = '';
+        const targetMonth = (activeBirthday.month || '').trim().toLowerCase();
+        const pool = cards.filter(c => {
+          if (c.droppable === false) return false;
+          if ((c.rarity || '').toUpperCase() !== 'BIRTHDAY_LIVESTREAM') return false;
+          if (!targetMonth || targetMonth === 'all' || targetMonth === 'any') return true;
+          const cardTag = `${c.event || ''} ${c.era || ''}`.trim().toLowerCase();
+          return cardTag.includes(targetMonth);
+        });
 
-      // --- HANDLE RARITY CARDS ---
-      if (item.startsWith('rarity_')) {
-        const tierMap = { '1': 'REC', '2': 'DRAFT', '3': 'DEMO', '4': 'PLATINUM', '5': 'BIRTHDAY_LIVESTREAM', '6': 'BONUS_TRACK' };
-        const tier = tierMap[item.split('_')[1]];
-        const pool = tier === 'BONUS_TRACK'
-          ? cards.filter(c => 
-            (c.rarity || '').toUpperCase() === 'BONUS_TRACK' &&
-            (c.event || c.era || '').trim().toLowerCase() === activeEvent.name.trim().toLowerCase()
-          )
-        : cards.filter(c => c.rarity === tier);
-        if (pool.length === 0) return interaction.reply({ content: `No **${tier}** cards exist in the pool yet!`, ephemeral: true });
+        if (pool.length === 0) {
+          return interaction.reply({
+            content: `🎂 No Birthday Livestream cards found for **${activeBirthday.month}**!`,
+            ephemeral: true
+          });
+        }
 
         const wonCard = getRandomCard(null, pool);
         user.balance -= price;
         user.cards.push(wonCard);
-        rewardSummary = `You pulled **${wonCard.idol} (${wonCard.group}) — ${wonCard.era} [${wonCard.rarity}]**!`;
+        rewardSummary = `🎂 Birthday Pull: **${wonCard.idol} (${wonCard.group}) — ${wonCard.era} [${wonCard.rarity}]**!`;
       }
-
-      // --- HANDLE EVENT CARD ---
+      // handle random event card
       else if (item === 'event_card') {
+        const price = SHOP_PRICES.event_card;
+        if (!activeEvent.active) {
+          return interaction.reply({
+            content: '🚫 Event cards can only be bought while an event is active!',
+            ephemeral: true
+          });
+        }
+        if (user.balance < price) {
+          return interaction.reply({
+            content: `❌ You need **${price.toLocaleString()} ${CURRENCY_NAME}**, but you only have **${user.balance.toLocaleString()} ${CURRENCY_NAME}**.`,
+            ephemeral: true
+          });
+        }
+
         const pool = cards.filter(
           c =>
-            (c.rarity || '').toUpperCase === 'BONUS_TRACK' &&
+            c.droppable !== false &&
+            (c.rarity || '').toUpperCase() === 'BONUS_TRACK' &&
             (c.event || c.era || '').trim().toLowerCase() === activeEvent.name.trim().toLowerCase()
         );
-        if (pool.length === 0) return interaction.reply({ content: `No cards found for event **${activeEvent.name}**!`, ephemeral: true });
+        if (pool.length === 0) {
+          return interaction.reply({
+            content: `No cards found for event **${activeEvent.name}**!`,
+            ephemeral: true
+          });
+        }
 
         const wonCard = getRandomCard(null, pool);
         user.balance -= price;
         user.cards.push(wonCard);
         rewardSummary = `🎉 Event Pull: **${wonCard.idol} (${wonCard.group}) — ${wonCard.era} [${wonCard.rarity}]**!`;
       }
+      // --- HANDLE POWER-UPS & BOXES ---
+      else {
+        const price = SHOP_PRICES[item];
 
- // --- HANDLE POWER-UPS (Store in player's bag for /use-boost) ---
-      else if (item.startsWith('boost_')) {
-        if (item === 'boost_group' || item === 'boost_idol') {
-          const type = item === 'boost_group' ? 'group' : 'idol';
-          if (!target) {
-            return interaction.reply({ content: `⚠️ Please enter a **target** (${type} name) when buying this boost!`, ephemeral: true });
-          }
-          const exists = cards.some(c => c[type].toLowerCase() === target.toLowerCase());
-          if (!exists) {
-            return interaction.reply({ content: `❌ Couldn't find any cards matching ${type} **"${target}"**.`, ephemeral: true });
-          }
-        } else if (item === 'boost_event' && !activeEvent.active) {
-          return interaction.reply({ content: '🔴 There is no active event right now!', ephemeral: true });
+        // Check active event for event items
+        if (['box_event2', 'boost_event'].includes(item) && !activeEvent.active) {
+          return interaction.reply({ content: '🚫 Event boosts and Event boxes can only be bought while an event is active!', ephemeral: true });
         }
 
-        user.balance -= price;
-        user.bag.push({
-          type: 'boost',
-          itemKey: item,
-          name: BOOST_NAMES[item],
-          target: target || null
-        });
-        rewardSummary = `🎒 Added **${BOOST_NAMES[item]}**${target ? ` (**${target}**)` : ''} to your bag! Use \`/use-boost\` whenever you're ready to activate it.`;
-      }
+        // Check target name for Group/Idol items
+        if (['boost_group', 'boost_idol', 'box_group5', 'box_idol5'].includes(item) && !target) {
+          return interaction.reply({ content: '⚠️ Please enter a **group** or **idol** name in the `target` option!', ephemeral: true });
+        }
+
+        // Check Tracks balance
+        if (user.balance < price) {
+          return interaction.reply({
+            content: `❌ You need **${price.toLocaleString()} ${CURRENCY_NAME}**, but you only have **${user.balance.toLocaleString()} ${CURRENCY_NAME}**.`,
+            ephemeral: true
+          });
+        }
+
+        // --- HANDLE POWER-UPS (Store in player's bag for /use-boost) ---
+        if (item.startsWith('boost_')) {
+          if (item === 'boost_group' || item === 'boost_idol') {
+            const type = item === 'boost_group' ? 'group' : 'idol';
+            const exists = cards.some(c => c[type].toLowerCase() === target.toLowerCase());
+            if (!exists) {
+              return interaction.reply({ content: `❌ Couldn't find any cards matching ${type} **"${target}"**.`, ephemeral: true });
+            }
+          }
+
+          user.balance -= price;
+          user.bag.push({
+            type: 'boost',
+            itemKey: item,
+            name: BOOST_NAMES[item],
+            target: target || null
+          });
+          rewardSummary = `🎒 Added **${BOOST_NAMES[item]}**${target ? ` (**${target}**)` : ''} to your bag! Use \`/use-boost\` whenever you're ready to activate it.`;
+        }
 
       // --- HANDLE BOXES (Store in player's bag for /open-box) ---
-      else if (item.startsWith('box_')) {
-        if (item === 'box_group5') {
-          if (!target) return interaction.reply({ content: '⚠️ Please enter a **target** group name!', ephemeral: true });
-          const pool = cards.filter(c => c.group.toLowerCase() === target.toLowerCase());
-          if (pool.length === 0) return interaction.reply({ content: `❌ No cards found for group **"${target}"**.`, ephemeral: true });
-        } else if (item === 'box_idol5') {
-          if (!target) return interaction.reply({ content: '⚠️ Please enter a **target** idol name!', ephemeral: true });
-          const pool = cards.filter(c => c.idol.toLowerCase() === target.toLowerCase());
-          if (pool.length === 0) return interaction.reply({ content: `❌ No cards found for idol **"${target}"**.`, ephemeral: true });
-        } else if (item === 'box_bday3') {
-          const pool = cards.filter(c => c.rarity === 'BIRTHDAY_LIVESTREAM' || c.birthday === true);
-          if (pool.length === 0) return interaction.reply({ content: '🎂 No birthday cards are in the card pool yet!', ephemeral: true });
-        } else if (item === 'box_event2') {
-          if (!activeEvent.active) return interaction.reply({ content: '🔴 There is no active event right now!', ephemeral: true });
-          const pool = cards.filter(
-            c => 
-              (c.rarity || '').toUpperCase() === 'BONUS_TRACK' &&
-              (c.event || c.era || '').trim().toLowerCase() === activeEvent.name.trim().toLowerCase()
-          );
-          if (pool.length === 0) return interaction.reply({ content: `🎉 No event cards found for **${activeEvent.name}**!`, ephemeral: true });
-        }
+      if (item === 'box_group5') {
+            const pool = cards.filter(c => c.group.toLowerCase() === target.toLowerCase());
+            if (pool.length === 0) return interaction.reply({ content: `❌ No cards found for group **"${target}"**.`, ephemeral: true });
+          } else if (item === 'box_idol5') {
+            const pool = cards.filter(c => c.idol.toLowerCase() === target.toLowerCase());
+            if (pool.length === 0) return interaction.reply({ content: `❌ No cards found for idol **"${target}"**.`, ephemeral: true });
+          } else if (item === 'box_bday3') {
+            const pool = cards.filter(
+              c =>
+                c.rarity === 'BIRTHDAY_LIVESTREAM' ||
+                c.rarity === 'EXECUTIVE_SPECIAL' ||
+                c.birthday === true
+            );
+            if (pool.length === 0) return interaction.reply({ content: '🎂 No birthday cards are in the card pool yet!', ephemeral: true });
+          } else if (item === 'box_event2') {
+            const pool = cards.filter(
+              c =>
+                (c.rarity || '').toUpperCase() === 'BONUS_TRACK' &&
+                (c.event || c.era || '').trim().toLowerCase() === activeEvent.name.trim().toLowerCase()
+            );
+            if (pool.length === 0) return interaction.reply({ content: `🎉 No event cards found for **${activeEvent.name}**!`, ephemeral: true });
+          }
 
-        user.balance -= price;
-        user.bag.push({
-          type: 'box',
-          itemKey: item,
-          name: BOX_NAMES[item],
-          target: target || null
-        });
-        rewardSummary = `🎒 Added **${BOX_NAMES[item]}**${target ? ` (**${target}**)` : ''} to your bag! Use \`/open-box\` whenever you're ready to open it.`;
+          user.balance -= price;
+          user.bag.push({
+            type: 'box',
+            itemKey: item,
+            name: BOX_NAMES[item],
+            target: target || null
+          });
+          rewardSummary = `🎒 Added **${BOX_NAMES[item]}**${target ? ` (**${target}**)` : ''} to your bag! Use \`/open-box\` whenever you're ready to open it.`;
+        }
       }
 
       saveDB(db);
 
       const embed = new EmbedBuilder()
         .setTitle('🛍️ Purchase Successful!')
-        .setDescription(`${rewardSummary}\n\n**Remaining Balance:** ${user.balance} ${CURRENCY_NAME}`)
+        .setDescription(`${rewardSummary}\n\n**Remaining Balance:** ${user.balance.toLocaleString()} ${CURRENCY_NAME}`)
         .setColor(0xffffff);
-
       return interaction.reply({ embeds: [embed] });
     }
 
@@ -2021,11 +2121,10 @@ client.on('interactionCreate', async interaction => {
         return interaction.editReply({ embeds: [embed], files: [attachment] });
       } catch (err) {
         console.error('Error loading image in /view:', cardToView.image, err);
-        if (interaction.deffered || interaction.replied){       
+        if (interaction.defered || interaction.replied){       
        return interaction.editReply(`⚠️ Found **${cardToView.idol}** (\`${cardToView.id}\`), but its image file (\`${cardToView.image}\`) could not be loaded on the server.`);
       }
-    }
-  }  
+    }  
     if (interaction.commandName === 'give-tracks') {
       await interaction.deferReply({ephemeral: true});
       if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
@@ -2304,7 +2403,11 @@ client.on('interactionCreate', async interaction => {
         pool = cards.filter(c => c.idol.toLowerCase().includes(chosenTarget.toLowerCase()));
         pullCount = 5;
       } else if (boxKey === 'box_bday3') {
-        pool = cards.filter(c => c.rarity === 'BIRTHDAY_LIVESTREAM' || c.birthday === true);
+        pool = cards.filter(
+          c => 
+            c.rarity === 'BIRTHDAY_LIVESTREAM' ||
+            c.rarity === 'EXECUTIVE_SPECIAL' ||
+            c.birthday === true);
         pullCount = 3;
       } else if (boxKey === 'box_event2') {
         const activeEvent = db.activeEvent || { active: false, name: 'None'};
@@ -2395,8 +2498,31 @@ if (interaction.commandName === 'cooldowns') {
           : `🚫 **Event Ended:** Event cards are no longer Droppable!`
       );
     }
+    // SET-BIRTHDAY (Staff Only)
+    if (interaction.commandName === 'set-birthday') {
+      const db = loadDB();
+      const active = interaction.options.getBoolean('active');
+      const month = interaction.options.getString('month') || 'all';
+
+      db.activeBirthday === active
+        ? { active: true, month: month.trim() }
+        : { active: false, month: 'None'};
+
+      saveDB(db);
+
+      const label = 
+        month.trim().toLowerCase() === 'all'
+          ? 'All Birthday Livestream & Executive Special'
+          : `**${db.activeBirthday.month}** Birthday Livestream & Executive Special`;
+
+      return interaction.reply(
+        active
+          ? `🎂 **Birthday Drops Activated:** ${label} cards are now droppable!`
+          : `🚫 **Birthday Drops Ended:** Birthday Livestream & Exectutive Special Cards are no longer droppable!`
+      );
+
+    }
     // /ADD-CARD (Staff Only)
-        // /ADD-CARD (Staff Only - supports multiple IDs + amount per ID)
     if (interaction.commandName === 'add-card') {
       if (!interaction.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
         return interaction.reply({ content: '🚫 Only server staff can use this command.', ephemeral: true });
@@ -2544,7 +2670,7 @@ if (interaction.commandName === 'cooldowns') {
         return interaction.editReply(`❌ A card with ID \`${id}\` already exists! Choose a unique Card ID.`);
       }
 
-      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10, BIRTHDAY_LIVESTREAM: 10, BONUS_TRACK: 10, VIP_PRESS: 1};
+      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10, BIRTHDAY_LIVESTREAM: 10, EXECUTIVE_SPECIAL: 10, BONUS_TRACK: 10, VIP_PRESS: 1};
 
       // Download the attached PNG from Discord immediately while the link is fresh
       const imgRes = await fetch(attachment.url);
