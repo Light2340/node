@@ -729,7 +729,7 @@ const commands = [
       .setRequired(true))
     .addStringOption(opt =>
       opt.setName('code')
-      .setDescription('Card Code you wish to gift')
+      .setDescription('Card Codes separated by a comma (eg. SKZBCPL.01, SKZHJPL.01')
       .setRequired(true)),
   new SlashCommandBuilder()
     .setName('profile')
@@ -1175,8 +1175,17 @@ client.on('interactionCreate', async interaction => {
         const dropId = `${interaction.id}`;
         const attachment = new AttachmentBuilder(collageBuffer, { name: 'drop.webp' });
 
+        const activeBoost =
+          user.boost && (user.boost.remaining ?? user.boost.dropsLeft ?? 0) > 0
+            ? user.boost
+            : null;
+        const boostLine = activeBoost
+          ? `⚡ **Boost Active:** ${activeBoost.name}${activeBoost.target ? ` (**${activeBoost.target}**)` : ''} • **${Math.max(0, (activeBoost.remaining ?? activeBoost.dropsLeft ?? 1) - 1)}** boosted drop${Math.max(0, (activeBoost.remaining ?? activeBoost.dropsLeft ?? 1) - 1) === 1 ? '' : 's'} left after this\n\n`
+          : '';
         // List all 3 cards inside a single embed
-        const description = droppedCards
+        const description = 
+          boostLine +
+          droppedCards
           .map((card, i) => {
             const count = ownedCounts[i];
             const statusTag = count > 0 ? `✅ Owned (x${count})` : '🆕 **NEW!**';
@@ -1216,6 +1225,17 @@ client.on('interactionCreate', async interaction => {
         const freshDb = loadDB();
         const freshUser = getUser(freshDb, interaction.user.id);
         freshUser.cooldowns.drop = Date.now();
+
+        if (freshUser.boost && (freshUser.boost.remaining ?? freshUser.boost.dropsLeft ?? 0) > 0) {
+          const currentLeft = freshUser.boost.remaining ?? freshUser.boost.dropsLeft ?? 1;
+          const nextLeft = Math.max(0, currentLeft - 1);
+          if (nextLeft === 0) {
+            freshUser.boost = null;
+          } else {
+            freshUser.boost.remaining = nextLeft;
+            freshUser.boost.dropsLeft = nextLeft;
+          }
+        }
         if (!freshUser.reminders) freshUser.reminders = { enabled: {}, notified: {}, channelId: null };
         if (!freshUser.reminders.notified) freshUser.reminders.notified = {};
         freshUser.reminders.notified.drop = false;
@@ -2075,27 +2095,52 @@ client.on('interactionCreate', async interaction => {
     // /GIFT
     if (interaction.commandName === 'gift') {
       const recipient = interaction.options.getUser('user');
-      const code = interaction.options.getString('code').trim().toLowerCase();
+      const rawCodes = interaction.options.getString('code');
+      const requestedCodes = rawCodes
+        .split(',')
+        .map(c => c.trim().toLowerCase())
+     
 
       if (recipient.id === interaction.user.id || recipient.bot) {
         return interaction.reply({ content: '❌ You cannot gift a card to yourself or a bot.', ephemeral: true });
+      }
+
+      if (requestedCodes.lenght === 0) {
+        return interaction.reply({ content: '❌ Please enter at least one valid card code.', ephemeral: true});
       }
 
       const db = loadDB();
       const sender = getUser(db, interaction.user.id);
       const receiver = getUser(db, recipient.id);
 
-      const cardIndex = sender.cards.findIndex(c => c && c.id.toLowerCase() === code);
-      if (cardIndex === -1) {
+      const tempCards = [...sender.cards];
+      const giftedCards = [];
+      const missingCodes = [];
+
+      for (const code of requestedCodes) {
+        const idx = tempCards.findIndex(c => c && c.id.toLowerCase() === code);
+        if (idx === -1) {
+          missingCodes.push(code);
+        } else {
+          const [card] = tempCards.splice(idx, 1);
+          giftedCards.push(card);
+        }
+      }
+
+      if (missingCodes.length > 0 ) {
         return interaction.reply({
-          content: `❌ You don't have a card with code \`${code}\` in your inventory.`,
+          content: `❌ You don't own enough copies of: ${missingCodes.map(c => `\`${c}\``).join(', ')} in your inventory.`,
           ephemeral: true
         });
       }
 
-      const [giftedCard] = sender.cards.splice(cardIndex, 1);
-      receiver.cards.push(giftedCard);
+      sender.cards = tempCards;
+      receiver.cards.push(...giftedCards);
       saveDB(db);
+
+      const giftedList = giftedCards
+      .map(c => `• **${c.idol}** (${c.group}) [${c.rarity}] - \`${c.id}\``)
+      .join('\n')
 
       const embed = new EmbedBuilder()
         .setTitle('🧧 Card Gift Sent!')
