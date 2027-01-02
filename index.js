@@ -1848,40 +1848,51 @@ client.on('interactionCreate', async interaction => {
      
       let rewardSummary = '';
 
-      if (item === 'specific_card') {
+  if (item === 'specific_card') {
         if (!target) {
           return interaction.reply({
-            content: '⚠️ Please enter the **Card Code** in the `target` option (e.g., `/buy item:Specific Card target: SKZBCRE.01`)!',
+            content: '⚠️ Please enter the **Card Code** in the `target` option (e.g., `/buy item:Specific Card target:SKZBCRE.01`)!',
             ephemeral: true
           });
         }
-      
-      const chosenCard = cards.find(c => c.id.toLowerCase() === target.toLowerCase());
-      if (!chosenCard) {
-        return interaction.reply({
-          content: `❌ Couldn't find any card with \`${target}\`. Check Card sheet, \`/missing\` or \`/collection\` for exact card codes!`,
-          ephemeral: true
-        });
+
+        const chosenCard = cards.find(c => c.id.toLowerCase() === target.toLowerCase());
+        if (!chosenCard) {
+          return interaction.reply({
+            content: `❌ Couldn't find any card with \`${target}\`. Check Card sheet, \`/missing\` or \`/collection\` for exact card codes!`,
+            ephemeral: true
+          });
+        }
+
+        const rarityUpper = (chosenCard.rarity || '').toUpperCase();
+        const allowedSpecificRarities = ['REC', 'DRAFT', 'DEMO', 'PLATINUM'];
+        if (
+          !allowedSpecificRarities.includes(rarityUpper) ||
+          chosenCard.droppable === false ||
+          Boolean(chosenCard.event) ||
+          Boolean(chosenCard.birthday)
+        ) {
+          return interaction.reply({
+            content: `🚫 Only **REC, DRAFT, DEMO, and PLATINUM** cards can be purchased by Card Code!`,
+            ephemeral: true
+          });
+        }
+
+        const cardPrice = SHOP_PRICES[rarityUpper];
+        if (user.balance < cardPrice) {
+          return interaction.reply({
+            content: `❌ **${chosenCard.idol} (${chosenCard.group}) [${chosenCard.rarity}]** costs **${cardPrice.toLocaleString()} ${CURRENCY_NAME}**, but you only have **${user.balance.toLocaleString()} ${CURRENCY_NAME}**.`,
+            ephemeral: true
+          });
+        }
+
+        user.balance -= cardPrice;
+        user.cards.push(chosenCard);
+        rewardSummary = `🎴 Purchased **${chosenCard.idol} (${chosenCard.group}) - ${chosenCard.era} [${chosenCard.rarity}]** (\`${chosenCard.id}\`) for **${cardPrice.toLocaleString()} ${CURRENCY_NAME}**!`;
       }
-      const rarityUpper = (chosenCard.rarity || '').toUpperCase();
-      const allowedSpecficRarities = ['REC', 'DRAFT', 'DEMO', 'PLATINUM'];
-      if (
-        !allowedSpecficRarities.includes(rarityUpper) ||
-        chosenCard.droppable === false ||
-        Boolean(chosenCard.event) ||
-        Boolean(chosenCard)
-      ) {
-        return interaction.reply({
-          content: `❌ **${chosenCard.idol} (${chosenCard.group}) [${chosenCard.rarity}]** costs **${cardPrice.toLocaleString()} ${CURRENCY_NAME}**, but you only have **${user.balance.toLocaleString()} ${CURRENCY_NAME}**.`,
-          ephemeral: true
-        });
-      }
-      user.balance -= cardPrice;
-      user.cards.push(chosenCard);
-      rewardSummary = `🎴 Purchased **${chosenCard.idol} (${chosenCard.group}) - ${chosenCard.era} [${chosenCard.rarity}]** (\`${chosenCard.id}\`) for **${cardPrice.toLocaleString()} ${CURRENCY_NAME}**!`;
-      }
+
       // handle random bday card
-       else if (item === 'bday_card') {
+      else if (item === 'bday_card') {
         const price = SHOP_PRICES.bday_card;
         if (!activeBirthday.active) {
           return interaction.reply({
@@ -1917,6 +1928,7 @@ client.on('interactionCreate', async interaction => {
         user.cards.push(wonCard);
         rewardSummary = `🎂 Birthday Pull: **${wonCard.idol} (${wonCard.group}) — ${wonCard.era} [${wonCard.rarity}]**!`;
       }
+
       // handle random event card
       else if (item === 'event_card') {
         const price = SHOP_PRICES.event_card;
@@ -1951,6 +1963,7 @@ client.on('interactionCreate', async interaction => {
         user.cards.push(wonCard);
         rewardSummary = `🎉 Event Pull: **${wonCard.idol} (${wonCard.group}) — ${wonCard.era} [${wonCard.rarity}]**!`;
       }
+
       // --- HANDLE POWER-UPS & BOXES ---
       else {
         const price = SHOP_PRICES[item];
@@ -1993,8 +2006,9 @@ client.on('interactionCreate', async interaction => {
           rewardSummary = `🎒 Added **${BOOST_NAMES[item]}**${target ? ` (**${target}**)` : ''} to your bag! Use \`/use-boost\` whenever you're ready to activate it.`;
         }
 
-      // --- HANDLE BOXES (Store in player's bag for /open-box) ---
-      if (item === 'box_group5') {
+        // --- HANDLE BOXES (Store in player's bag for /open-box) ---
+        else if (item.startsWith('box_')) {
+          if (item === 'box_group5') {
             const pool = cards.filter(c => c.group.toLowerCase() === target.toLowerCase());
             if (pool.length === 0) return interaction.reply({ content: `❌ No cards found for group **"${target}"**.`, ephemeral: true });
           } else if (item === 'box_idol5') {
@@ -2027,7 +2041,7 @@ client.on('interactionCreate', async interaction => {
           rewardSummary = `🎒 Added **${BOX_NAMES[item]}**${target ? ` (**${target}**)` : ''} to your bag! Use \`/open-box\` whenever you're ready to open it.`;
         }
       }
-
+    }  
       saveDB(db);
 
       const embed = new EmbedBuilder()
