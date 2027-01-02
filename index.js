@@ -2041,7 +2041,6 @@ client.on('interactionCreate', async interaction => {
           rewardSummary = `🎒 Added **${BOX_NAMES[item]}**${target ? ` (**${target}**)` : ''} to your bag! Use \`/open-box\` whenever you're ready to open it.`;
         }
       }
-    }  
       saveDB(db);
 
       const embed = new EmbedBuilder()
@@ -2139,6 +2138,7 @@ client.on('interactionCreate', async interaction => {
        return interaction.editReply(`⚠️ Found **${cardToView.idol}** (\`${cardToView.id}\`), but its image file (\`${cardToView.image}\`) could not be loaded on the server.`);
       }
     }  
+  }
     if (interaction.commandName === 'give-tracks') {
       await interaction.deferReply({ephemeral: true});
       if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
