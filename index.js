@@ -3314,7 +3314,7 @@ if (interaction.commandName === 'cooldowns') {
       }
 
       const changes = [];
-      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10 };
+      const weightMap = { REC: 45, DRAFT: 35, DEMO: 20, PLATINUM: 10, BIRTHDAY_LIVESTREAM: 10, EXECUTIVE_SPECIAL: 10, BONUS_TRACK: 10, VIP_PRESS: 1 };
 
       // 1. Update Card ID
       if (newId) {
@@ -3364,10 +3364,14 @@ if (interaction.commandName === 'cooldowns') {
 
       // 4. Save updated and refresh live card pool
       cards = [...staticCards, ...customCards];
+      
+      if (newId && previousExactId.toLowerCase() !== finalExactId.toLowerCase()) {
+        await BotData.deleteOne({ key: `card_${previousExactId}` });
+      }
 
       await BotData.findOneAndUpdate(
-        { key: 'custom_cards' },
-        { data: customCards },
+        { key: `card_${finalExactId}` },
+        { data: customCards[cardIndex] },
         { upsert: true }
       );
 
