@@ -1336,12 +1336,12 @@ client.on('interactionCreate', async interaction => {
       const timeLeft = COOLDOWNS.minigame - (now - (user.cooldowns.minigame || 0));
       if (timeLeft >0) {
         return interaction.reply({
-          content: `⏳ Take a breater! You can play again ${formatDiscordCountdown(timeLeft)}.`,
+          content: `⏳ Take a breather! You can play again ${formatDiscordCountdown(timeLeft)}.`,
           ephemeral: true
         });
       }
 
-      user.lastMinigame = now;
+      user.cooldowns.minigame = now;
       saveDB(db);
 
       // Studio-themed prompts with 3 distinct choices and Track payouts
@@ -1434,7 +1434,7 @@ client.on('interactionCreate', async interaction => {
 
         const freshDb = loadDB();
         const player = getUser(freshDb, interaction.user.id);
-        player.tracks = (player.tracks || 0) + selected.tracks;
+        player.balance = (player.balance || 0) + selected.tracks;
         saveDB(freshDb);
 
         const resultEmbed = new EmbedBuilder()
@@ -1443,7 +1443,7 @@ client.on('interactionCreate', async interaction => {
             `${chosenScenario.prompt}\n\n` +
             `**You chose:** ${selected.label}\n` +
             `${selected.outcome}\n\n` +
-            `💰 **Reward:** **+${selected.tracks} Tracks** *(New Balance: ${player.tracks.toLocaleString()} Tracks)*`
+            `💰 **Reward:** **+${selected.tracks} Tracks** *(New Balance: ${player.balance.toLocaleString()} Tracks)*`
           )
           .setColor(0x111184);
 
@@ -2504,7 +2504,7 @@ if (interaction.commandName === 'cooldowns') {
       const active = interaction.options.getBoolean('active');
       const month = interaction.options.getString('month') || 'all';
 
-      db.activeBirthday === active
+      db.activeBirthday = active
         ? { active: true, month: month.trim() }
         : { active: false, month: 'None'};
 
